@@ -3,6 +3,13 @@ import "./style.css";
 import { loadOptimizerData } from "./mhdbApi";
 import { escapeAttr as attr, escapeText as esc } from "./html";
 import { decodeShareStateV2, encodeShareStateV2 } from "./shareState";
+import { preferenceValue, remainingSlots, validTarget } from "./objectives";
+import { findAdditionalSkills, pieceSlots as slotsFor, placementAt, type AdditionalOutcome, type DisplaySlot } from "./additionalSkills";
+import { jewelName, skillName, viewResults } from "./resultView";
+import { suggestFlexDecorations, type FlexPresetMode } from "./flexSuggestions";
+import { diagnose, type DiagnosticTrial } from "./diagnostics";
+import { weaponTypes, weaponPreset } from "./presets";
+import { readCurrent, readCurrentBackup, readPresets, validCurrent, writeCurrent, writePresets, type CurrentEquipment, type CurrentLoadout } from "./playerEquipment";
 import { startSearch } from "./searchCoordinator";
 import {
   readInventory,
@@ -18,12 +25,10 @@ import {
   downloadText,
   buildChecklist,
   type SavedBuild,
+  type BuildContext,
+  captureBuildContext,
+  compactBuildContext,
 } from "./buildStorage";
-import {
-  suggestFlexDecorations,
-  type LeftoverSlot,
-  type FlexPresetMode,
-} from "./flexSuggestions";
 import { suggestCharmsForBuild } from "./charmSuggestions";
 import type {
   ArmorKind,
@@ -66,6 +71,8 @@ const ALIASES: Record<number, string> = {
 };
 const root = document.querySelector<HTMLDivElement>("#app")!;
 root.innerHTML = interfaceMarkup(LOCALES);
+document.querySelector("#weapon-type")!.innerHTML = '<option value="">No/custom weapon</option>' +
+  weaponTypes.map((type) => `<option value="${attr(type)}">${esc(type)}</option>`).join("");
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -95,6 +102,21 @@ let active: ReturnType<typeof startSearch> | null = null,
   loading = false,
   stale = false,
   linkedBuild: SavedBuild | null = null;
+let dataLoadId = 0;
+let linkedCharm: Charm | undefined;
+let displayedSave: SavedBuild | null = null;
+let resultContext: BuildContext | undefined;
+let selectedBuildKey: string | undefined;
+let manuallySelectedBuild = false;
+let runState: "idle" | "running" | "complete" | "empty" | "cancelled" | "failed" = "idle";
+let loadedRolls: { set: string; group: string } | undefined;
+let lastEquipmentDraft: { locks: typeof locks; exclusions: Set<number> } | undefined;
+let current = readCurrent();
+let presets = readPresets();
+let diagnosticCancel: (() => void) | undefined;
+let pendingGear = new Map<number, "lock" | "exclude">();
+const resultTargets = () => resultContext?.targets ?? [];
+
 function status(text: string): void {
   $("run-status").textContent = text;
 }
@@ -139,6 +161,13 @@ function settings(): Record<string, string> {
     ds: desired
       .map((s) => `${s.skillId}:${s.level}${s.optional ? ":optional" : ""}`)
       .join(","),
+    du: JSON.stringify(desired.filter((target) => target.weight !== undefined || target.breakpoints !== undefined)
+      .map(({ skillId, weight, breakpoints }) => ({ skillId, weight, breakpoints }))),
+    dsMode: value("discovery"),
+    nc: checked("allow-no-charm") ? "1" : "0",
+    wt: value("weapon-type"),
+    mr: value("max-replacements"),
+    oo: checked("only-owned-armor") ? "1" : "0",
     decos: [...selected].join(","),
     dc: JSON.stringify(counts),
     od: checked("owned-decos") ? "1" : "0",
@@ -218,11 +247,15 @@ function restoreSettings(): void {
   } catch {
     /* Storage optional. */
   }
-  const shared = decodeShareStateV2(location.hash),
-    query = Object.fromEntries(new URLSearchParams(location.search));
-  const input = shared ?? (location.search ? query : local);
+  const shared = decodeShareStateV2(location.hash);
+  const query = location.search.length <= 40_000 ? Object.fromEntries(new URLSearchParams(location.search)) : {};
+  const input = (shared?.build ? local : shared ?? (location.search ? query : local)) ?? {};
+
   const fields: Record<string, string> = {
     loc: "locale",
+    dsMode: "discovery",
+    wt: "weapon-type",
+    mr: "max-replacements",
     cm: "mode",
     r: "result-limit",
     t: "workers",
@@ -245,6 +278,8 @@ function restoreSettings(): void {
     ["aa", "alpha"],
     ["ag", "gamma"],
     ["od", "owned-decos"],
+    ["nc", "allow-no-charm"],
+    ["oo", "only-owned-armor"],
   ])
     if (input[key] !== undefined)
       $<HTMLInputElement>(id).checked = input[key] === "1";
@@ -265,6 +300,12 @@ function restoreSettings(): void {
         Number.isInteger(s.level) &&
         s.level > 0,
     );
+  const priority = parseJson<unknown>(input.du, []);
+  if (Array.isArray(priority)) desired = desired.map((target) => {
+    const scoring = priority.find((p) => p && p.skillId === target.skillId);
+    const next = { ...target, weight: scoring?.weight, breakpoints: scoring?.breakpoints };
+    return validTarget(next) ? next : target;
+  });
   selected = new Set(
     (input.decos ?? "")
       .split(",")
@@ -281,43 +322,59 @@ function restoreSettings(): void {
   overrides = validOverrides(input.overrides);
   weaponSkills = numericRecord(input.wskills, 1, 99);
   favorites = new Set(idList(input.favorites));
-  $<HTMLSelectElement>("weapon-set").dataset.initial = input.ws ?? "";
-  $<HTMLSelectElement>("weapon-group").dataset.initial = input.wg ?? "";
-  if (input.charm) {
+  loadedRolls = { set: input.ws ?? "", group: input.wg ?? "" };
+  if (input.charm && !input.build) {
     try {
-      owned = normalizeInventory([JSON.parse(input.charm)]);
+      // Legacy links can carry a session-only talisman. Persistent inventory
+      // always remains the source for library edits and exports.
+      linkedCharm = normalizeInventory([JSON.parse(input.charm)])[0];
       $<HTMLSelectElement>("mode").value = "owned";
     } catch {
-      status(
-        "Shared talisman could not be read; your saved library was preserved.",
-      );
+      status("The shared talisman could not be read.");
     }
   }
-  if (input.build)
-    linkedBuild = parseJson<SavedBuild | null>(input.build, null);
+  const buildLink = shared?.build ?? input.build;
+  if (buildLink) {
+    const candidate: unknown = parseJson(buildLink, null);
+    if (isSavedBuild(candidate)) linkedBuild = candidate;
+    else status("The shared build snapshot is invalid.");
+  }
+  if (location.hash.includes("s2=") && !shared)
+    status("This shared link is invalid or too large.");
   if (input.version) $("data-status").dataset.linkVersion = input.version;
   $("deco-list").dataset.initial =
     (input.decos ?? "all") === "all" ? "all" : "selected";
 }
 function changed(): void {
-  if (active) return;
+  diagnosticCancel?.();
+  if (active) {
+    const obsolete = active;
+    active = null;
+    runId++;
+    obsolete.cancel();
+    $("progress").hidden = true;
+    setBusy(false);
+  }
   stale = results.length > 0;
-  pins = [];
-  visibleResults = 10;
+  $("diagnostics").replaceChildren();
   status(
     stale
       ? "Settings changed. Find builds again to apply them."
       : "Ready when you are.",
   );
   renderResults();
+  renderMode();
   storeSettings();
   updateButtons();
 }
 function updateButtons(): void {
   $<HTMLSelectElement>("locale").disabled = loading || !!active;
   $<HTMLButtonElement>("optimize").disabled =
-    loading || !!active || !data || !desired.some((s) => !s.optional);
+    loading || !!active || !data || !desired.length;
   $<HTMLButtonElement>("stop").disabled = !active;
+  $("search-availability").textContent = loading ? "Loading equipment data." :
+    active ? "" : !data ? "Search requires equipment data." :
+    !desired.length ? "Choose at least one required or preferred target." : "";
   $<HTMLButtonElement>("refresh-data").disabled = loading || !!active;
 }
 function setBusy(busy: boolean): void {
@@ -326,9 +383,13 @@ function setBusy(busy: boolean): void {
       HTMLInputElement | HTMLSelectElement | HTMLButtonElement
     >("input,select,button")
     .forEach((e) => {
-      if (e.id !== "stop") e.disabled = busy;
+      if (e.id === "stop" || !e.closest("#setup")) return;
+      e.disabled = busy;
+      if (!busy && e.dataset.addSkill)
+        e.disabled = desired.some((target) => target.skillId === Number(e.dataset.addSkill));
     });
   $("inventory").toggleAttribute("inert", busy);
+  renderSetLevels();
   updateButtons();
 }
 function renderMode(): void {
@@ -340,7 +401,15 @@ function renderMode(): void {
         : "Uses one craftable talisman or no talisman. Decorations are fitted during search.";
   if (value("mode") === "owned") $<HTMLDetailsElement>("inventory").open = true;
   $("inventory-summary").textContent =
-    `${owned.length} talismans available. Your inventory stays on this device.`;
+    `${owned.length} owned talismans${linkedCharm ? " · one session-only shared talisman" : ""}.`;
+  $("equipment-summary").textContent = [
+    value("weapon-type") || "No/custom weapon", value("weapon-slots") ? `weapon slots ${value("weapon-slots")}` : "no weapon slots",
+    `${Object.keys(locks).length} locks`, `${exclusions.size} excluded`, `${Object.keys(overrides).length} upgrades`,
+    value("armor-rank") === "all" ? "all ranks" : `${value("armor-rank")} rank`,
+    `rarity ≤ ${value("rarity")}`, !checked("alpha") ? "α excluded" : "", !checked("gamma") ? "γ excluded" : "",
+    value("upgrade") === "base" ? "base defense" : "", checked("owned-decos") ? "owned quantities" : "unlimited copies",
+    value("weapon-set") ? "actual set roll" : "", value("weapon-group") ? "actual group roll" : "",
+  ].filter(Boolean).join(" · ");
 }
 function renderSkills(): void {
   if (!data) return;
@@ -396,9 +465,13 @@ function renderSetLevels(): void {
       .filter((rank) => rank.skills[id])
       .map((rank) => `${rank.pieces} pieces → level ${rank.skills[id]}`),
   );
+  const selectedRoll = skill?.kind === "group" ? value("weapon-group") : value("weapon-set");
+  const contributes = selectedRoll && Object.values(data.armorSetsById).some((set) =>
+    skill?.kind === "group" ? String(set.groupBonusId) === selectedRoll && set.groupBonusRanks.some((r) => r.skills[id]) :
+      String(set.id) === selectedRoll && set.bonusRanks.some((r) => r.skills[id]));
   $("set-thresholds").textContent =
-    [...new Set(ranks)].join(" · ") ||
-    "No bonus thresholds available in this dataset.";
+    ([...new Set(ranks)].join(" · ") || "No bonus thresholds available in this dataset.") +
+    (contributes ? " · chosen weapon roll contributes one piece." : "");
   $<HTMLButtonElement>("set-add").disabled = !skill || !!active;
 }
 function addRequiredTarget(id: number, level = 1): void {
@@ -419,8 +492,8 @@ function renderDesired(): void {
     desired
       .map((d) => {
         const s = data!.skillsById[d.skillId];
-        if (!s) return "";
-        return `<article class="target-row"><strong>${esc(s.name)}</strong><div class="level-picker">${Array.from({ length: s.maxLevel }, (_, i) => `<button data-skill-level="${d.skillId}" data-level="${i + 1}" aria-label="${attr(s.name)} level ${i + 1}" aria-pressed="${d.level === i + 1}" class="level-btn ${d.level === i + 1 ? "active" : ""}">${i + 1}</button>`).join("")}</div><label><input type="checkbox" data-optional="${d.skillId}" ${d.optional ? "checked" : ""}/>Preferred</label><button data-remove-skill="${d.skillId}" aria-label="Remove ${attr(s.name)}">Remove</button><details><summary>Effects and activation</summary><p>${esc(s.description)}</p>${Object.entries(
+        if (!s) return `<article class="target-row">Unavailable skill #${d.skillId} <button data-remove-skill="${d.skillId}">Remove</button></article>`;
+        return `<article class="target-row"><strong>${esc(s.name)}</strong><div class="level-picker">${Array.from({ length: s.maxLevel }, (_, i) => `<button data-skill-level="${d.skillId}" data-level="${i + 1}" aria-label="${attr(s.name)} level ${i + 1}" aria-pressed="${d.level === i + 1}" class="level-btn ${d.level === i + 1 ? "active" : ""}">${i + 1}</button>`).join("")}</div><label><input type="checkbox" data-optional="${d.skillId}" ${d.optional ? "checked" : ""}/>Preferred</label>${d.optional ? `<label class="field">Priority for ${esc(s.name)}<input type="number" min="1" max="10" data-weight="${d.skillId}" value="${d.weight ?? 1}"/></label><label class="field">Utility awarded at each level<input data-breakpoints="${d.skillId}" placeholder="e.g. 0,0,4" value="${attr(d.breakpoints?.join(",") ?? "")}"/></label>` : ""}<button data-remove-skill="${d.skillId}" aria-label="Remove ${attr(s.name)}">Remove</button><details><summary>Effects and activation</summary><p>${esc(s.description)}</p>${Object.entries(
           s.rankDescriptions,
         )
           .map(([lv, text]) => `<p>Level ${lv}: ${esc(text)}</p>`)
@@ -450,13 +523,16 @@ function renderDecos(): void {
   const all = usableDecorations(),
     q = value("deco-search").toLocaleLowerCase(),
     visible = all.filter((d) =>
-      `${d.name} ${d.slotReq} ${Object.keys(d.skills)
+      (value("deco-filter") === "all" || value("deco-filter") === d.kind ||
+        (value("deco-filter") === "owned" && counts[d.id] > 0) ||
+        (value("deco-filter") === "relevant" && desired.some((target) => d.skills[target.skillId]))) &&
+      `${d.name} ${d.kind} ${d.slotReq} ${Object.keys(d.skills)
         .map((id) => data!.skillsById[Number(id)]?.name)
         .join(" ")}`
         .toLocaleLowerCase()
         .includes(q),
     );
-  $("deco-list").innerHTML = visible
+  $("deco-list").innerHTML = $<HTMLDetailsElement>("deco-controls").open ? visible
     .map(
       (d) =>
         `<div class="deco-row"><label><input type="checkbox" data-deco="${d.id}" ${selected.has(d.id) ? "checked" : ""}/><span>${esc(d.name)} <small>[${d.slotReq}] ${esc(d.kind)} · ${Object.entries(
@@ -470,15 +546,22 @@ function renderDecos(): void {
             ", ",
           )}</small></span></label>${checked("owned-decos") ? `<label class="deco-count">Owned<input type="number" min="0" max="99" data-count="${d.id}" value="${counts[d.id] ?? 0}" aria-label="Owned copies of ${attr(d.name)}"/></label>` : ""}</div>`,
     )
-    .join("");
+    .join("") : "";
   $("deco-summary").textContent =
     `${all.filter((d) => selected.has(d.id)).length}/${all.length} usable types selected; ${visible.length} match your search.`;
 }
 function renderEquipment(): void {
   if (!data) return;
+  const searchKey = (name: string) => name.normalize("NFKC").toLocaleLowerCase()
+    .replace(/α/g, "alpha").replace(/β/g, "beta").replace(/γ/g, "gamma");
+  const matches = (name: string, query: string) => searchKey(name).includes(searchKey(query.trim()));
+  const armorQuery = value("armor-search");
+  const listArmor = (pieces: Iterable<NormalizedData["armorById"][number]>, selectedId?: number) =>
+    Array.from(pieces).filter((p) => p.id === selectedId || matches(p.name, armorQuery))
+      .sort((a, b) => a.name.localeCompare(b.name, data!.locale) || a.id - b.id);
   $("armor-locks").innerHTML = KINDS.map(
     (k) =>
-      `<label class="field">Lock ${k}<select data-lock="${k}"><option value="">Any ${k} piece</option>${data!.armorByKind[k].map((p) => `<option value="${p.id}" ${locks[k] === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>`,
+      `<label class="field">Lock ${k}<select data-lock="${k}"><option value="">Any ${k} piece</option>${listArmor(data!.armorByKind[k], locks[k]).map((p) => `<option value="${p.id}" ${locks[k] === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>`,
   ).join("");
   $("excluded").innerHTML = [...exclusions]
     .map(
@@ -486,20 +569,25 @@ function renderEquipment(): void {
         `<button data-include="${id}">Include ${esc(data!.armorById[id]?.name ?? String(id))} again</button>`,
     )
     .join("");
-  $<HTMLSelectElement>("override-piece").innerHTML = Object.values(
-    data.armorById,
-  )
-    .map((p) => `<option value="${p.id}">${esc(p.name)}</option>`)
+  const override = $<HTMLSelectElement>("override-piece");
+  const oldOverride = Number(override.value);
+  override.innerHTML = listArmor(Object.values(data.armorById), oldOverride)
+    .map((p) => `<option value="${p.id}" ${p.id === oldOverride ? "selected" : ""}>${esc(p.name)}</option>`)
     .join("");
   const sets = Object.values(data.armorSetsById),
     ss = $<HTMLSelectElement>("weapon-set"),
     gs = $<HTMLSelectElement>("weapon-group"),
-    oldSet = ss.value || ss.dataset.initial || "",
-    oldGroup = gs.value || gs.dataset.initial || "";
+    oldSet = loadedRolls?.set ?? ss.value,
+    oldGroup = loadedRolls?.group ?? gs.value;
+  loadedRolls = undefined;
+  const weaponQuery = value("weapon-search");
+  const bonusMatch = (set: (typeof sets)[number], group: boolean) =>
+    matches(set.name + " " + Object.keys((group ? set.groupBonusRanks : set.bonusRanks)[0]?.skills ?? {})
+      .map((id) => data?.skillsById[Number(id)]?.name).join(" "), weaponQuery);
   ss.innerHTML =
     '<option value="">No weapon set roll</option>' +
     sets
-      .filter((s) => s.bonusId !== null)
+      .filter((s) => s.bonusId !== null && (String(s.id) === oldSet || bonusMatch(s, false)))
       .map(
         (s) =>
           `<option value="${s.id}">${esc(s.name)} — ${esc(
@@ -518,7 +606,7 @@ function renderEquipment(): void {
   ];
   gs.innerHTML =
     '<option value="">No weapon group roll</option>' +
-    groups
+    groups.filter((s) => String(s.groupBonusId) === oldGroup || bonusMatch(s, true))
       .map(
         (s) =>
           `<option value="${s.groupBonusId}">${esc(
@@ -528,10 +616,10 @@ function renderEquipment(): void {
           )}</option>`,
       )
       .join("");
-  ss.value = oldSet;
-  gs.value = oldGroup;
+  ss.value = [...ss.options].some((option) => option.value === oldSet) ? oldSet : "";
+  gs.value = [...gs.options].some((option) => option.value === oldGroup) ? oldGroup : "";
   $<HTMLSelectElement>("weapon-skill").innerHTML = data.skills
-    .filter((s) => s.kind === "weapon")
+    .filter((s) => s.kind === "weapon" && matches(s.name, weaponQuery))
     .map((s) => `<option value="${s.id}">${esc(s.name)}</option>`)
     .join("");
   $("weapon-skills").innerHTML = Object.entries(weaponSkills)
@@ -547,13 +635,18 @@ function renderEquipment(): void {
     )
     .join("; ");
 }
+let equipmentCache: { source: NormalizedData; key: string; data: NormalizedData } | undefined;
 function effectiveData(): NormalizedData {
-  const next = structuredClone(data!);
+  const key = JSON.stringify([value("upgrade"), [...exclusions], overrides, value("hr")]);
+  if (equipmentCache?.source === data && equipmentCache?.key === key) return equipmentCache.data;
+  const next = { ...data!, armorByKind: { ...data!.armorByKind }, armorById: { ...data!.armorById } };
   for (const kind of KINDS)
     next.armorByKind[kind] = next.armorByKind[kind]
       .filter((p) => !exclusions.has(p.id))
       .map((p) => {
-        const o = value("upgrade") === "base" ? undefined : overrides[p.id],
+        const entry = overrides[p.id];
+        const o = value("upgrade") === "base" || (entry?.state === "Transcended" && integer("hr", 1, 999) < 100)
+          ? undefined : entry,
           piece = o
             ? {
                 ...p,
@@ -565,34 +658,38 @@ function effectiveData(): NormalizedData {
         next.armorById[p.id] = piece;
         return piece;
       });
+  equipmentCache = { source: data!, key, data: next };
   return next;
 }
 function makeRequest(): OptimizeWorkerRequest {
   const next = effectiveData(),
-    pool = value("mode") === "owned" ? inventoryRanks(owned) : undefined;
-  if (value("mode") === "owned" && !pool?.length)
+    pool = value("mode") === "owned" ? inventoryRanks(linkedCharm ? [...owned, linkedCharm] : owned) : undefined;
+  if (value("mode") === "owned" && !pool?.length && !checked("allow-no-charm"))
     throw new Error("Add or import a talisman first.");
-  for (const c of pool ?? [])
-    for (const [id, n] of Object.entries(c.skills))
-      if (
-        !next.skillsById[Number(id)] ||
-        n > next.skillsById[Number(id)].maxLevel ||
-        !["armor", "weapon"].includes(next.skillsById[Number(id)].kind)
-      )
-        throw new Error(
-          `${c.name}: verify unknown skills or levels above the game maximum. Your original inventory was preserved.`,
-        );
+  const supported = pool?.filter((c) => Object.entries(c.skills).every(([id, n]) =>
+    next.skillsById[Number(id)] && n <= next.skillsById[Number(id)].maxLevel &&
+    ["armor", "weapon"].includes(next.skillsById[Number(id)].kind)));
+  const skipped = (pool?.length ?? 0) - (supported?.length ?? 0);
+  if (skipped > 0) $("inventory-summary").textContent =
+    `${skipped} talisman(s) have unknown skills or unsupported levels. They remain in your library.`;
+  if (supported && !supported.length && !checked("allow-no-charm"))
+    throw new Error("None of the owned talismans can be verified against the loaded data.");
   const request: OptimizeWorkerRequest = {
     data: next,
-    desiredSkills: desired,
+    desiredSkills: structuredClone(desired),
     allowAlpha: checked("alpha"),
     allowGamma: checked("gamma"),
     useAllDecorations: false,
     allowedDecorationIds: [...selected],
-    decorationCounts: checked("owned-decos") ? counts : undefined,
+    decorationCounts: checked("owned-decos") ? { ...counts } : undefined,
     maxResults: integer("result-limit", 1, 100),
     allowedHeadIds: next.armorByKind.head.map((p) => p.id),
-    charmPool: pool,
+    charmPool: supported,
+    discovery: value("discovery") === "diverse" ? "diverse" : "strict",
+    currentArmor: Object.keys(current.armor).length ? { ...current.armor } : undefined,
+    ownedArmorIds: current.ownedArmor.length || checked("only-owned-armor") ? [...current.ownedArmor] : undefined,
+    onlyOwnedArmor: checked("only-owned-armor"),
+    maxReplacements: value("max-replacements") !== "" ? integer("max-replacements", 0, 5) : undefined,
     includeNearMissResults: integer("missing", 0, 12) > 0,
     maxMissingPoints: integer("missing", 0, 12),
     armorRank: value("armor-rank"),
@@ -602,7 +699,7 @@ function makeRequest(): OptimizeWorkerRequest {
       Object.entries(locks).map(([k, id]) => [k, [id]]),
     ),
     weaponSlots: slots(value("weapon-slots")),
-    weaponSkills,
+    weaponSkills: { ...weaponSkills },
     weaponSetBonusPieces: value("weapon-set")
       ? { [value("weapon-set")]: 1 }
       : {},
@@ -644,136 +741,42 @@ function makeRequest(): OptimizeWorkerRequest {
       ),
     ];
   }
-  if (!request.charmPool)
-    request.charmPool = [
-      {
-        id: 0,
-        charmId: 0,
-        name: "No talisman",
-        level: 0,
-        rarity: 0,
-        skills: {},
-        slots: [],
-      },
-      ...next.charmRanks,
-    ];
+  if (!request.charmPool || checked("allow-no-charm")) request.charmPool = [
+    { id: 0, charmId: 0, name: "No talisman", level: 0, rarity: 0, skills: {}, slots: [] },
+    ...(request.charmPool ?? next.charmRanks),
+  ];
   return request;
 }
-type DisplaySlot = {
-  piece: string;
-  name: string;
-  kind: "armor" | "weapon";
-  index: number;
-  size: SlotSize;
-};
-function pieceSlots(build: BuildResult): DisplaySlot[] {
-  const source = resultData ?? data!,
-    output: DisplaySlot[] = KINDS.flatMap((k) =>
-      (
-        build.armorPieces?.[k]?.slots ??
-        source.armorById[build.armor[k]]?.slots ??
-        []
-      ).map((size, index) => ({
-        piece: k,
-        name:
-          build.armorPieces?.[k]?.name ?? source.armorById[build.armor[k]].name,
-        kind: "armor" as const,
-        index,
-        size,
-      })),
-    );
-  build.charmSlots.forEach((size, index) =>
-    output.push({
-      piece: "charm",
-      name: build.charmName,
-      kind: "armor",
-      index,
-      size,
-    }),
-  );
-  build.equippedCharm?.weaponSlots?.forEach((size, index) =>
-    output.push({
-      piece: "charm",
-      name: build.charmName,
-      kind: "weapon",
-      index,
-      size,
-    }),
-  );
-  build.weaponSlots?.forEach((size, index) =>
-    output.push({
-      piece: "weapon",
-      name: "Equipped weapon",
-      kind: "weapon",
-      index,
-      size,
-    }),
-  );
-  return output;
+const pieceSlots = (build: BuildResult) => slotsFor(build, resultData ?? data!);
+function buildSlotCounts(build: BuildResult): number[] {
+  const counts = Array<number>(9).fill(0);
+  for (const slot of pieceSlots(build)) counts[slot.size + (slot.kind === "weapon" ? 4 : 0)]++;
+  return counts;
 }
-function buildCard(b: BuildResult, index: number): string {
-  const source = resultData ?? data!,
-    missing = b.missingRequestedPoints ?? 0;
-  const gear = KINDS.map((k) => {
-    const p = b.armorPieces?.[k] ?? source.armorById[b.armor[k]];
-    return `<tr><th>${k}</th><td>${esc(p?.name ?? "Unavailable piece")}${p?.upgradeState === "custom" ? " · entered upgrade" : ""}</td><td><button data-lock-result="${index}" data-kind="${k}">Lock</button><button data-exclude="${b.armor[k]}">Exclude</button></td></tr>`;
-  }).join("");
-  const slotRows = pieceSlots(b)
-    .map((s) => {
-      const p = b.placements.find(
-        (p) =>
-          p.piece === s.piece &&
-          p.slotKind === s.kind &&
-          p.slotIndex === s.index,
-      );
-      return `<li>${esc(s.piece)} · ${s.kind} [${s.size}] ${p ? esc(source.decorationsById[p.decorationId]?.name ?? "Unknown jewel") : "Empty"}</li>`;
-    })
-    .join("");
-  const bonuses = Object.entries(b.skillTotals)
-    .filter(
-      ([id, n]) =>
-        n > 0 && ["set", "group"].includes(source.skillsById[Number(id)]?.kind),
-    )
-    .map(([id, n]) => `${source.skillsById[Number(id)].name} ${n}`)
-    .join(" · ");
-  return `<article class="result-card"><h3>Build ${index + 1} · ${missing ? `Missing ${missing} required levels` : "Required skills met"}</h3>${b.charmName.startsWith("Unverified template:") ? '<p class="warning">Hypothetical talisman: legal roll not verified.</p>' : ""}<p>Equipment DEF ${b.defenseMax} · empty slot capacity ${b.leftoverSlotCapacity} · preferred levels ${b.optionalSkillPoints ?? 0}</p><table class="simple-table">${gear}<tr><th>Talisman</th><td colspan="2">${esc(b.charmName)}</td></tr></table><p>${bonuses ? `Active bonuses: ${esc(bonuses)}` : "No active set/group bonus."}</p><div class="target-checklist">${desired
-    .map((d) => {
-      const n = b.skillTotals[d.skillId] ?? 0;
-      return `<span class="skill-chip">${esc(source.skillsById[d.skillId]?.name ?? String(d.skillId))}: ${n}/${d.level} ${d.optional ? "preferred" : n >= d.level ? "met" : "missing"}</span>`;
-    })
-    .join(
-      "",
-    )}</div><details><summary>Decorations and empty slots</summary><ul>${slotRows || "<li>No slots</li>"}</ul></details><details><summary>All skills and equipment stats</summary><p>${Object.entries(
-    b.skillTotals,
-  )
-    .map(([id, n]) => `${esc(source.skillsById[Number(id)]?.name ?? id)} ${n}`)
-    .join(
-      " · ",
-    )}</p><p>Base DEF ${b.defenseBase}; database/entered max DEF ${b.defenseMax}. Resistances: ${Object.entries(
-    b.resist,
-  )
-    .map(([el, n]) => `${el} ${n}`)
-    .join(
-      " · ",
-    )}. Food and skill effects excluded.</p></details><details data-flex="${index}"><summary>Suggestions for leftover armor slots</summary><div class="flex-body">Open to calculate.</div></details><div class="button-row"><button data-pin="${index}">${pins.some((p) => p.tieKey === b.tieKey) ? "Unpin" : "Compare"}</button><button data-save="${index}">Save build</button><button data-export="${index}">Download checklist</button><button data-share="${index}">Share this build</button></div></article>`;
-}
+const resultSkillName = (id: number) => skillName(id, resultData ?? data, resultContext);
+const resultJewelName = (id: number) => jewelName(id, resultData ?? data, resultContext);
+let additional: AdditionalOutcome[] = [];
+let beforeAdditional: BuildResult | undefined;
 function renderResults(): void {
-  $("results").innerHTML = stale
-    ? "<p class='warning'>Results use previous settings. Run the search again before using them.</p>"
-    : results.length
-      ? results.slice(0, visibleResults).map(buildCard).join("")
-      : "<p>Add at least one required skill, then Find builds. If no match is found, lower a target, increase jewel counts, or allow more armor.</p>";
-  $("more-results").hidden = stale || visibleResults >= results.length;
-  $("comparison").innerHTML = pins.length
-    ? `<h3>Pinned comparison</h3><div class="comparison-scroll"><table class="simple-table"><tr><th>Metric</th>${pins.map((_, i) => `<th>Build ${i + 1}</th>`).join("")}</tr>${["charmName", "defenseMax", "leftoverSlotCapacity", "missingRequestedPoints"].map((key) => `<tr><th>${esc(({ charmName: "Talisman", defenseMax: "Equipment defense", leftoverSlotCapacity: "Empty slot capacity", missingRequestedPoints: "Missing required levels" } as Record<string, string>)[key])}</th>${pins.map((p) => `<td>${esc(String(p[key as keyof BuildResult] ?? 0))}</td>`).join("")}</tr>`).join("")}${KINDS.map((k) => `<tr><th>${k}</th>${pins.map((p) => `<td>${esc((resultData ?? data!).armorById[p.armor[k]]?.name ?? "Unknown")}</td>`).join("")}</tr>`).join("")}${desired.map((d) => `<tr><th>${esc(data!.skillsById[d.skillId]?.name ?? String(d.skillId))}</th>${pins.map((p) => `<td>${p.skillTotals[d.skillId] ?? 0}/${d.level}</td>`).join("")}</tr>`).join("")}</table></div>`
-    : "";
+  const source = resultData ?? data;
+  if (!source) return;
+  const index = manuallySelectedBuild ? Math.max(0, results.findIndex((build) => build.tieKey === selectedBuildKey)) : 0;
+  selectedBuildKey = results[index]?.tieKey;
+  const content = viewResults({ source, context: resultContext, displayedSave, pendingGear,
+    pins, results, stale, active: !!active, beforeAdditional: !!beforeAdditional,
+    visibleResults, runState }, index);
+  $("results").innerHTML = content.list;
+  $("result-detail").innerHTML = content.detail;
+  $("more-results").hidden = visibleResults >= results.length;
+  $("comparison").hidden = !pins.length;
+  $("comparison").innerHTML = content.comparison;
 }
 function renderSaved(): void {
   $("saved-builds").innerHTML =
     saved
       .map(
         (b, i) =>
-          `<article><strong>${esc(b.name)}</strong> · data ${esc(b.version)} <button data-open-saved="${i}">View</button><button data-delete-saved="${i}">Delete</button><button data-export-saved="${i}">Export JSON</button></article>`,
+          `${!JSON.stringify([b.name, b.notes, b.version]).toLocaleLowerCase().includes(value("saved-search").toLocaleLowerCase()) ? "" : `<article><strong>${esc(b.name)}</strong> · data ${esc(b.version)} <button data-open-saved="${i}">View</button><button data-delete-saved="${i}">Delete</button><button data-export-saved="${i}">Export JSON</button></article>`}`,
       )
       .join("") || "<p>No saved builds yet.</p>";
 }
@@ -785,159 +788,491 @@ async function copy(text: string): Promise<void> {
     status(text);
   }
 }
+function snapshot(build: BuildResult, name: string, notes?: string, sharing = false): SavedBuild {
+  const context = resultContext && compactBuildContext(resultContext, build, sharing);
+  return {
+    id: sharing ? "shared" : crypto.randomUUID(), name, notes,
+    locale: displayedSave?.locale ?? resultData!.locale,
+    version: displayedSave?.version ?? resultData!.version, build, context,
+  };
+}
 function share(build?: BuildResult): string {
-  const p = settings();
-  if (build) {
-    p.build = JSON.stringify({
-      id: "shared",
-      name: "Shared build",
-      locale: data!.locale,
-      version: data!.version,
-      build,
-    });
-    if (build.equippedCharm)
-      p.charm = JSON.stringify({
-        name: build.charmName,
-        skills: build.equippedCharm.skills,
-        slots: [...build.charmSlots, 0, 0, 0].slice(0, 3),
-        weaponSlot: build.equippedCharm.weaponSlots?.[0] ?? 0,
-      });
-  }
+  const exact = build && snapshot(build, displayedSave?.name ?? "Shared build", displayedSave?.notes, true);
+  const p: Record<string, string> = build
+    ? { ...(exact?.context?.settings ?? {}), build: JSON.stringify(exact) }
+    : settings();
   const encoded = encodeShareStateV2(p);
-  if (encoded.length > 32000)
-    throw new Error("Link too large. Export JSON instead.");
+  if (encoded.length > 32000) throw new Error("Link too large. Export JSON instead.");
   return `${location.origin}${location.pathname}#s2=${encoded}`;
 }
 function showSaved(build: SavedBuild): void {
-  if (
-    !data ||
-    !isSavedBuild(build) ||
-    !Array.isArray(build.build.placements) ||
-    !Array.isArray(build.build.charmSlots) ||
-    !build.build.resist ||
-    !build.build.skillTotals ||
-    !KINDS.every((k) => data!.armorById[build.build.armor[k]])
-  ) {
-    status(
-      "This saved build references equipment unavailable in the current database.",
-    );
+  if (!data || !isSavedBuild(build)) {
+    status("Could not read this saved build.");
     return;
   }
-  resultData = effectiveData();
+  displayedSave = build;
+  resultData = data;
+  resultContext = build.context;
   results = [build.build];
+  selectedBuildKey = build.build.tieKey;
+  pendingGear.clear();
+  beforeAdditional = undefined;
   stale = false;
+  runState = "complete";
   pins = [];
   renderResults();
-  status(
-    build.version === data.version
-      ? `Viewing ${build.name}.`
-      : `Viewing ${build.name} from a different database. Re-run before relying on it.`,
-  );
+  status(`Viewing ${build.name} · dataset ${build.version}.${build.context ? "" : " Original targets and settings are unavailable."}${build.version === data.version ? "" : " Revalidate against current data before relying on it."}`);
 }
 async function load(force = false): Promise<void> {
   if (active) return;
+  const loadId = ++dataLoadId;
   loading = true;
   updateButtons();
   $("data-status").textContent = "Loading equipment…";
   try {
     const loaded = await loadOptimizerData(value("locale") || "en", force);
+    if (loadId !== dataLoadId) return;
     data = loaded.data;
-    desired = desired
-      .filter((d) => data!.skillsById[d.skillId])
-      .map((d) => ({
-        ...d,
-        level: Math.min(d.level, data!.skillsById[d.skillId].maxLevel),
-      }));
+
     if ($("deco-list").dataset.initial === "all")
       selected = new Set(data.decorations.map((d) => d.id));
-    $("deco-list").dataset.initial = "selected";
+    if (loaded.data.locale === value("locale")) $("deco-list").dataset.initial = "selected";
     const source =
       loaded.source === "network"
         ? "Fresh network data"
         : loaded.source === "cache-fallback"
           ? "Cached fallback: refresh failed"
-          : "Cached data";
+          : loaded.source === "bundled-fallback"
+            ? "Bundled English snapshot · network unavailable"
+            : "Cached data";
     $("data-status").textContent =
       `${source} · database ${data.version} · fetched ${new Date(data.fetchedAt).toLocaleString()}${$("data-status").dataset.linkVersion && $("data-status").dataset.linkVersion !== data.version ? " · shared link uses different data" : ""}`;
     $("coverage").textContent =
-      `${data.skills.length} skills, ${Object.keys(data.armorById).length} pieces, ${data.decorations.length} decorations. Equipment counts do not certify complete patch coverage.`;
-    renderMode();
+      `${data.locale} equipment text · ${data.skills.length} skills, ${Object.keys(data.armorById).length} pieces, ${data.decorations.length} decorations. Equipment counts do not certify complete patch coverage.`;
     renderEquipment();
+    renderMode();
     renderSetTargets();
     renderSkills();
     renderDesired();
     renderDecos();
     renderSaved();
+    renderCurrent();
     if (linkedBuild) {
       showSaved(linkedBuild);
       linkedBuild = null;
     } else renderResults();
   } catch (e) {
+    if (loadId !== dataLoadId) return;
     $("data-status").textContent =
       `Load failed: ${e instanceof Error ? e.message : e}. Retry Refresh data.`;
     status("Equipment data unavailable. Your inventory was preserved.");
   } finally {
-    loading = false;
-    updateButtons();
+    if (loadId === dataLoadId) {
+      loading = false;
+      updateButtons();
+    }
   }
 }
-async function search(): Promise<void> {
-  if (active || !data) return;
+async function search(evaluateTalismans = false, fixed?: BuildResult): Promise<void> {
+  if (active || !data || loading) return;
+  diagnosticCancel?.();
   let request: OptimizeWorkerRequest;
   try {
     request = makeRequest();
+    if (evaluateTalismans) {
+      if (value("mode") !== "owned") throw new Error("Choose Use my talismans before running the evaluator.");
+      request.discovery = "talisman";
+    }
+    if (fixed) {
+      const equipped = fixed.equippedCharm ?? data.charmRankById[fixed.charmRankId];
+      if (!equipped && fixed.charmRankId !== 0)
+        throw new Error("This talisman has no usable snapshot in the current dataset.");
+      const conflicts = KINDS.filter((kind) => !request.data.armorByKind[kind].some((piece) => piece.id === fixed.armor[kind]) ||
+        (locks[kind] !== undefined && fixed.armor[kind] !== locks[kind]));
+      if (conflicts.length) throw new Error(`Resolve existing locks or exclusions for ${conflicts.join(", ")} first.`);
+      request.armorConstraints = Object.fromEntries(KINDS.map((kind) => [kind, [fixed.armor[kind]]]));
+      request.charmPool = [equipped ?? { id: 0, charmId: 0, name: "No talisman", rarity: 0, level: 0, slots: [], skills: {} }];
+      request.discovery = "strict";
+    }
+    if (!desired.length) throw new Error("Add at least one required or preferred skill.");
+    const invalid = desired.find((target) => target.level > (data!.skillsById[target.skillId]?.maxLevel ?? 0));
+    if (invalid) throw new Error(`Target #${invalid.skillId} is unavailable at level ${invalid.level}.`);
   } catch (e) {
     status(e instanceof Error ? e.message : String(e));
     return;
   }
-  if (!desired.some((s) => !s.optional)) {
-    status("Add at least one required skill.");
-    return;
-  }
   const id = ++runId;
   resultData = request.data;
+  displayedSave = null;
+  const runSettings = settings();
+  runSettings.ca = JSON.stringify(request.currentArmor ?? {});
+  runSettings.oa = JSON.stringify(request.ownedArmorIds ?? []);
+  runSettings.dsMode = request.discovery ?? "strict";
+  if (fixed) {
+    runSettings.locks = JSON.stringify(fixed.armor);
+    runSettings.cm = "fixed talisman";
+  }
+  resultContext = captureBuildContext(resultData, request.desiredSkills, runSettings);
+  resultContext.provisional = true;
   stale = false;
+  runState = "running";
   pins = [];
+  pendingGear.clear();
+  selectedBuildKey = undefined;
+  manuallySelectedBuild = false;
+  beforeAdditional = undefined;
+  visibleResults = 10;
   results = [];
-  renderResults();
+  $("diagnostics").replaceChildren();
   storeSettings();
-  $("progress").removeAttribute("value");
+  $("progress").hidden = false;
   const started = performance.now();
-  let last = 0;
-  active = startSearch(request, integer("workers", 1, 4), (visited, found) => {
+  const run = startSearch(request, integer("workers", 1, 8), (visited, found, provisional) => {
     if (id !== runId) return;
-    const now = performance.now();
-    if (now - last < 150) return;
-    last = now;
-    status(
-      `Searching · ${Math.round((now - started) / 1000)}s · ${visited.toLocaleString()} branches visited · ${found.toLocaleString()} feasible candidates. Pruned branches are skipped.`,
-    );
+    results = provisional;
+    renderResults();
+    status(`Searching · ${((performance.now() - started) / 1000).toFixed(1)}s · ${visited.toLocaleString()} branches · ${found.toLocaleString()} feasible candidates · ${results.length} retained`);
   });
+  active = run;
+  renderResults();
   setBusy(true);
   status("Searching for builds…");
   try {
-    const output = await active.promise;
+    const output = await run.promise;
     if (id !== runId) return;
     results = output.results;
-    visibleResults = 10;
-    status(
-      results.length
-        ? `${results.length} builds found in ${(output.durationMs / 1000).toFixed(2)}s.${value("mode") === "suggest" ? " Hypothetical rolls remain unverified." : ""}`
-        : "No builds satisfy these constraints. Check levels, quantities, locks and exclusions; allow a missing level to inspect alternatives.",
-    );
+    runState = results.length ? "complete" : "empty";
+    const bounded = output.stats.some((stat) => (stat.truncatedHeads ?? 0) > 0);
+    resultContext.provisional = bounded;
+    status(results.length
+      ? `${results.length} builds found in ${(output.durationMs / 1000).toFixed(2)}s.${bounded ? " Discovery budget reached. Returned builds are feasible representatives." : ""}${request.discovery === "talisman" ? " One representative per feasible supported talisman." : ""}`
+      : bounded ? "Discovery budget reached before finding a build. Try Ranked for a full search." : "No builds satisfy these constraints.");
+    if (!results.length && !bounded) renderDiagnostics(request);
   } catch (e) {
-    if (id === runId) status(e instanceof Error ? e.message : String(e));
+    if (id !== runId) return;
+    const message = e instanceof Error ? e.message : String(e);
+    runState = message.startsWith("Search cancelled") ? "cancelled" : "failed";
+    status(message);
   } finally {
     if (id === runId) {
       active = null;
-      $("progress").setAttribute("value", "1");
+      $("progress").hidden = true;
       setBusy(false);
       renderResults();
     }
   }
 }
 
+function renderDiagnostics(request: OptimizeWorkerRequest): void {
+  const { facts, trials } = diagnose(request);
+  const root = $("diagnostics");
+  root.innerHTML = `<details open><summary>Why no build?</summary>${facts.length
+    ? `<ul>${facts.map((fact) => `<li>${esc(fact)}</li>`).join("")}</ul>`
+    : "<p>The current equipment, targets and jewels are incompatible in combination.</p>"}
+    <button id="check-relaxations">Test small changes</button><div id="trial-results" role="status"></div></details>`;
+  $("check-relaxations").addEventListener("click", async () => {
+    diagnosticCancel?.();
+    if (active) return;
+    const output = $("trial-results");
+    const stop = document.createElement("button");
+    stop.textContent = "Stop diagnostics";
+    const detail = document.createElement("p");
+    output.replaceChildren(stop, detail);
+    let cancelled = false;
+    let run: ReturnType<typeof startSearch> | undefined;
+    const cancel = () => {
+      cancelled = true;
+      run?.cancel();
+    };
+    diagnosticCancel = cancel;
+    stop.addEventListener("click", cancel);
+    const deadline = performance.now() + 5000;
+    let verified = 0;
+    let attempted = 0;
+    for (const trial of trials.slice(0, 6)) {
+      if (cancelled || performance.now() >= deadline) break;
+      attempted++;
+      detail.textContent = `Testing ${trial.label}…`;
+      run = startSearch({ ...trial.request, discovery: "strict", maxResults: 1 }, 1, () => {});
+      const watchdog = window.setTimeout(() => run?.cancel(), Math.max(0, deadline - performance.now()));
+      try {
+        const { results: found } = await run.promise;
+        if (!cancelled && found.length) {
+          verified++;
+          const apply = document.createElement("button");
+          apply.textContent = `Apply: ${trial.label}`;
+          apply.addEventListener("click", () => applyTrial(trial.change));
+          output.append(apply);
+        }
+      } catch { /* A timed-out trial provides no evidence. */ }
+      finally { window.clearTimeout(watchdog); }
+    }
+    if (diagnosticCancel === cancel) diagnosticCancel = undefined;
+    stop.remove();
+    detail.textContent = `${cancelled ? "Stopped. " : ""}${verified} verified changes from ${attempted} attempted trials. This is a bounded check.`;
+  });
+}
+let undoDiagnostic: (() => void) | undefined;
+function applyTrial(change: DiagnosticTrial["change"]): void {
+  const previous = { desired: structuredClone(desired), counts: { ...counts }, locks: { ...locks }, missing: value("missing") };
+  if (change.kind === "target") desired = desired.map((d) => d.skillId === change.id ? { ...d, level: change.level } : d);
+  if (change.kind === "quantity") counts[change.id] = change.copies;
+  if (change.kind === "unlock") delete locks[change.slot];
+  if (change.kind === "missing") $<HTMLInputElement>("missing").value = String(change.points);
+  renderDesired();
+  renderDecos();
+  renderEquipment();
+  changed();
+  undoDiagnostic = () => {
+    desired = previous.desired;
+    counts = previous.counts;
+    locks = previous.locks;
+    $<HTMLInputElement>("missing").value = previous.missing;
+    renderDesired();
+    renderDecos();
+    renderEquipment();
+    changed();
+  };
+  const undo = document.createElement("button");
+  undo.textContent = "Undo diagnostic change";
+  undo.addEventListener("click", () => undoDiagnostic?.());
+  $("diagnostics").append(undo);
+}
+
+function updateCurrent(next: CurrentEquipment, withJewelQuantities = false): void {
+  if (!writeCurrent(next, withJewelQuantities ? { ...current, decorationCounts: { ...counts } } : undefined)) {
+    status("Could not store current equipment. Your previous profile remains saved.");
+    return;
+  }
+  current = next;
+  if (withJewelQuantities && next.decorationCounts) counts = { ...next.decorationCounts };
+  renderDecos();
+  renderCurrent();
+  changed();
+  status("Current equipment saved on this device.");
+}
+function saveCurrent(build: SavedBuild): void {
+  const b = build.build;
+  const weapon = build.context?.settings;
+  const loadout: CurrentLoadout = {
+    weaponType: weapon?.wt ?? "", weaponSlots: b.weaponSlots ?? [], weaponSkills: b.weaponSkills ?? {},
+    weaponSet: weapon?.ws ?? "", weaponGroup: weapon?.wg ?? "",
+    talisman: b.equippedCharm ?? data?.charmRankById[b.charmRankId],
+    placements: b.placements.filter((p) => p.piece && p.slotKind && p.slotIndex !== undefined),
+  };
+  updateCurrent({ ...current, loadout, build: structuredClone(build), armor: { ...b.armor } });
+}
+
+function currentSlots(loadout: CurrentLoadout): DisplaySlot[] {
+  const output: DisplaySlot[] = [];
+  const add = (piece: DisplaySlot["piece"], name: string, kind: DisplaySlot["kind"], sizes: SlotSize[]) =>
+    sizes.forEach((size, index) => output.push({ piece, name, kind, index, size }));
+  for (const kind of KINDS) {
+    const id = current.armor[kind];
+    if (!id) continue;
+    const item = data!.armorById[id];
+    const original = current.build?.build.armorPieces?.[kind];
+    const recorded = original?.id === id ? original : item;
+    if (recorded) add(kind, recorded.name, "armor", overrides[id]?.slots ?? recorded.slots);
+  }
+  if (loadout.talisman) {
+    add("charm", loadout.talisman.name, "armor", loadout.talisman.slots);
+    add("charm", loadout.talisman.name, "weapon", loadout.talisman.weaponSlots ?? []);
+  }
+  add("weapon", "Weapon", "weapon", loadout.weaponSlots);
+  return output;
+}
+
+function currentLoadout(): CurrentLoadout {
+  return current.loadout ?? { weaponType: "", weaponSlots: [], weaponSkills: {}, weaponSet: "", weaponGroup: "", placements: [] };
+}
+
+function currentTalismans(): CharmRank[] {
+  return [...data!.charmRanks, ...inventoryRanks(owned)];
+}
+
+function renderCurrentLoadout(): void {
+  if (!data) return;
+  const loadout = currentLoadout();
+  const talismans = currentTalismans();
+  const currentId = loadout.talisman?.id;
+  const match = talismans.some((c) => c.id === currentId && c.name === loadout.talisman?.name);
+  const slots = currentSlots(loadout);
+  const unmatched = loadout.placements.filter((p) => !slots.some((slot) => placementAt([p], slot))).length;
+  $("current-loadout").innerHTML = `<p>${esc(loadout.weaponType || "No/custom weapon")} · weapon sockets ${loadout.weaponSlots.join("-") || "none"}${unmatched ? ` · ${unmatched} saved jewel entries unavailable in the recorded sockets` : ""}</p>
+    <label class="field">Current talisman<select id="current-talisman"><option value="">No talisman</option>
+    ${loadout.talisman && !match ? `<option value="snapshot" selected>${esc(loadout.talisman.name)} (saved snapshot)</option>` : ""}
+    ${talismans.map((c, i) => `<option value="${i}" ${c.id === currentId && match ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+    ${slots.map((slot, index) => {
+      const active = placementAt(loadout.placements, slot);
+      const eligible = data!.decorations.filter((deco) => deco.kind === slot.kind && deco.slotReq <= slot.size);
+      return `<label class="field">${esc(slot.name)} · ${slot.kind} socket ${slot.index + 1} [${slot.size}]<select data-current-slot="${index}">
+        <option value="">Empty</option>
+        ${active && !eligible.some((j) => j.id === active.decorationId) ? `<option value="${active.decorationId}" selected>Unavailable or invalid jewel #${active.decorationId}</option>` : ""}
+        ${eligible.map((deco) => `<option value="${deco.id}" ${deco.id === active?.decorationId ? "selected" : ""}>${esc(deco.name)}</option>`).join("")}</select></label>`;
+    }).join("")}`;
+}
+function renderCurrent(): void {
+  if (!data) return;
+  $("current-summary").textContent = `${current.ownedArmor.length} recorded armor pieces · ${current.build?.name ?? "No captured weapon, talisman and jewel layout"}`;
+  $("current-pieces").innerHTML = KINDS.map((kind) => {
+    const chosen = current.armor[kind];
+    const pieces = data!.armorByKind[kind].slice().sort((a, b) => a.name.localeCompare(b.name, data!.locale));
+    return `<label class="field">Current ${kind}<select data-current-kind="${kind}"><option value="">Unspecified</option>
+        ${chosen && !pieces.some((p) => p.id === chosen) ? `<option value="${chosen}" selected>Unavailable #${chosen}</option>` : ""}
+        ${pieces.map((p) => `<option value="${p.id}" ${p.id === chosen ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+      </select></label>`;
+  }).join("");
+  renderOwnedArmor();
+  if ($<HTMLDetailsElement>("current-loadout-panel")?.open) renderCurrentLoadout();
+}
+function renderOwnedArmor(): void {
+  const query = value("owned-armor-search").trim().toLocaleLowerCase();
+  const selectedIds = new Set(current.ownedArmor);
+  const ids = new Set([...current.ownedArmor, ...Object.values(current.armor), ...Object.keys(data?.armorById ?? {}).map(Number)]);
+  const hasQuery = query.length > 0;
+  const pieces = [...ids].map((id) => ({ id, name: data?.armorById[id]?.name ?? `Unavailable #${id}` }))
+    .filter((p) => hasQuery ? p.name.toLocaleLowerCase().includes(query) : selectedIds.has(p.id) || Object.values(current.armor).includes(p.id))
+    .sort((a, b) => a.name.localeCompare(b.name, data?.locale));
+  $("owned-armor-options").innerHTML = pieces.slice(0, 30).map((p) =>
+    `<label class="checkbox-line"><input type="checkbox" data-owned-armor="${p.id}" ${selectedIds.has(p.id) ? "checked" : ""}/>${esc(p.name)}</label>`).join("") +
+    (pieces.length > 30 ? "<small>First 30 matches. Narrow the name to see other pieces.</small>" : "");
+}
+function renderPresets(): void {
+  $("player-presets").innerHTML = '<option value="">Choose a saved preset</option>' +
+    presets.map((preset, index) => `<option value="${index}">${esc(preset.name)} · ${esc(preset.weapon || "Custom")}</option>`).join("");
+}
+function applyPreset(targets: DesiredSkill[]): void {
+  desired = structuredClone(targets);
+  renderDesired();
+  renderSkills();
+  renderDecos();
+  changed();
+}
+
+
 restoreSettings();
+renderPresets();
+$("evaluate-talismans").addEventListener("click", () => void search(true));
+$("undo-gear").addEventListener("click", () => {
+  if (!lastEquipmentDraft) return;
+  locks = lastEquipmentDraft.locks;
+  exclusions = lastEquipmentDraft.exclusions;
+  lastEquipmentDraft = undefined;
+  $("undo-gear").hidden = true;
+  renderEquipment();
+  changed();
+});
+$("current-pieces").addEventListener("change", (event) => {
+  const select = event.target as HTMLSelectElement;
+  const kind = select.dataset.currentKind as ArmorKind;
+  const armor = { ...current.armor };
+  if (select.value) armor[kind] = Number(select.value);
+  else delete armor[kind];
+  updateCurrent({ ...current, armor });
+});
+$("owned-armor-search").addEventListener("input", renderOwnedArmor);
+$("owned-armor-options").addEventListener("change", (event) => {
+  const input = event.target as HTMLInputElement;
+  const ids = new Set(current.ownedArmor);
+  if (input.checked) ids.add(Number(input.dataset.ownedArmor));
+  else ids.delete(Number(input.dataset.ownedArmor));
+  updateCurrent({ ...current, ownedArmor: [...ids] });
+});
+$("edit-current-context").addEventListener("click", () => {
+  const source = current.build?.context?.settings;
+  const loadout = current.loadout;
+  if (!source && !loadout) {
+    status("This current build has no captured weapon settings.");
+    return;
+  }
+  $<HTMLSelectElement>("weapon-type").value = loadout?.weaponType ?? source?.wt ?? "";
+  $<HTMLInputElement>("weapon-slots").value = loadout?.weaponSlots.join(",") ?? source?.wslots ?? "";
+  weaponSkills = loadout ? { ...loadout.weaponSkills } : numericRecord(source?.wskills, 1, 99);
+  loadedRolls = { set: loadout?.weaponSet ?? source?.ws ?? "", group: loadout?.weaponGroup ?? source?.wg ?? "" };
+  renderEquipment();
+  renderDecos();
+  changed();
+});
+$("record-current-context").addEventListener("click", () => {
+  try {
+    updateCurrent({ ...current, loadout: { ...currentLoadout(), weaponType: value("weapon-type"),
+      weaponSlots: slots(value("weapon-slots")), weaponSkills: { ...weaponSkills },
+      weaponSet: value("weapon-set"), weaponGroup: value("weapon-group") } });
+  } catch (error) { status(String(error)); }
+});
+$("current-loadout-panel").addEventListener("toggle", renderCurrentLoadout);
+$("current-loadout").addEventListener("change", (event) => {
+  const input = event.target as HTMLSelectElement;
+  const loadout = currentLoadout();
+  if (input.id === "current-talisman") {
+    if (input.value === "snapshot") return;
+    updateCurrent({ ...current, loadout: { ...loadout,
+      talisman: input.value === "" ? undefined : currentTalismans()[Number(input.value)],
+      placements: loadout.placements.filter((p) => p.piece !== "charm") } });
+    return;
+  }
+  const slot = currentSlots(loadout)[Number(input.dataset.currentSlot)];
+  if (!slot) return;
+  const jewel = data?.decorationsById[Number(input.value)];
+  if (input.value && (!jewel || jewel.slotReq > slot.size || jewel.kind !== slot.kind)) return;
+  const placements = loadout.placements.filter((p) => !placementAt([p], slot));
+  if (jewel) placements.push({ piece: slot.piece, slotKind: slot.kind, slotIndex: slot.index, slotSizeUsed: slot.size, decorationId: jewel.id });
+  updateCurrent({ ...current, loadout: { ...loadout, placements } });
+});
+$("export-current").addEventListener("click", () =>
+  downloadText("mh-wilds-current.json", JSON.stringify({ ...current, decorationCounts: counts }, null, 2)));
+$("restore-current").addEventListener("click", () => {
+  const backup = readCurrentBackup();
+  if (backup) updateCurrent(backup, !!backup.decorationCounts);
+  else status("No previous equipment profile is available.");
+});
+$("import-current").addEventListener("change", async (event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > 1_000_000) throw Error("Use an equipment file smaller than 1 MB.");
+    const profile: unknown = JSON.parse(await file.text());
+    if (!validCurrent(profile)) throw Error("Invalid equipment profile.");
+    if (confirm(`Replace the current equipment profile with ${profile.ownedArmor.length} owned armor entries? Matching jewel counts will update. A backup will be kept.`))
+      updateCurrent({ ...profile, decorationCounts: { ...counts, ...profile.decorationCounts } }, true);
+  } catch (error) {
+    status(error instanceof Error ? error.message : String(error));
+  } finally { input.value = ""; }
+});
+$("load-weapon-preset").addEventListener("click", () => {
+  if (!data) return;
+  const preset = weaponPreset(data, value("weapon-type"), value("preset-style") as "comfort" | "balanced" | "damage");
+  if (!preset.targets.length) {
+    status("This data snapshot has no matching preset skills.");
+    return;
+  }
+  applyPreset(preset.targets);
+  $("preset-help").textContent = preset.explanation;
+});
+$("save-preset").addEventListener("click", () => {
+  const name = value("preset-name").trim();
+  if (!name || !desired.length) {
+    status("Add targets and enter a preset name first.");
+    return;
+  }
+  const weapon = value("weapon-type");
+  const items = [...presets.filter((preset) => preset.name !== name || preset.weapon !== weapon),
+    { name, weapon, targets: structuredClone(desired) }];
+  if (writePresets(items)) {
+    presets = items;
+    renderPresets();
+    status("Preset saved on this device.");
+  } else status("Preset storage failed.");
+});
+$("load-preset").addEventListener("click", () => {
+  if (!value("player-presets")) return;
+  const preset = presets[Number(value("player-presets"))];
+  if (!preset) return;
+  $<HTMLSelectElement>("weapon-type").value = preset.weapon;
+  applyPreset(preset.targets);
+});
 renderMode();
 renderSaved();
 $("skill-search").addEventListener("input", () => {
@@ -989,11 +1324,21 @@ $("desired-list").addEventListener("click", (event) => {
 });
 $("desired-list").addEventListener("change", (event) => {
   const i = event.target as HTMLInputElement;
-  if (i.dataset.optional) {
-    const d = desired.find((s) => s.skillId === Number(i.dataset.optional));
-    if (d) d.optional = i.checked;
-    changed();
+  const target = desired.find((s) => s.skillId === Number(i.dataset.optional ?? i.dataset.weight ?? i.dataset.breakpoints));
+  if (!target) return;
+  if (i.dataset.optional) target.optional = i.checked;
+  if (i.dataset.weight) target.weight = Math.max(1, Math.min(10, Math.round(Number(i.value) || 1)));
+  if (i.dataset.breakpoints) {
+    const points = i.value.trim() ? i.value.split(",").map((n) => n.trim() ? Number(n) : NaN) : undefined;
+    if (points && (points.length > data!.skillsById[target.skillId].maxLevel || points.some((n) => !Number.isInteger(n) || n < 0 || n > 100))) {
+      status("Enter comma-separated whole numbers 0–100, up to the skill's maximum level.");
+      i.value = target.breakpoints?.join(",") ?? "";
+      return;
+    }
+    target.breakpoints = points;
   }
+  renderDesired();
+  changed();
 });
 $("example").addEventListener("click", () => {
   if (!data) return;
@@ -1006,6 +1351,60 @@ $("example").addEventListener("click", () => {
   changed();
 });
 $("deco-search").addEventListener("input", renderDecos);
+$("deco-filter").addEventListener("change", renderDecos);
+$("deco-controls").addEventListener("toggle", renderDecos);
+$("armor-search").addEventListener("input", renderEquipment);
+$("weapon-search").addEventListener("input", renderEquipment);
+$("saved-search").addEventListener("input", renderSaved);
+$("skill-search").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  $("skill-options").querySelector<HTMLButtonElement>("button[data-add-skill]:enabled")?.click();
+});
+root.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    void search();
+  }
+});
+$("reset-targets").addEventListener("click", () => {
+  desired = [];
+  renderDesired();
+  renderSkills();
+  changed();
+});
+$("reset-settings").addEventListener("click", () => {
+  if (!confirm("Reset search targets, equipment options and filters? Inventories and saved builds are kept.")) return;
+  desired = [];
+  locks = {};
+  exclusions.clear();
+  overrides = {};
+  weaponSkills = {};
+  loadedRolls = { set: "", group: "" };
+  selected = new Set(data?.decorations.map((d) => d.id));
+  for (const [id, next] of Object.entries({ mode: "off", sort: "defense", discovery: "strict", missing: "0", "armor-rank": "all", rarity: "12", hr: "100", upgrade: "database", "weapon-slots": "", "weapon-type": "", "result-limit": "25", "flex-preset": "auto" }))
+    $<HTMLInputElement>(id).value = next;
+  for (const id of ["alpha", "gamma", "owned-decos", "allow-no-charm"])
+    $<HTMLInputElement>(id).checked = id === "alpha" || id === "gamma";
+  renderEquipment();
+  renderDesired();
+  renderSkills();
+  renderDecos();
+  changed();
+});
+document.querySelectorAll<HTMLAnchorElement>("[data-open-panel]").forEach((link) => link.addEventListener("click", () => {
+  document.querySelector<HTMLDetailsElement>(`${link.hash} > details`)?.setAttribute("open", "");
+}));
+$("theme").addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("mh-wilds:theme", theme); } catch { /* Session only. */ }
+});
+try {
+  const theme = localStorage.getItem("mh-wilds:theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+} catch { /* Defaults remain available. */ }
+
 $("owned-decos").addEventListener("change", () => {
   renderDecos();
   changed();
@@ -1106,6 +1505,11 @@ $("mode").addEventListener("change", () => {
 for (const id of [
   "alpha",
   "gamma",
+  "discovery",
+  "weapon-type",
+  "allow-no-charm",
+  "only-owned-armor",
+  "max-replacements",
   "workers",
   "result-limit",
   "missing",
@@ -1121,6 +1525,7 @@ for (const id of [
 ])
   $(id).addEventListener("change", () => {
     if (id === "weapon-slots") renderDecos();
+    if (id === "weapon-set" || id === "weapon-group") renderSetLevels();
     changed();
   });
 $("locale").addEventListener("change", () => {
@@ -1145,113 +1550,167 @@ $("more-results").addEventListener("click", () => {
   renderResults();
 });
 $("results").addEventListener("click", (event) => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-select-build]");
+  if (!button) return;
+  manuallySelectedBuild = true;
+  selectedBuildKey = results[Number(button.dataset.selectBuild)]?.tieKey;
+  beforeAdditional = undefined;
+  renderResults();
+  $("selected-build").focus({ preventScroll: true });
+  if (matchMedia("(max-width: 800px)").matches) $("selected-build").scrollIntoView({ block: "start" });
+});
+$("result-detail").addEventListener("click", (event) => {
   const b = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
-  if (!b || active || stale) return;
-  if (b.dataset.exclude) {
-    exclusions.add(Number(b.dataset.exclude));
-    renderEquipment();
-    changed();
-    return;
-  }
-  if (b.dataset.lockResult !== undefined) {
-    const r = results[Number(b.dataset.lockResult)],
-      k = b.dataset.kind as ArmorKind;
-    locks[k] = r.armor[k];
-    renderEquipment();
-    changed();
-    return;
-  }
-  const index = Number(
-      b.dataset.pin ?? b.dataset.save ?? b.dataset.export ?? b.dataset.share,
-    ),
-    r = results[index];
+  if (!b || active) return;
+  const index = results.findIndex((r) => r.tieKey === selectedBuildKey);
+  const r = results[index];
   if (!r) return;
+  if (b.dataset.lockResult !== undefined || b.dataset.exclude) {
+    const kind = b.dataset.kind as ArmorKind;
+    const id = b.dataset.exclude ? Number(b.dataset.exclude) : r.armor[kind];
+    const action = b.dataset.exclude ? "exclude" : "lock";
+    if (pendingGear.get(id) === action) pendingGear.delete(id);
+    else {
+      if (action === "lock") for (const [other, kindOfEdit] of pendingGear) {
+        if (kindOfEdit === "lock" && data!.armorById[other]?.kind === kind) pendingGear.delete(other);
+      }
+      pendingGear.set(id, action);
+    }
+    renderResults();
+    return;
+  }
+  if (b.id === "clear-gear") {
+    pendingGear.clear();
+    renderResults();
+    return;
+  }
+  if (b.id === "apply-gear") {
+    lastEquipmentDraft = { locks: { ...locks }, exclusions: new Set(exclusions) };
+    for (const [item, action] of pendingGear) {
+      const kind = data?.armorById[item]?.kind;
+      if (!kind) continue;
+      if (action === "lock") {
+        exclusions.delete(item);
+        locks[kind] = item;
+      } else {
+        if (locks[kind] === item) delete locks[kind];
+        exclusions.add(item);
+      }
+    }
+    pendingGear.clear();
+    $("undo-gear").hidden = false;
+    renderEquipment();
+    changed();
+    return;
+  }
+  if (b.dataset.reuseContext !== undefined && resultContext) {
+    const original = resultContext;
+    desired = structuredClone(original.targets);
+    $<HTMLInputElement>("weapon-slots").value = original.settings.wslots ?? "";
+    $<HTMLSelectElement>("weapon-type").value = original.settings.wt ?? "";
+    $<HTMLSelectElement>("sort").value = original.settings.sort ?? "defense";
+    $<HTMLInputElement>("missing").value = original.settings.nmm ?? "0";
+    weaponSkills = numericRecord(original.settings.wskills, 1, 99);
+    loadedRolls = { set: original.settings.ws ?? "", group: original.settings.wg ?? "" };
+    renderEquipment();
+    renderDesired();
+    renderSkills();
+    changed();
+    return;
+  }
+  if (b.dataset.fixedSearch !== undefined) {
+    void search(false, r);
+    return;
+  }
   if (b.dataset.pin !== undefined) {
-    pins = pins.some((p) => p.tieKey === r.tieKey)
-      ? pins.filter((p) => p.tieKey !== r.tieKey)
-      : [...pins.slice(-2), r];
+    pins = pins.some((p) => p.tieKey === r.tieKey) ? pins.filter((p) => p.tieKey !== r.tieKey) : [...pins.slice(-2), r];
     renderResults();
   }
+  if (b.dataset.current !== undefined) saveCurrent(snapshot(r, displayedSave?.name ?? "Current build"));
   if (b.dataset.save !== undefined) {
-    const name = prompt("Name this build", `Build ${saved.length + 1}`);
-    if (!name) return;
-    const entry: SavedBuild = {
-        id: crypto.randomUUID(),
-        name,
-        version: data!.version,
-        locale: data!.locale,
-        build: r,
-      },
-      next = [entry, ...saved].slice(0, 50);
+    const name = value("save-name").trim();
+    if (!name) {
+      status("Enter a name to save a build.");
+      $("save-name").focus();
+      return;
+    }
+    const entry = snapshot(r, name, value("save-notes").trim());
+    const next = [entry, ...saved];
     if (writeSavedBuilds(next)) {
       saved = next;
       renderSaved();
       status("Build saved on this device.");
-    } else status("Could not save. Download its checklist instead.");
+    } else status("Could not save. Download its checklist or share a link.");
   }
   if (b.dataset.export !== undefined)
-    downloadText(
-      "mh-wilds-build.txt",
-      buildChecklist(r, resultData!),
-      "text/plain",
-    );
+    downloadText("mh-wilds-build.txt", buildChecklist(r, resultData!, snapshot(r, "Checklist")), "text/plain");
   if (b.dataset.share !== undefined) {
-    try {
-      void copy(share(r));
-    } catch (e) {
-      status(String(e));
-    }
+    try { void copy(share(r)); } catch (e) { status(String(e)); }
+  }
+  if (b.dataset.testSkill) {
+    const id = Number(b.dataset.testSkill);
+    const level = Number(b.dataset.testLevel);
+    const target = desired.find((d) => d.skillId === id);
+    if (target?.optional) target.level = Math.max(target.level, level);
+    else if (!target) desired.push({ skillId: id, level, optional: true });
+    renderDesired();
+    renderSkills();
+    changed();
+  }
+  if (b.dataset.useAdditional !== undefined) {
+    const suggestion = additional[Number(b.dataset.useAdditional)];
+    if (!suggestion || !resultContext) return;
+    beforeAdditional ??= r;
+    const skillTotals = { ...r.skillTotals };
+    for (const placement of suggestion.placements)
+      for (const [id, n] of Object.entries(resultData!.decorationsById[placement.decorationId].skills))
+        skillTotals[Number(id)] = (skillTotals[Number(id)] ?? 0) + n;
+    const placements = [...r.placements, ...suggestion.placements];
+    results[index] = { ...r, placements, skillTotals, category: "Edited jewel loadout",
+      wastedRequestedPoints: resultTargets().filter((d) => !d.optional)
+        .reduce((sum, d) => sum + Math.max(0, (skillTotals[d.skillId] ?? 0) - d.level), 0),
+      optionalSkillPoints: resultTargets().filter((d) => d.optional).reduce((sum, d) => sum + preferenceValue(d, skillTotals[d.skillId] ?? 0), 0),
+      leftoverSlotCapacity: r.leftoverSlotCapacity - suggestion.placements.reduce((n, p) => n + p.slotSizeUsed, 0),
+      freeSlots: remainingSlots(buildSlotCounts(r), placements) };
+    pins = pins.map((p) => p.tieKey === r.tieKey ? results[index] : p);
+    renderResults();
+    status("Additional jewels applied to the selected build.");
+  }
+  if (b.id === "undo-additional" && beforeAdditional) {
+    results[index] = beforeAdditional;
+    pins = pins.map((p) => p.tieKey === r.tieKey ? results[index] : p);
+    beforeAdditional = undefined;
+    renderResults();
   }
 });
-$("results").addEventListener(
-  "toggle",
-  (event) => {
-    const details = event.target as HTMLDetailsElement;
-    if (!details.open || details.dataset.flex === undefined || !data || stale)
-      return;
-    const body = details.querySelector(".flex-body")!,
-      r = results[Number(details.dataset.flex)];
-    if (!r) return;
-    const available = pieceSlots(r).filter(
-      (s) =>
-        s.kind === "armor" &&
-        !r.placements.some(
-          (p) =>
-            p.piece === s.piece &&
-            p.slotKind === s.kind &&
-            p.slotIndex === s.index,
-        ),
-    );
-    const leftover: LeftoverSlot[] = available.map((s, i) => ({
-        slotIndex: i,
-        slotLevel: s.size,
-        pieceLabel: s.piece,
-        pieceName: s.name,
-      })),
-      stock = checked("owned-decos") ? { ...counts } : undefined;
-    if (stock)
-      for (const p of r.placements)
-        stock[p.decorationId] = (stock[p.decorationId] ?? 0) - 1;
-    const suggestions = suggestFlexDecorations({
-      build: r,
-      leftoverSlots: leftover,
-      data: resultData!,
-      desiredSkills: desired,
-      presetMode: value("flex-preset") as FlexPresetMode,
-      huntFocus: null,
-      allowedDecorationIds: selected,
-      decorationCounts: stock,
-    });
-    body.innerHTML =
-      suggestions
-        .map(
-          (s) =>
-            `<p>${esc(s.explanation)}</p><ul>${s.decorationLoadout.map((p) => `<li>${esc(p.pieceLabel)} [${p.slotLevel}]: ${esc(p.decorationName)}</li>`).join("")}</ul>`,
-        )
-        .join("") || "<p>No useful placements from this inventory.</p>";
-  },
-  true,
-);
+$("result-detail").addEventListener("toggle", (event) => {
+  const details = event.target as HTMLDetailsElement;
+  if (!details.open || details.dataset.flex === undefined || !resultContext || !resultData) return;
+  const r = results[Number(details.dataset.flex)];
+  if (!r) return;
+  const original = resultContext.settings;
+  const allowed = new Set((original.decos ?? "").split(",").map(Number));
+  const stock = original.od === "1" ? numericRecord(original.dc, 0, 99) : undefined;
+  const finding = findAdditionalSkills(r, resultData, allowed, stock);
+  additional = finding.outcomes.slice(0, 8);
+  const body = details.querySelector(".flex-body")!;
+  const leftoverSlots = pieceSlots(r).filter((slot) => slot.kind === "armor" && !placementAt(r.placements, slot))
+    .map((slot, index) => ({ slotIndex: index, slotLevel: slot.size, pieceLabel: slot.piece, pieceName: slot.name }));
+  const remaining = stock && { ...stock };
+  if (remaining) for (const placement of r.placements)
+    remaining[placement.decorationId] = Math.max(0, (remaining[placement.decorationId] ?? 0) - 1);
+  const heuristic = suggestFlexDecorations({ build: r, leftoverSlots, data: resultData,
+    desiredSkills: resultTargets(), presetMode: (original.fp ?? "auto") as FlexPresetMode,
+    huntFocus: null, allowedDecorationIds: allowed, decorationCounts: remaining });
+  body.innerHTML = `<p>${finding.exhaustive ? "Enumeration complete for these empty slots." : "Bounded enumeration. Every shown placement fits, and more may exist."}</p>` +
+    (additional.map((outcome, i) => `<article class="additional-option"><strong>${esc(Object.entries(outcome.gains).map(([id, n]) => `${resultSkillName(Number(id))} +${n}`).join(" · "))}</strong><ul>${outcome.placements.map((p) => `<li>${esc(p.piece ?? "slot")} #${(p.slotIndex ?? 0) + 1} · ${p.slotKind} [${p.slotSizeUsed}] · ${esc(resultJewelName(p.decorationId))}</li>`).join("")}</ul>
+      ${active ? "" : `<button data-use-additional="${i}">Apply to build</button> ${Object.entries(outcome.gains).map(([id, n]) => `<button data-test-skill="${id}" data-test-level="${Math.min(resultData!.skillsById[Number(id)].maxLevel, (r.skillTotals[Number(id)] ?? 0) + n)}">Prefer ${esc(resultSkillName(Number(id)))}</button>`).join(" ")}`}
+      </article>`).join("") || "<p>No useful placements from the original search inventory.</p>");
+  if (heuristic.length) body.insertAdjacentHTML("beforeend",
+    `<details><summary>Playstyle suggestions (armor slots)</summary>${heuristic.map((suggestion) =>
+      `<p>${esc(suggestion.explanation)}</p><ul>${suggestion.decorationLoadout.map((p) =>
+        `<li>${esc(p.pieceLabel)} [${p.slotLevel}]: ${esc(p.decorationName)}</li>`).join("")}</ul>`).join("")}</details>`);
+}, true);
 $("saved-builds").addEventListener("click", (event) => {
   const b = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
   if (!b) return;
@@ -1282,6 +1741,8 @@ $("inventory-file").addEventListener("change", async (event) => {
       ),
       next =
         value("import-mode") === "replace" ? imported : [...owned, ...imported];
+    if (!confirm(`${value("import-mode") === "replace" ? "Replace your library with" : "Import"} ${imported.length} talisman(s)? A backup will be kept.`))
+      return;
     if (!saveInventory(next))
       throw new Error(
         "Storage unavailable or full. Existing inventory remains saved.",
@@ -1315,7 +1776,6 @@ $("inventory-backup").addEventListener("click", () => {
 window.addEventListener("storage", (event) => {
   if (event.key === STORAGE_KEY) {
     owned = readInventory();
-    if (active) active.cancel();
     renderMode();
     renderDecos();
     changed();

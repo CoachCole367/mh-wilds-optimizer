@@ -12,6 +12,7 @@ import {
 } from "./validatePayload";
 
 const API_BASE_URL = "https://wilds.mhdb.io";
+const MAX_JSON_SIZE = 5_000_000;
 const CACHE_VERSION = "v3";
 const CACHE_KEY_PREFIX = `mh-wilds-optimizer:${CACHE_VERSION}:locale`;
 
@@ -102,17 +103,37 @@ function serializeProjection(projection: Projection): string {
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
+  let reason: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (attempt === 0 && (response.status === 429 || response.status >= 500))
-      continue;
-    if (!response.ok)
-      throw new Error(
-        `Request failed (${response.status}). Please retry or choose a supported data language.`,
-      );
-    return (await response.json()) as T;
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      if (response.ok) {
+        if (Number(response.headers.get("content-length")) > MAX_JSON_SIZE)
+          throw new Error("Equipment data exceeds the size limit.");
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error("Empty data response.");
+        const decoder = new TextDecoder();
+        let payload = "";
+        let bytes = 0;
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          bytes += chunk.value.byteLength;
+          if (bytes > MAX_JSON_SIZE) {
+            await reader.cancel();
+            throw new Error("Equipment data exceeds the size limit.");
+          }
+          payload += decoder.decode(chunk.value, { stream: true });
+        }
+        return JSON.parse(payload + decoder.decode()) as T;
+      }
+      reason = new Error(`Data request failed (HTTP ${response.status}).`);
+      if (response.status < 500 && response.status !== 429) break;
+    } catch (error) {
+      reason = error;
+    }
   }
-  throw new Error("Data request failed.");
+  throw reason instanceof Error ? reason : new Error("Data request failed.");
 }
 
 async function fetchVersion(): Promise<string> {
@@ -147,48 +168,63 @@ function isCacheEnvelope(
     typeof parsed.fetchedAt === "number" &&
     typeof parsed.data === "object" &&
     parsed.data !== null &&
+    parsed.data.locale === locale && parsed.version === parsed.data.version &&
     isNormalizedCache(parsed.data)
   );
 }
 
+const kinds = ["head", "chest", "arms", "waist", "legs"] as const;
 function isNormalizedCache(data: unknown): data is NormalizedData {
+  const record = (object: unknown) => !!object && typeof object === "object" && !Array.isArray(object);
+  const positiveId = (n: unknown) => Number.isSafeInteger(n) && Number(n) > 0;
+  const slots = (sizes: unknown) => Array.isArray(sizes) &&
+    sizes.length <= 3 && sizes.every((s) => Number.isInteger(s) && s >= 1 && s <= 4);
   try {
     const d = data as NormalizedData;
-    if (
-      !Array.isArray(d.skills) ||
-      !Array.isArray(d.decorations) ||
-      !Array.isArray(d.charmRanks) ||
-      !d.skillsById ||
-      !d.armorById ||
-      !d.armorSetsById ||
-      !d.decorationsById ||
-      !d.charmRankById
-    )
+    const points = (value: unknown) => record(value) && Object.entries(value as object)
+      .every(([id, level]) => d.skillsById[Number(id)] && Number.isInteger(level) && level > 0);
+    const named = (v: { id: number; name: string }) => positiveId(v.id) && typeof v.name === "string";
+    const unique = (entries: { id: number }[]) => new Set(entries.map((entry) => entry.id)).size === entries.length;
+    if (!Number.isFinite(d.fetchedAt) || !Array.isArray(d.skills) || !d.skills.length ||
+        !Array.isArray(d.decorations) || !Array.isArray(d.charmRanks) ||
+        ![d.skillsById, d.armorById, d.armorSetsById, d.decorationsById, d.charmRankById].every(record))
       return false;
-    for (const kind of ["head", "chest", "arms", "waist", "legs"] as const) {
-      if (
-        !Array.isArray(d.armorByKind[kind]) ||
-        d.armorByKind[kind].some(
-          (p) =>
-            !Number.isFinite(p.id) ||
-            !Number.isFinite(p.defenseMax) ||
-            !Array.isArray(p.slots) ||
-            !p.skills,
-        )
-      )
-        return false;
-    }
-    return d.skills.every(
-      (s) =>
-        Number.isInteger(s.id) &&
-        Number.isInteger(s.maxLevel) &&
-        s.maxLevel > 0 &&
-        typeof s.name === "string" &&
-        d.skillsById[s.id]?.id === s.id,
-    );
-  } catch {
-    return false;
-  }
+    if (!unique(d.skills) || !d.skills.every((s) => named(s) && Number.isInteger(s.maxLevel) &&
+      s.maxLevel > 0 && s.maxLevel <= 99 && typeof s.kind === "string" && d.skillsById[s.id]?.id === s.id &&
+      typeof s.description === "string" && record(s.rankDescriptions)))
+      return false;
+    const armor = kinds.flatMap((kind) => d.armorByKind[kind]);
+    if (kinds.some((kind) => !Array.isArray(d.armorByKind[kind]) || !d.armorByKind[kind].length ||
+        d.armorByKind[kind].some((piece) => piece.kind !== kind)) || !unique(armor)) return false;
+    if (!armor.every((p) => named(p) && Number.isFinite(p.defenseBase) && Number.isFinite(p.defenseMax) &&
+        slots(p.slots) && points(p.skills) && d.armorById[p.id]?.id === p.id &&
+        (p.armorSetId === null || positiveId(p.armorSetId)) &&
+        ["fire", "water", "ice", "thunder", "dragon"].every((key) =>
+          Number.isFinite(p.resist[key as keyof typeof p.resist])))) return false;
+    if (!Object.values(d.armorSetsById).every((set) => named(set) && [set.bonusRanks, set.groupBonusRanks]
+        .every((ranks) => Array.isArray(ranks) && ranks.every((r) =>
+          Number.isInteger(r.pieces) && r.pieces > 0 && points(r.skills))))) return false;
+    return unique(d.decorations) && d.decorations.every((j) => named(j) &&
+      ["weapon", "armor"].includes(j.kind) && slots([j.slotReq]) && points(j.skills) &&
+      d.decorationsById[j.id]?.id === j.id) &&
+      unique(d.charmRanks) && d.charmRanks.every((c) => named(c) && slots(c.slots) && points(c.skills) &&
+        (!c.weaponSlots || slots(c.weaponSlots)) && d.charmRankById[c.id]?.id === c.id);
+  } catch { return false; }
+}
+
+async function bundledFallback(): Promise<NormalizedData | null> {
+  if (typeof document === "undefined") return null;
+  try {
+    const asset = new URL(`${import.meta.env.BASE_URL}data/mhdb-en.json`, document.baseURI);
+    const { schema, source, ...snapshot } = await fetchJson<NormalizedData & { schema: number; source: string }>(asset.href);
+    if (schema !== 1 || source !== API_BASE_URL + "/" || snapshot.locale !== "en") return null;
+    const index = <Entry extends { id: number }>(entities: Entry[]) =>
+      Object.fromEntries(entities.map((e) => [e.id, e]));
+    const data = { ...snapshot, skillsById: index(snapshot.skills),
+      armorById: index(Object.values(snapshot.armorByKind).flat()),
+      decorationsById: index(snapshot.decorations), charmRankById: index(snapshot.charmRanks) };
+    return isNormalizedCache(data) ? data : null;
+  } catch { return null; }
 }
 
 function readLocalStorageCache(
@@ -285,11 +321,13 @@ async function fetchAndNormalize(
     charms,
   };
   validateRawWildsPayload(payload);
-  return normalizeWildsPayload(payload, {
+  const data = normalizeWildsPayload(payload, {
     locale,
     version,
     fetchedAt: Date.now(),
   });
+  if (!isNormalizedCache(data)) throw new Error("The normalized equipment snapshot failed validation.");
+  return data;
 }
 
 export function clearCachedLocale(locale: string): void {
@@ -331,11 +369,11 @@ export async function loadOptimizerData(
   if (!forceRefresh && cached && !remoteVersion) {
     return {
       data: cached.data,
-      source: "cache",
+      source: "cache-fallback",
     };
   }
 
-  const nextVersion = remoteVersion ?? cached?.version ?? "unknown";
+  const nextVersion = remoteVersion ?? "unknown";
 
   try {
     const data = await fetchAndNormalize(locale, nextVersion);
@@ -357,6 +395,8 @@ export async function loadOptimizerData(
         source: "cache-fallback",
       };
     }
+    const fallback = await bundledFallback();
+    if (fallback) return { data: fallback, source: "bundled-fallback" };
     if (isPayloadValidationError(error)) {
       throw new Error("Data format changed upstream. Please try again later.");
     }

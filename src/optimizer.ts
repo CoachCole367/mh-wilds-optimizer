@@ -1,3 +1,4 @@
+import { compareTypedSlots, isResistance, preferenceValue, remainingSlots, validTarget } from "./objectives";
 import type {
   ArmorKind,
   ArmorPiece,
@@ -38,11 +39,7 @@ type CharmEvalData = {
   requestedLevels: number[];
   slotCounts: SlotCountVector;
   slotCapacity: number;
-};
-
-type DeficitState = {
-  deficits: number[];
-  slotCounts: number[];
+  weaponSlotCounts: SlotCountVector;
 };
 
 type OptimizeProgressPayload = Omit<
@@ -453,10 +450,6 @@ function slotCountsFromSlots(slots: number[]): SlotCountVector {
   return slotCounts;
 }
 
-function serializeDeficitState(state: DeficitState): string {
-  return `${state.deficits.join(",")}|${state.slotCounts.slice(1).join(",")}`;
-}
-
 function sumDeficits(deficits: number[]): number {
   let total = 0;
   for (const value of deficits) {
@@ -566,46 +559,45 @@ function findSmallestFittingSlot(
 
 function assignDecorations(
   skillIds: number[],
-  skillIndexById: SkillIndexById,
   deficits: number[],
   slotCounts: number[],
   maxRemainingMissing: number,
   decorationData: DecorationData,
-  decorationUpperBounds: DecorationUpperBound,
-  decorationTotalUpperBound: DecorationTotalUpperBound,
+  decorationTotalUpperBound: number[],
   memo: Map<string, DecorationPlacement[] | null>,
   memoMaxEntries: number,
-  inventory?: Record<number, number>,
-  preferred = skillIds.map(() => -1),
+  inventory: number[] | undefined,
+  preferred: number[],
+  preferences: (OptimizeWorkerRequest["desiredSkills"][number] | undefined)[],
+  decorationIndices: Map<number, number>,
+  stats: WorkerStats,
+  typedSlots: boolean,
 ): DecorationPlacement[] | null {
   const totalDeficit = sumDeficits(deficits);
   if (totalDeficit === 0 && !preferred.some((n) => n > 0)) return [];
-  const stockKey = inventory
-    ? Object.entries(inventory)
-        .sort(([a], [b]) => Number(a) - Number(b))
-        .map(([id, n]) => id + ":" + n)
-        .join(",")
-    : "unlimited";
+  const stockKey = inventory?.join(",") ?? "";
   const key =
-    skillIds.join(",") +
-    "|" +
     maxRemainingMissing +
     "|" +
-    serializeDeficitState({ deficits, slotCounts }) +
+    deficits.join(",") + "|" + slotCounts.join(",") +
     "|" +
     stockKey +
     "|" +
     preferred.join(",");
-  if (memo.has(key)) return memo.get(key) ?? null;
-  const allSlots = slotCounts
-    .slice(1, 5)
-    .map((n, i) => n + (slotCounts[i + 5] ?? 0));
-  const optimistic = allSlots.reduce(
-    (sum, n, i) => sum + n * decorationTotalUpperBound[(i + 1) as SlotSize],
-    0,
-  );
+  if (memo.has(key)) {
+    stats.memoHits!++;
+    return memo.get(key) ?? null;
+  }
+  stats.memoMisses!++;
+  const remember = (value: DecorationPlacement[] | null) => {
+    if (memo.size >= memoMaxEntries) stats.memoEvictions!++;
+    memoSetWithCap(memo, key, value, memoMaxEntries);
+  };
+  let optimistic = 0;
+  for (let slot = 1; slot <= 8; slot++)
+    optimistic += slotCounts[slot] * decorationTotalUpperBound[slot];
   if (optimistic + maxRemainingMissing < totalDeficit) {
-    memoSetWithCap(memo, key, null, memoMaxEntries);
+    remember(null);
     return null;
   }
   const requiredUrgent = mostUrgentSkillIndex(
@@ -632,17 +624,19 @@ function assignDecorations(
     else next[urgent] = 0;
     best = assignDecorations(
       skillIds,
-      skillIndexById,
       next,
       slotCounts,
       maxRemainingMissing - (requiredUrgent < 0 ? 0 : deficits[urgent]),
       decorationData,
-      decorationUpperBounds,
       decorationTotalUpperBound,
       memo,
       memoMaxEntries,
       inventory,
       nextPreferred,
+      preferences,
+      decorationIndices,
+      stats,
+      typedSlots,
     );
   }
   function cost(
@@ -658,7 +652,12 @@ function assignDecorations(
     return [
       deficits.reduce((sum, n, i) => sum + Math.max(0, n - gained[i]), 0),
       -preferred.reduce(
-        (sum, n, i) => sum + (n < 0 ? 0 : Math.min(n, gained[i])),
+        (sum, n, i) => {
+          const target = preferences[i];
+          if (n <= 0 || !target) return sum;
+          return sum + preferenceValue(target, target.level - n + gained[i]) -
+            preferenceValue(target, target.level - n);
+        },
         0,
       ),
       used,
@@ -677,12 +676,17 @@ function assignDecorations(
     const x = cost(a),
       y = cost(b);
     for (let i = 0; i < 4; i++) {
+      if (i === 2 && typedSlots) {
+        const difference = compareTypedSlots(remainingSlots(slotCounts, a), remainingSlots(slotCounts, b));
+        if (difference) return difference < 0;
+      }
       if (x[i] !== y[i]) return (x[i] as number) < (y[i] as number);
     }
     return x[4] < y[4];
   }
   for (const deco of decorationData.bySkill[skillIds[urgent]] ?? []) {
-    if (inventory && (inventory[deco.id] ?? 0) <= 0) continue;
+    const index = decorationIndices.get(deco.id)!;
+    if (inventory && inventory[index] <= 0) continue;
     const offset = deco.kind.toLowerCase() === "weapon" ? 4 : 0;
     const slot = findSmallestFittingSlot(
       offset ? [0, ...slotCounts.slice(5, 9)] : slotCounts,
@@ -694,25 +698,26 @@ function assignDecorations(
     );
     const nextSlots = slotCounts.slice();
     nextSlots[slot + offset] -= 1;
-    const stock = inventory
-      ? { ...inventory, [deco.id]: inventory[deco.id] - 1 }
-      : undefined;
+    if (inventory) inventory[index]--;
     const sub = assignDecorations(
       skillIds,
-      skillIndexById,
       next,
       nextSlots,
       maxRemainingMissing,
       decorationData,
-      decorationUpperBounds,
       decorationTotalUpperBound,
       memo,
       memoMaxEntries,
-      stock,
+      inventory,
       preferred.map((n, i) =>
         n < 0 ? -1 : Math.max(0, n - (deco.skills[skillIds[i]] ?? 0)),
       ),
+      preferences,
+      decorationIndices,
+      stats,
+      typedSlots,
     );
+    if (inventory) inventory[index]++;
     if (sub !== null) {
       const candidate = [
         {
@@ -725,7 +730,7 @@ function assignDecorations(
       if (best === null || better(candidate, best)) best = candidate;
     }
   }
-  memoSetWithCap(memo, key, best, memoMaxEntries);
+  remember(best);
   return best;
 }
 
@@ -872,8 +877,7 @@ function computeRequestedSetBonusUpperBound(
   }
 
   return contributionBuckets.map((bucket) => {
-    bucket.sort((a, b) => b - a);
-    return bucket.slice(0, 5).reduce((sum, value) => sum + value, 0);
+    return bucket.reduce((sum, value) => sum + value, 0);
   });
 }
 
@@ -922,12 +926,18 @@ export function compareForMode(
   if (missing) return missing;
   const preferred = (b.optionalSkillPoints ?? 0) - (a.optionalSkillPoints ?? 0);
   if (preferred) return preferred;
+  if (mode === "slots" && a.freeSlots && b.freeSlots) {
+    const difference = compareTypedSlots(a.freeSlots, b.freeSlots);
+    if (difference) return difference;
+  }
   if (mode === "slots" && a.leftoverSlotCapacity !== b.leftoverSlotCapacity)
     return b.leftoverSlotCapacity - a.leftoverSlotCapacity;
+  if (mode === "replacements" && a.armorReplacements !== b.armorReplacements)
+    return (a.armorReplacements ?? 0) - (b.armorReplacements ?? 0);
+  if (mode === "ownership" && a.unownedArmor !== b.unownedArmor)
+    return (a.unownedArmor ?? 0) - (b.unownedArmor ?? 0);
   if (
-    mode !== "defense" &&
-    mode !== "slots" &&
-    mode &&
+    mode && isResistance(mode) &&
     a.resist[mode] !== b.resist[mode]
   )
     return b.resist[mode] - a.resist[mode];
@@ -939,11 +949,13 @@ function filterArmor(
   kind: ArmorKind,
 ): ArmorPiece[] {
   const ids = request.armorConstraints?.[kind];
+  const owned = request.onlyOwnedArmor ? new Set(request.ownedArmorIds ?? []) : null;
   return request.data.armorByKind[kind]
     .filter(
       (p) =>
         armorAllowed(p, request.allowAlpha, request.allowGamma) &&
         (!ids || ids.includes(p.id)) &&
+        (!owned || owned.has(p.id)) &&
         (!request.maxRarity || p.rarity <= request.maxRarity) &&
         (!request.armorRank ||
           request.armorRank === "all" ||
@@ -968,11 +980,9 @@ export function prepareSearchData(
   const armorByKind = { ...request.data.armorByKind };
   const armorById = { ...request.data.armorById };
   for (const kind of ARMOR_ORDER) {
-    armorByKind[kind] = pruneDominatedArmor(
-      filterArmor(request, kind),
-      requestedIds,
-      relevant,
-    ).sort(
+    const filtered = filterArmor(request, kind);
+    armorByKind[kind] = (preserveArmorVariants(request) ? filtered :
+      pruneDominatedArmor(filtered, requestedIds, relevant)).sort(
       (a, b) =>
         b.defenseMax - a.defenseMax ||
         b.slots.reduce((n, s) => n + s, 0) -
@@ -983,6 +993,11 @@ export function prepareSearchData(
   }
   return { ...request.data, armorByKind, armorById };
 }
+function preserveArmorVariants(request: OptimizeWorkerRequest): boolean {
+  return !!request.currentArmor || !!request.ownedArmorIds ||
+    request.maxReplacements !== undefined || request.discovery === "diverse";
+}
+
 type NormalizedSearchData = OptimizeWorkerRequest["data"];
 
 function locatePlacements(result: BuildResult, pieces: ArmorPiece[]): void {
@@ -1054,6 +1069,105 @@ function tryInsertResult(
   results.splice(low, 0, candidate);
   if (results.length > maxResults) results.pop();
 }
+type ObjectiveComparator = (a: BuildResult, b: BuildResult) => number;
+
+/** Retain representatives during enumeration. Top representative per key
+ * can be merged from any partition using the same comparator. */
+export class CandidateGroups {
+  private readonly categories: {
+    name: string;
+    compare: ObjectiveComparator;
+    best?: BuildResult;
+  }[] = [];
+  private readonly charms = new Map<number, BuildResult>();
+  private readonly bonuses = new Map<string, BuildResult>();
+
+  private readonly request: OptimizeWorkerRequest;
+  private readonly compare: ObjectiveComparator;
+
+  constructor(request: OptimizeWorkerRequest, compare: ObjectiveComparator) {
+    this.request = request;
+    this.compare = compare;
+    if (request.discovery !== "diverse") return;
+    const missing = (a: BuildResult, b: BuildResult) =>
+      (a.missingRequestedPoints ?? 0) - (b.missingRequestedPoints ?? 0);
+    const category = (name: string, metric: ObjectiveComparator) => ({
+      name,
+      compare: (a: BuildResult, b: BuildResult) => missing(a, b) || metric(a, b) || compare(a, b),
+    });
+    this.categories = [
+      category("Highest equipment defense", (a, b) => b.defenseMax - a.defenseMax),
+      category("Most flexible fitted build", (a, b) => compareTypedSlots(a.freeSlots ?? [], b.freeSlots ?? [])),
+      category("Best preference score", (a, b) => (b.optionalSkillPoints ?? 0) - (a.optionalSkillPoints ?? 0)),
+    ];
+    const sort = request.sortMode;
+    if (sort && isResistance(sort))
+      this.categories.push(category(`Highest ${sort} resistance`, (a, b) => b.resist[sort] - a.resist[sort]));
+    if (request.currentArmor)
+      this.categories.push(category("Fewest armor replacements", (a, b) => (a.armorReplacements ?? 0) - (b.armorReplacements ?? 0)));
+    if (request.ownedArmorIds)
+      this.categories.push(category("Most owned armor pieces", (a, b) => (a.unownedArmor ?? 0) - (b.unownedArmor ?? 0)));
+  }
+
+  bestForCharm(id: number): BuildResult | undefined {
+    return this.charms.get(id);
+  }
+
+  consider(candidate: BuildResult): boolean {
+    if (!this.request.discovery || this.request.discovery === "strict") return false;
+    let retained = this.retain(this.charms, candidate.charmRankId, candidate,
+      this.request.discovery === "talisman" ? this.request.charmPool?.length ?? this.request.maxResults : this.request.maxResults);
+    if (this.request.discovery === "diverse" && candidate.bonusSignature)
+      retained = this.retain(this.bonuses, candidate.bonusSignature, candidate, this.request.maxResults) || retained;
+    for (const category of this.categories) {
+      if (category.best && category.compare(candidate, category.best) >= 0) continue;
+      category.best = candidate;
+      retained = true;
+    }
+    return retained;
+  }
+
+  private retain<Key>(group: Map<Key, BuildResult>, key: Key, candidate: BuildResult, limit: number): boolean {
+    const existing = group.get(key);
+    if (existing && this.compare(candidate, existing) >= 0) return false;
+    if (!existing && group.size >= limit) {
+      let worst: [Key, BuildResult] | undefined;
+      for (const entry of group)
+        if (!worst || this.compare(entry[1], worst[1]) > 0) worst = entry;
+      if (!worst || this.compare(candidate, worst[1]) >= 0) return false;
+      group.delete(worst[0]);
+    }
+    group.set(key, candidate);
+    return true;
+  }
+
+  candidates(): BuildResult[] {
+    return [...this.charms.values(), ...this.bonuses.values(),
+      ...this.categories.flatMap((category) => category.best ? [category.best] : [])];
+  }
+
+  results(ranked: BuildResult[]): BuildResult[] {
+    if (this.request.discovery === "talisman")
+      return [...this.charms.values()].sort(this.compare)
+        .map((build) => ({ ...build, category: "Best retained build for this talisman" }));
+    const result = new Map<string, BuildResult>();
+    const add = (build: BuildResult | undefined, category: string) => {
+      if (build && result.size < this.request.maxResults && !result.has(build.tieKey))
+        result.set(build.tieKey, { ...build, category });
+    };
+    add(ranked[0], "Best fit");
+    this.categories.forEach((category) => add(category.best, category.name));
+    const charms = [...this.charms.values()].sort(this.compare);
+    const bonuses = [...this.bonuses.values()].sort(this.compare);
+    for (let i = 0; i < Math.max(charms.length, bonuses.length); i++) {
+      add(charms[i], "Alternative talisman");
+      add(bonuses[i], "Alternative active bonuses");
+    }
+    ranked.forEach((build) => add(build, "Ranked variant"));
+    return [...result.values()];
+  }
+}
+
 function wouldInsertResult(
   results: BuildResult[],
   candidate: BuildResult,
@@ -1200,6 +1314,9 @@ export function optimizeBuilds(
     completedArmorCombos: 0,
     feasibleBuilds: 0,
     durationMs: 0,
+    memoHits: 0,
+    memoMisses: 0,
+    memoEvictions: 0,
   };
 
   const desiredById = new Map<number, number>();
@@ -1220,13 +1337,15 @@ export function optimizeBuilds(
   ].sort((a, b) => a - b);
   const compare = (a: BuildResult, b: BuildResult) =>
     compareForMode(a, b, request.sortMode);
-  if (requestedSkillIds.length === 0) {
+  if (requestedSkillIds.length === 0 || request.desiredSkills.some((target) =>
+    !validTarget(target) || !request.data.skillsById[target.skillId] ||
+    target.level > request.data.skillsById[target.skillId].maxLevel)) {
     stats.durationMs = nowMs() - startedAt;
     return {
       workerIndex,
       results: [],
       stats,
-      error: "At least one target skill is required.",
+      error: "Choose at least one valid target within its skill level cap.",
     };
   }
   const requestedWeaponSetBonusPieces = normalizeWeaponSetBonusPieces(
@@ -1280,14 +1399,14 @@ export function optimizeBuilds(
     if (kind === "head") {
       // Prune against the full allowed head pool first, then shard.
       // This keeps dominance pruning quality stable regardless of worker chunking.
-      const globallyPrunedHeads = request.prepared
+      const globallyPrunedHeads = (request.prepared || preserveArmorVariants(request))
         ? allowed
         : pruneDominatedArmor(allowed, requestedSkillIds, relevantSetIds);
       filteredByKind.head = globallyPrunedHeads.filter((piece) =>
         allowedHeadSet.has(piece.id),
       );
     } else {
-      filteredByKind[kind] = request.prepared
+      filteredByKind[kind] = (request.prepared || preserveArmorVariants(request))
         ? allowed
         : pruneDominatedArmor(allowed, requestedSkillIds, relevantSetIds);
     }
@@ -1308,10 +1427,9 @@ export function optimizeBuilds(
     );
   }
 
-  const prunedCharms = pruneDominatedCharms(
-    request.charmPool ?? request.data.charmRanks,
-    requestedSkillIds,
-  );
+  const charms = request.charmPool ?? request.data.charmRanks;
+  const prunedCharms = request.discovery && request.discovery !== "strict"
+    ? charms : pruneDominatedCharms(charms, requestedSkillIds);
   if (prunedCharms.length === 0) {
     stats.durationMs = nowMs() - startedAt;
     return {
@@ -1326,6 +1444,7 @@ export function optimizeBuilds(
       (skillId) => charm.skills[skillId] ?? 0,
     ),
     slotCounts: slotCountsFromSlots(charm.slots),
+    weaponSlotCounts: slotCountsFromSlots(charm.weaponSlots ?? []),
     slotCapacity: [...charm.slots, ...(charm.weaponSlots ?? [])].reduce(
       (sum, value) => sum + value,
       0,
@@ -1348,10 +1467,7 @@ export function optimizeBuilds(
     const currentTime = nowMs();
     if (!force) {
       const dueToTime = currentTime - lastProgressSentAt >= 120;
-      const dueToCombos =
-        stats.completedArmorCombos > 0 &&
-        stats.completedArmorCombos % 100 === 0;
-      if (!dueToTime && !dueToCombos) {
+      if (!dueToTime) {
         return;
       }
     }
@@ -1365,11 +1481,19 @@ export function optimizeBuilds(
       branchesVisited: stats.branchesVisited,
       prunedByBound: stats.prunedByBound,
       elapsedMs: currentTime - startedAt,
+      results: topResults,
+      candidates: discovery === "strict" ? undefined : alternatives.candidates(),
     });
   }
 
   const targets = toRequestedTargets(request.desiredSkills, requestedSkillIds);
   const skillIndexById = buildSkillIndexById(requestedSkillIds);
+  const preferredTargets = request.desiredSkills.filter((s) => s.optional);
+  const emptyPreferences = requestedSkillIds.map(() => -1);
+  const preferenceByIndex = requestedSkillIds.map((id) => preferredTargets.find((s) => s.skillId === id));
+  const weaponSlotCounts = slotCountsFromSlots(request.weaponSlots ?? []);
+  const weaponCapacity = (request.weaponSlots ?? []).reduce((sum, size) => sum + size, 0);
+  const ownedArmor = new Set(request.ownedArmorIds);
 
   const maxByKind = buildMaxSkillByKind(filteredByKind, requestedSkillIds);
   const maxCharm = buildMaxCharmContribution(prunedCharms, requestedSkillIds);
@@ -1387,23 +1511,30 @@ export function optimizeBuilds(
   );
 
   const decorationData = buildDecorationData(
-    request.data.decorations,
+    request.decorationCounts ? request.data.decorations.filter((d) => (request.decorationCounts![d.id] ?? 0) > 0) : request.data.decorations,
     requestedSkillIds,
     request.useAllDecorations,
     request.allowedDecorationIds,
   );
 
+  const decorationIds = Object.keys(decorationData.byId).map(Number);
+  const jewelRequested = Object.fromEntries(decorationIds.map((id) =>
+    [id, requestedSkillIds.map((skillId) => decorationData.byId[id].skills[skillId] ?? 0)]));
+
+  const decorationIndices = new Map(decorationIds.map((id, index) => [id, index]));
+  const stock = request.decorationCounts && decorationIds.map((id) => request.decorationCounts![id] ?? 0);
   for (const skillId of requestedSkillIds) {
+    const innate = request.weaponSkills?.[skillId] ?? 0;
     const hasCoverage = (decorationData.bySkill[skillId]?.length ?? 0) > 0;
     const canMeetWithoutDeco =
-      maxCharm[skillIndexById[skillId]] +
+      innate + maxCharm[skillIndexById[skillId]] +
         maxSetBonus[skillIndexById[skillId]] +
         remainingUpperBounds[0][skillIndexById[skillId]] >=
       targets[skillIndexById[skillId]];
     if (
       !hasCoverage &&
       !canMeetWithoutDeco &&
-      maxCharm[skillIndexById[skillId]] +
+      innate + maxCharm[skillIndexById[skillId]] +
         maxSetBonus[skillIndexById[skillId]] +
         remainingUpperBounds[0][skillIndexById[skillId]] +
         maxMissingPoints <
@@ -1423,14 +1554,48 @@ export function optimizeBuilds(
     requestedSkillIds.length,
     includeNearMissResults,
   );
-  const decorationUpperBounds = buildDecorationUpperBounds(
-    decorationData,
-    requestedSkillIds,
-  );
-  const decorationTotalUpperBound = buildDecorationTotalUpperBound(
-    decorationData,
-    requestedSkillIds,
-  );
+  function typedDecorations(kind: "armor" | "weapon"): DecorationData {
+    return {
+      byId: decorationData.byId,
+      bySkill: Object.fromEntries(requestedSkillIds.map((id) => [
+        id, (decorationData.bySkill[id] ?? []).filter((d) => d.kind === kind),
+      ])),
+    };
+  }
+  const armorDecos = typedDecorations("armor");
+  const weaponDecos = typedDecorations("weapon");
+  const requiredIds = requestedSkillIds.filter((_, index) => targets[index] > 0);
+  const armorTotal = buildDecorationTotalUpperBound(armorDecos, requiredIds);
+  const weaponTotal = buildDecorationTotalUpperBound(weaponDecos, requiredIds);
+  const decorationTotalUpperBound = [...armorTotal, ...weaponTotal.slice(1)];
+  const armorGains = buildDecorationUpperBounds(armorDecos, requestedSkillIds);
+  const weaponGains = buildDecorationUpperBounds(weaponDecos, requestedSkillIds);
+  const groupSkillIds = new Set(Object.values(request.data.armorSetsById)
+    .flatMap((set) => set.groupBonusRanks.flatMap((rank) => Object.keys(rank.skills).map(Number))));
+  const slotGain = (slots: SlotSize[], table: DecorationUpperBound, id: number) =>
+    slots.reduce((n, size) => n + table[id][size], 0);
+  const charmDecoUpper = requestedSkillIds.map((id) =>
+    slotGain(request.weaponSlots ?? [], weaponGains, id) + prunedCharms.reduce((best, charm) =>
+      Math.max(best, slotGain(charm.slots, armorGains, id) +
+        slotGain(charm.weaponSlots ?? [], weaponGains, id)), 0));
+  const projectedArmor = new Map(ARMOR_ORDER.flatMap((kind) => filteredByKind[kind].map((piece) =>
+    [piece.id, requestedSkillIds.map((id) => slotGain(piece.slots, armorGains, id))] as const)));
+  const remainingDecoUpper = buildRemainingSkillUpperBounds(Object.fromEntries(
+    ARMOR_ORDER.map((kind) => [kind, requestedSkillIds.map((_, i) =>
+      filteredByKind[kind].reduce((max, piece) => Math.max(max, projectedArmor.get(piece.id)![i]), 0))]),
+  ) as Record<ArmorKind, number[]>, requestedSkillIds);
+  const jointDecoGain = (slots: SlotSize[], table: DecorationTotalUpperBound) =>
+    slots.reduce((sum, size) => sum + table[size], 0);
+  const jointProjectedArmor = new Map(ARMOR_ORDER.flatMap((kind) => filteredByKind[kind].map((piece) =>
+    [piece.id, jointDecoGain(piece.slots, armorTotal)] as const)));
+  const jointUpper = [0, 0, 0, 0, 0, 0];
+  jointUpper[5] = jointDecoGain(request.weaponSlots ?? [], weaponTotal) + prunedCharms.reduce((max, charm) =>
+    Math.max(max, jointDecoGain(charm.slots, armorTotal) + jointDecoGain(charm.weaponSlots ?? [], weaponTotal)), 0);
+  for (let i = ARMOR_ORDER.length - 1; i >= 0; i--)
+    jointUpper[i] = jointUpper[i + 1] + filteredByKind[ARMOR_ORDER[i]].reduce((max, piece) =>
+      Math.max(max, jointProjectedArmor.get(piece.id)!), 0);
+  let jointCurrent = 0;
+  const currentDecoUpper = requestedSkillIds.map(() => 0);
   const maxSlotsByKind = ARMOR_ORDER.map((kind) =>
     Math.max(
       ...filteredByKind[kind].map((p) =>
@@ -1447,12 +1612,31 @@ export function optimizeBuilds(
       ),
       0,
     );
-  const selectedSlots = () =>
-    Object.values(selected).reduce(
-      (sum, p) => sum + (p?.slots.reduce((n, s) => n + s, 0) ?? 0),
-      0,
-    );
+  const suffixDefense = [0, 0, 0, 0, 0, 0];
+  const suffixCapacity = suffixDefense.slice();
+  for (let i = ARMOR_ORDER.length - 1; i >= 0; i--) {
+    suffixDefense[i] = suffixDefense[i + 1] + filteredByKind[ARMOR_ORDER[i]]
+      .reduce((max, piece) => Math.max(max, piece.defenseMax), 0);
+    suffixCapacity[i] = suffixCapacity[i + 1] + maxSlotsByKind[i];
+  }
+  let currentDefense = 0;
+  let currentCapacity = 0;
+  let currentReplacements = 0;
+  const discovery = request.discovery ?? "strict";
+  const branchLimit = discovery === "diverse" ? 4500 : Infinity;
+  let branchesInHead = 0;
   const topResults: BuildResult[] = [];
+  const alternatives = new CandidateGroups(request, compare);
+  const externalCutoff = discovery === "strict" ? request.incumbent : undefined;
+  function rankCutoff(): BuildResult | undefined {
+    if (discovery !== "strict") return undefined;
+    const local = topResults.length >= request.maxResults ? topResults.at(-1) : undefined;
+    if (!local) return externalCutoff;
+    return !externalCutoff || compare(local, externalCutoff) < 0 ? local : externalCutoff;
+  }
+  function outputResults(): BuildResult[] {
+    return discovery === "strict" ? topResults : alternatives.results(topResults);
+  }
   const selected: Partial<Record<ArmorKind, ArmorPiece>> = {};
   const currentRequested = requestedSkillIds.map(() => 0);
   const baseSelectedSetCounts: Record<string, number> = {};
@@ -1527,70 +1711,44 @@ export function optimizeBuilds(
 
   function canStillHitTargets(kindIndex: number): boolean {
     const remainingPieces = ARMOR_ORDER.length - kindIndex;
-    let allowedMissingForBound = includeNearMissResults ? maxMissingPoints : 0;
-    if (topResults.length >= request.maxResults && topResults.length > 0) {
-      const worstMissing =
-        topResults[topResults.length - 1].missingRequestedPoints ?? 0;
-      if (worstMissing < allowedMissingForBound) {
-        allowedMissingForBound = worstMissing;
-      }
-    }
-    for (let i = 0; i < requestedSkillIds.length; i += 1) {
+    if (request.maxReplacements !== undefined && currentReplacements > request.maxReplacements)
+      return false;
+    const incumbent = rankCutoff();
+    const missingLimit = Math.min(includeNearMissResults ? maxMissingPoints : 0,
+      incumbent?.missingRequestedPoints ?? Infinity);
+    let missingLower = 0;
+    let unfilledBeforeJewels = 0;
+    let preferredUpper = 0;
+    for (let i = 0; i < requestedSkillIds.length; i++) {
       const skillId = requestedSkillIds[i];
       const setBonusUpper =
-        (setBonusProvidersBySkill[skillId]?.length ?? 0) > 0
+        !groupSkillIds.has(skillId) && (setBonusProvidersBySkill[skillId]?.length ?? 0) > 0
           ? maxSetBonusFromCurrentCounts(skillId, remainingPieces)
           : maxSetBonus[i];
-      const slotCapacity =
-        selectedSlots() +
-        maxSlotsByKind.slice(kindIndex).reduce((sum, n) => sum + n, 0) +
-        maxCharmSlots;
-      const gains = decorationUpperBounds[skillId] ?? [0, 0, 0, 0, 0];
-      // One gain per capacity unit deliberately overestimates, preserving correctness.
-      const decoUpper = slotCapacity * Math.max(...gains);
-      const upperBound =
+      const innateUpper =
         (request.weaponSkills?.[skillId] ?? 0) +
-        currentRequested[i] +
-        remainingUpperBounds[kindIndex][i] +
-        maxCharm[i] +
-        setBonusUpper +
-        decoUpper;
-      if (upperBound + allowedMissingForBound < targets[i]) {
-        return false;
-      }
+        currentRequested[i] + remainingUpperBounds[kindIndex][i] +
+        maxCharm[i] + setBonusUpper;
+      const upper = innateUpper + currentDecoUpper[i] + remainingDecoUpper[kindIndex][i] + charmDecoUpper[i];
+      missingLower += Math.max(0, targets[i] - upper);
+      unfilledBeforeJewels += Math.max(0, targets[i] - innateUpper);
+      if (missingLower > missingLimit) return false;
+      const preference = preferenceByIndex[i];
+      if (preference) preferredUpper += preferenceValue(preference, upper);
     }
-    // A safe ranking bound for the default objective. Optional targets need their own bound.
-    if (
-      (request.sortMode ?? "defense") === "defense" &&
-      !request.desiredSkills.some((s) => s.optional) &&
-      topResults.length >= request.maxResults &&
-      topResults.length > 0 &&
-      (topResults[topResults.length - 1].missingRequestedPoints ?? 0) === 0
-    ) {
-      const maxDefense = ARMOR_ORDER.reduce(
-        (sum, kind, index) =>
-          sum +
-          (index < kindIndex
-            ? selected[kind]!.defenseMax
-            : Math.max(...filteredByKind[kind].map((p) => p.defenseMax))),
-        0,
-      );
-      const worst = topResults[topResults.length - 1];
-      if (maxDefense < worst.defenseMax) return false;
-      const maxSlots =
-        ARMOR_ORDER.reduce(
-          (sum, kind, index) =>
-            sum +
-            (index < kindIndex
-              ? selected[kind]!.slots.reduce((n, s) => n + s, 0)
-              : maxSlotsByKind[index]),
-          0,
-        ) + maxCharmSlots;
-      if (
-        maxDefense === worst.defenseMax &&
-        maxSlots < worst.leftoverSlotCapacity
-      )
-        return false;
+
+    missingLower = Math.max(missingLower, unfilledBeforeJewels - jointCurrent - jointUpper[kindIndex]);
+    if (missingLower > missingLimit) return false;
+    if (incumbent && missingLower === (incumbent.missingRequestedPoints ?? 0)) {
+      const needed = incumbent.optionalSkillPoints ?? 0;
+      if (preferredUpper < needed) return false;
+      if (preferredUpper === needed && (request.sortMode ?? "defense") === "defense") {
+        const defenseUpper = currentDefense + suffixDefense[kindIndex];
+        if (defenseUpper < incumbent.defenseMax) return false;
+        if (defenseUpper === incumbent.defenseMax &&
+            currentCapacity + suffixCapacity[kindIndex] + maxCharmSlots < incumbent.leftoverSlotCapacity)
+          return false;
+      }
     }
     return true;
   }
@@ -1665,16 +1823,17 @@ export function optimizeBuilds(
       baseSkillOptions.find((option) => option.setId === "") ?? null;
 
     const evaluateCharmAgainstBase = (
-      baseSkillsForEval: SkillPoints,
       requestedBaseForEval: number[],
       charmData: CharmEvalData,
       missingLimit: number,
     ): {
       placement: DecorationPlacement[];
-      totalsAfterDecos: SkillPoints;
+      score: number;
+      combinedSlots: number[];
       missingRequestedPoints: number;
       wastedRequestedPoints: number;
       leftoverSlotCapacity: number;
+
     } | null => {
       const deficits = new Array<number>(requestedSkillIds.length);
       let totalDeficit = 0;
@@ -1686,10 +1845,7 @@ export function optimizeBuilds(
         totalDeficit += normalizedDeficit;
       }
 
-      const preferred = requestedSkillIds.map((id, i) => {
-        const desired = request.desiredSkills.find(
-          (s) => s.skillId === id && s.optional,
-        );
+      const preferred = !preferredTargets.length ? emptyPreferences : preferenceByIndex.map((desired, i) => {
         return desired
           ? Math.max(
               0,
@@ -1698,110 +1854,99 @@ export function optimizeBuilds(
             )
           : -1;
       });
+      const combinedSlotCounts = [
+        0,
+        baseSlotCounts[1] + charmData.slotCounts[1],
+        baseSlotCounts[2] + charmData.slotCounts[2],
+        baseSlotCounts[3] + charmData.slotCounts[3],
+        baseSlotCounts[4] + charmData.slotCounts[4],
+        weaponSlotCounts[1] + charmData.weaponSlotCounts[1],
+        weaponSlotCounts[2] + charmData.weaponSlotCounts[2],
+        weaponSlotCounts[3] + charmData.weaponSlotCounts[3],
+        weaponSlotCounts[4] + charmData.weaponSlotCounts[4],
+      ];
       let placement: DecorationPlacement[] | null;
       if (totalDeficit === 0 && !preferred.some((n) => n > 0)) {
         placement = [];
       } else {
-        const combinedSlotCounts: number[] = [
-          0,
-          baseSlotCounts[1] + charmData.slotCounts[1],
-          baseSlotCounts[2] + charmData.slotCounts[2],
-          baseSlotCounts[3] + charmData.slotCounts[3],
-          baseSlotCounts[4] + charmData.slotCounts[4],
-          ...slotCountsFromSlots([
-            ...(charmData.charm.weaponSlots ?? []),
-            ...(request.weaponSlots ?? []),
-          ]).slice(1),
-        ];
         placement = assignDecorations(
           requestedSkillIds,
-          skillIndexById,
           deficits,
           combinedSlotCounts,
           missingLimit,
           decorationData,
-          decorationUpperBounds,
           decorationTotalUpperBound,
           decorationMemo,
           decorationMemoLimit,
-          request.decorationCounts,
+          stock,
           preferred,
+          preferenceByIndex,
+          decorationIndices,
+          stats,
+          request.sortMode === "slots",
         );
         if (placement === null) {
           return null;
         }
       }
 
-      const totalsAfterDecos = cloneSkillPoints(baseSkillsForEval);
-      addSkillPoints(totalsAfterDecos, charmData.charm.skills);
       let usedSlotCapacity = 0;
-      for (const item of placement) {
-        usedSlotCapacity += item.slotSizeUsed;
-        const decoration = decorationData.byId[item.decorationId];
-        if (!decoration) {
-          continue;
-        }
-        addSkillPoints(totalsAfterDecos, decoration.skills);
-      }
-
-      let allTargetsMet = true;
+      for (const item of placement) usedSlotCapacity += item.slotSizeUsed;
       let missingRequestedPoints = 0;
       let wastedRequestedPoints = 0;
-      for (let i = 0; i < requestedSkillIds.length; i += 1) {
-        const skillId = requestedSkillIds[i];
-        const total = totalsAfterDecos[skillId] ?? 0;
+      let score = 0;
+      for (let i = 0; i < requestedSkillIds.length; i++) {
+        let total = requestedBaseForEval[i] + charmData.requestedLevels[i];
+        for (const jewel of placement) total += jewelRequested[jewel.decorationId][i];
+        const preference = preferenceByIndex[i];
+        if (preference) score += preferenceValue(preference, total);
         const target = targets[i];
-        if (target === 0) continue; // Preferred skills are not excess required points.
-        if (total < target) {
-          allTargetsMet = false;
-          missingRequestedPoints += target - total;
-          continue;
-        }
-        if (total > target) {
-          wastedRequestedPoints += total - target;
-        }
+        if (!target) continue;
+        if (total < target) missingRequestedPoints += target - total;
+        else wastedRequestedPoints += total - target;
       }
       const nearMissAccepted =
         includeNearMissResults &&
         missingRequestedPoints > 0 &&
         missingRequestedPoints <= missingLimit;
-      if (!allTargetsMet && !nearMissAccepted) {
+      if (missingRequestedPoints > 0 && !nearMissAccepted) {
         return null;
       }
 
       const totalSlotCapacity =
         baseSlotCapacity +
         charmData.slotCapacity +
-        (request.weaponSlots ?? []).reduce((n, s) => n + s, 0);
+        weaponCapacity;
       const leftoverSlotCapacity = totalSlotCapacity - usedSlotCapacity;
 
       return {
         placement,
-        totalsAfterDecos,
+        score,
+        combinedSlots: combinedSlotCounts,
         missingRequestedPoints,
         wastedRequestedPoints,
         leftoverSlotCapacity,
+
       };
     };
 
     for (const charmData of charmEvalData) {
-      let effectiveMissingLimit = allowedMissing;
-      if (topResults.length >= request.maxResults && topResults.length > 0) {
-        const worstMissing =
-          topResults[topResults.length - 1].missingRequestedPoints ?? 0;
-        if (worstMissing < effectiveMissingLimit) {
-          effectiveMissingLimit = worstMissing;
-        }
-      }
+      const sameCharm = discovery === "talisman" ? alternatives.bestForCharm(charmData.charm.id) : undefined;
+      if (sameCharm && !preferredTargets.length && (request.sortMode ?? "defense") === "defense" &&
+          (sameCharm.missingRequestedPoints ?? 0) === 0 && defenseMax < sameCharm.defenseMax)
+        continue;
+      const worst = rankCutoff();
+      const effectiveMissingLimit = Math.min(allowedMissing, worst?.missingRequestedPoints ?? Infinity);
 
       let bestCandidate: {
         result: BuildResult;
         optionSetId: string;
+        baseSkills: SkillPoints;
+        combinedSlots: number[];
       } | null = null;
 
       for (const option of baseSkillOptions) {
         const evaluation = evaluateCharmAgainstBase(
-          option.baseSkills,
           option.requestedBase,
           charmData,
           effectiveMissingLimit,
@@ -1810,33 +1955,41 @@ export function optimizeBuilds(
           continue;
         }
 
-        const tieKey = buildTieKey(
-          armorIds,
-          charmData.charm.id,
-          evaluation.placement,
-        );
+        if (worst) {
+          const delta = evaluation.missingRequestedPoints - (worst.missingRequestedPoints ?? 0) ||
+            (worst.optionalSkillPoints ?? 0) - evaluation.score;
+          const mode = request.sortMode ?? "defense";
+          if (delta > 0 || (delta === 0 && mode === "defense" &&
+            (defenseMax < worst.defenseMax ||
+              (defenseMax === worst.defenseMax && evaluation.leftoverSlotCapacity < worst.leftoverSlotCapacity)))) {
+            // It still counts as feasible even though retention cannot use it.
+            if (baseSkillOptions.length === 1) stats.feasibleBuilds++;
+            continue;
+          }
+        }
+        const tieKey = buildTieKey(armorIds, charmData.charm.id, evaluation.placement);
         const candidate: BuildResult = {
           armor: armorIds,
           armorPieces: { head, chest, arms, waist, legs },
           charmRankId: charmData.charm.id,
           charmName: charmData.charm.name,
-          charmSlots: [...charmData.charm.slots],
+          charmSlots: charmData.charm.slots,
           equippedCharm: charmData.charm,
-          optionalSkillPoints: request.desiredSkills
-            .filter((s) => s.optional)
-            .reduce(
-              (sum, s) =>
-                sum +
-                Math.min(s.level, evaluation.totalsAfterDecos[s.skillId] ?? 0),
-              0,
-            ),
+          optionalSkillPoints: evaluation.score,
+          freeSlots: request.sortMode === "slots" || discovery === "diverse" ?
+            remainingSlots(evaluation.combinedSlots, evaluation.placement) : undefined,
+          bonusSignature: discovery === "diverse" ? Object.entries(option.baseSkills)
+            .filter(([id]) => setAndGroupBonusSkillIds.has(Number(id)))
+            .map(([id, level]) => `${id}:${level}`).join(",") : undefined,
+          armorReplacements: currentReplacements,
+          unownedArmor: request.ownedArmorIds ? armorPieces.filter((p) => !ownedArmor.has(p.id)).length : undefined,
           weaponGroupBonusId:
             Number(Object.keys(request.weaponGroupBonusPieces ?? {})[0]) ||
             undefined,
-          placements: evaluation.placement.map((p) => ({ ...p })),
+          placements: evaluation.placement,
           weaponSlots: request.weaponSlots,
           weaponSkills: request.weaponSkills,
-          skillTotals: evaluation.totalsAfterDecos,
+          skillTotals: {},
           defenseBase,
           defenseMax,
           resist,
@@ -1847,7 +2000,7 @@ export function optimizeBuilds(
         };
 
         if (!bestCandidate) {
-          bestCandidate = { result: candidate, optionSetId: option.setId };
+          bestCandidate = { result: candidate, optionSetId: option.setId, baseSkills: option.baseSkills, combinedSlots: evaluation.combinedSlots };
           continue;
         }
 
@@ -1858,7 +2011,7 @@ export function optimizeBuilds(
             option.setId === "" &&
             bestCandidate.optionSetId !== "")
         ) {
-          bestCandidate = { result: candidate, optionSetId: option.setId };
+          bestCandidate = { result: candidate, optionSetId: option.setId, baseSkills: option.baseSkills, combinedSlots: evaluation.combinedSlots };
         }
       }
 
@@ -1868,7 +2021,9 @@ export function optimizeBuilds(
       const result = bestCandidate.result;
 
       stats.feasibleBuilds += 1;
-      if (!wouldInsertResult(topResults, result, request.maxResults, compare)) {
+      const retainRank = wouldInsertResult(topResults, result, request.maxResults, compare);
+      const retainAlternative = discovery !== "strict" && alternatives.consider(result);
+      if (!retainRank && !retainAlternative) {
         continue;
       }
       if (
@@ -1879,7 +2034,6 @@ export function optimizeBuilds(
         // Dependency badge should reflect strict target viability without weapon assist,
         // independent of near-miss tolerance used for search expansion.
         const noWeaponResult = evaluateCharmAgainstBase(
-          noWeaponBaseOption.baseSkills,
           noWeaponBaseOption.requestedBase,
           charmData,
           0,
@@ -1889,15 +2043,23 @@ export function optimizeBuilds(
           result.requiredWeaponSetBonusSetId = bestCandidate.optionSetId;
         }
       }
+      result.skillTotals = cloneSkillPoints(bestCandidate.baseSkills);
+      addSkillPoints(result.skillTotals, charmData.charm.skills);
+      for (const jewel of result.placements)
+        addSkillPoints(result.skillTotals, decorationData.byId[jewel.decorationId].skills);
+      result.freeSlots ??= remainingSlots(bestCandidate.combinedSlots, result.placements);
+      result.placements = result.placements.map((p) => ({ ...p }));
       locatePlacements(result, armorPieces);
-      tryInsertResult(topResults, result, request.maxResults, compare);
+      if (retainRank) tryInsertResult(topResults, result, request.maxResults, compare);
     }
 
     emitProgress();
   }
 
   function dfs(kindIndex: number): void {
+    if (kindIndex > 0 && branchesInHead++ >= branchLimit) return;
     stats.branchesVisited += 1;
+    if ((stats.branchesVisited & 1023) === 0) emitProgress();
     if (!canStillHitTargets(kindIndex)) {
       stats.prunedByBound += 1;
       return;
@@ -1909,17 +2071,34 @@ export function optimizeBuilds(
 
     const kind = ARMOR_ORDER[kindIndex];
     for (const piece of filteredByKind[kind]) {
+      if (kindIndex === 0) branchesInHead = 0;
+      if (kindIndex > 0 && branchesInHead > branchLimit) break;
       selected[kind] = piece;
+      const replacement = request.currentArmor?.[kind] !== undefined && request.currentArmor[kind] !== piece.id ? 1 : 0;
+      const capacity = piece.slots.reduce((sum, size) => sum + size, 0);
+      const projected = projectedArmor.get(piece.id)!;
+      currentDefense += piece.defenseMax;
+      currentCapacity += capacity;
+      currentReplacements += replacement;
+      jointCurrent += jointProjectedArmor.get(piece.id)!;
       if (piece.armorSetId !== null) {
         const setId = String(piece.armorSetId);
         selectedSetCounts[setId] = (selectedSetCounts[setId] ?? 0) + 1;
       }
       for (let i = 0; i < requestedSkillIds.length; i += 1) {
         currentRequested[i] += piece.skills[requestedSkillIds[i]] ?? 0;
+        currentDecoUpper[i] += projected[i];
       }
       dfs(kindIndex + 1);
+      if (kindIndex === 0 && branchesInHead > branchLimit)
+        stats.truncatedHeads = (stats.truncatedHeads ?? 0) + 1;
+      jointCurrent -= jointProjectedArmor.get(piece.id)!;
+      currentDefense -= piece.defenseMax;
+      currentCapacity -= capacity;
+      currentReplacements -= replacement;
       for (let i = 0; i < requestedSkillIds.length; i += 1) {
         currentRequested[i] -= piece.skills[requestedSkillIds[i]] ?? 0;
+        currentDecoUpper[i] -= projected[i];
       }
       if (piece.armorSetId !== null) {
         const setId = String(piece.armorSetId);
@@ -1945,7 +2124,8 @@ export function optimizeBuilds(
   emitProgress(true);
   return {
     workerIndex,
-    results: topResults,
+    results: outputResults(),
+    candidates: discovery === "strict" ? undefined : [...topResults, ...alternatives.candidates()],
     stats,
   };
 }

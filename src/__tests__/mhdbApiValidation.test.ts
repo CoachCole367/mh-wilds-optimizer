@@ -85,7 +85,7 @@ describe("mhdbApi payload validation handling", () => {
       locale: "en",
       version: "old-version",
       fetchedAt: Date.now(),
-      data: sampleNormalizedData,
+      data: { ...sampleNormalizedData, version: "old-version" },
     };
     vi.stubGlobal(
       "localStorage",

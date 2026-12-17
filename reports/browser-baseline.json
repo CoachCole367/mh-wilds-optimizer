@@ -1,0 +1,1524 @@
+{
+  "dataset": "2026-04-15T01:28:18+00:00",
+  "datasetSha256": "9a07af4583541ad68bea2eed8b5d6685c9531c9f8e213043ec39b6daa41c451f",
+  "browser": "156.0.8078.4",
+  "node": "v20.19.6",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+  "availableParallelism": 16,
+  "renderTime": null,
+  "combinedStartupTransfer": "First message minus Worker construction",
+  "mobileEmulation": "390x844, touch, CPU throttle 4×, same desktop Chromium host",
+  "measure": [
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 1,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 118.79999999981374,
+          "status": "25 builds found in 0.10s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 443.60000000009313,
+              "firstMessage": 16.899999999906868,
+              "activeMs": 93.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 81.29999999981374
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 115,
+          "status": "25 builds found in 0.10s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 115.89999999990687,
+              "firstMessage": 15.800000000279397,
+              "activeMs": 92.10000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 81.29999999981374
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 319.79999999981374,
+          "status": "25 builds found in 0.30s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 104.6999999997206,
+              "firstMessage": 215.60000000009313,
+              "activeMs": 289.8000000002794,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 83.5
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 118.79999999981374,
+      "p95Ms": 319.79999999981374
+    },
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 2,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 165.6999999997206,
+          "status": "25 builds found in 0.15s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 208.70000000018626,
+              "firstMessage": 85.29999999981374,
+              "activeMs": 140.89999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1998,
+                  "prunedByBound": 1851,
+                  "completedArmorCombos": 103,
+                  "feasibleBuilds": 19364,
+                  "durationMs": 61.10000000009313
+                }
+              ]
+            },
+            {
+              "constructed": 210.3000000002794,
+              "firstMessage": 85,
+              "activeMs": 137.89999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1756,
+                  "prunedByBound": 1619,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 59
+                }
+              ]
+            }
+          ],
+          "heapBytes": 13400000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 112,
+          "status": "25 builds found in 0.08s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 113.90000000037253,
+              "firstMessage": 17.199999999720603,
+              "activeMs": 72.59999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1998,
+                  "prunedByBound": 1851,
+                  "completedArmorCombos": 103,
+                  "feasibleBuilds": 19364,
+                  "durationMs": 60.700000000186265
+                }
+              ]
+            },
+            {
+              "constructed": 115.5,
+              "firstMessage": 15.600000000093132,
+              "activeMs": 70.3000000002794,
+              "stats": [
+                {
+                  "branchesVisited": 1756,
+                  "prunedByBound": 1619,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 59.200000000186265
+                }
+              ]
+            }
+          ],
+          "heapBytes": 13400000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 102.90000000037253,
+          "status": "25 builds found in 0.08s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 107.40000000037253,
+              "firstMessage": 17.799999999813735,
+              "activeMs": 72.6999999997206,
+              "stats": [
+                {
+                  "branchesVisited": 1998,
+                  "prunedByBound": 1851,
+                  "completedArmorCombos": 103,
+                  "feasibleBuilds": 19364,
+                  "durationMs": 59.60000000009313
+                }
+              ]
+            },
+            {
+              "constructed": 108.90000000037253,
+              "firstMessage": 16.199999999720603,
+              "activeMs": 67.09999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1756,
+                  "prunedByBound": 1619,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 56
+                }
+              ]
+            }
+          ],
+          "heapBytes": 13400000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 112,
+      "p95Ms": 165.6999999997206
+    },
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 4,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 120.39999999990687,
+          "status": "25 builds found in 0.10s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 212.8000000002794,
+              "firstMessage": 27,
+              "activeMs": 87.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 68.90000000037253
+                }
+              ]
+            },
+            {
+              "constructed": 214.40000000037253,
+              "firstMessage": 24.399999999906868,
+              "activeMs": 90.89999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 74
+                }
+              ]
+            },
+            {
+              "constructed": 216.5,
+              "firstMessage": 22.300000000279397,
+              "activeMs": 79,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 63.799999999813735
+                }
+              ]
+            },
+            {
+              "constructed": 217.90000000037253,
+              "firstMessage": 19.59999999962747,
+              "activeMs": 90.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1985,
+                  "prunedByBound": 1837,
+                  "completedArmorCombos": 104,
+                  "feasibleBuilds": 19552,
+                  "durationMs": 76.59999999962747
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 122.6999999997206,
+          "status": "25 builds found in 0.10s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 116.59999999962747,
+              "firstMessage": 23.700000000186265,
+              "activeMs": 90.40000000037253,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 74.39999999990687
+                }
+              ]
+            },
+            {
+              "constructed": 118.29999999981374,
+              "firstMessage": 22.700000000186265,
+              "activeMs": 81.39999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 66.79999999981374
+                }
+              ]
+            },
+            {
+              "constructed": 119.6999999997206,
+              "firstMessage": 20.100000000093132,
+              "activeMs": 88.89999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 75.20000000018626
+                }
+              ]
+            },
+            {
+              "constructed": 121.1999999997206,
+              "firstMessage": 16.399999999906868,
+              "activeMs": 88.3000000002794,
+              "stats": [
+                {
+                  "branchesVisited": 1985,
+                  "prunedByBound": 1837,
+                  "completedArmorCombos": 104,
+                  "feasibleBuilds": 19552,
+                  "durationMs": 77
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 134.89999999990687,
+          "status": "25 builds found in 0.10s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 108.10000000009313,
+              "firstMessage": 29.299999999813735,
+              "activeMs": 88.6999999997206,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 64.29999999981374
+                }
+              ]
+            },
+            {
+              "constructed": 109.60000000009313,
+              "firstMessage": 27.899999999906868,
+              "activeMs": 92.6999999997206,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 70
+                }
+              ]
+            },
+            {
+              "constructed": 111.5,
+              "firstMessage": 26.5,
+              "activeMs": 86.60000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 64.59999999962747
+                }
+              ]
+            },
+            {
+              "constructed": 113.29999999981374,
+              "firstMessage": 26.100000000093132,
+              "activeMs": 88.60000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 1985,
+                  "prunedByBound": 1837,
+                  "completedArmorCombos": 104,
+                  "feasibleBuilds": 19552,
+                  "durationMs": 69.5
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 122.6999999997206,
+      "p95Ms": 134.89999999990687
+    },
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 8,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 117.20000000018626,
+          "status": "25 builds found in 0.09s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 207.5,
+              "firstMessage": 22.899999999906868,
+              "activeMs": 84.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 67.70000000018626
+                }
+              ]
+            },
+            {
+              "constructed": 209.10000000009313,
+              "firstMessage": 22.899999999906868,
+              "activeMs": 81.39999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 66
+                }
+              ]
+            },
+            {
+              "constructed": 211.10000000009313,
+              "firstMessage": 20.899999999906868,
+              "activeMs": 78.79999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 65
+                }
+              ]
+            },
+            {
+              "constructed": 212.70000000018626,
+              "firstMessage": 20.5,
+              "activeMs": 80.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1985,
+                  "prunedByBound": 1837,
+                  "completedArmorCombos": 104,
+                  "feasibleBuilds": 19552,
+                  "durationMs": 68
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 115.89999999990687,
+          "status": "25 builds found in 0.10s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 111.60000000009313,
+              "firstMessage": 22.899999999906868,
+              "activeMs": 84.39999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 67.20000000018626
+                }
+              ]
+            },
+            {
+              "constructed": 113.10000000009313,
+              "firstMessage": 21.299999999813735,
+              "activeMs": 82.70000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 67.39999999990687
+                }
+              ]
+            },
+            {
+              "constructed": 114.89999999990687,
+              "firstMessage": 18.5,
+              "activeMs": 78.90000000037253,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 65.59999999962747
+                }
+              ]
+            },
+            {
+              "constructed": 117.10000000009313,
+              "firstMessage": 17.799999999813735,
+              "activeMs": 87.10000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 1985,
+                  "prunedByBound": 1837,
+                  "completedArmorCombos": 104,
+                  "feasibleBuilds": 19552,
+                  "durationMs": 74.79999999981374
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 117.8000000002794,
+          "status": "25 builds found in 0.09s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 113.79999999981374,
+              "firstMessage": 24.700000000186265,
+              "activeMs": 82.5,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 64.89999999990687
+                }
+              ]
+            },
+            {
+              "constructed": 115.39999999990687,
+              "firstMessage": 23.399999999906868,
+              "activeMs": 81.5,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 64.40000000037253
+                }
+              ]
+            },
+            {
+              "constructed": 117.29999999981374,
+              "firstMessage": 19.600000000093132,
+              "activeMs": 76.20000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 61.200000000186265
+                }
+              ]
+            },
+            {
+              "constructed": 118.79999999981374,
+              "firstMessage": 19.700000000186265,
+              "activeMs": 80.8000000002794,
+              "stats": [
+                {
+                  "branchesVisited": 1985,
+                  "prunedByBound": 1837,
+                  "completedArmorCombos": 104,
+                  "feasibleBuilds": 19552,
+                  "durationMs": 68.60000000009313
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 117.20000000018626,
+      "p95Ms": 117.8000000002794
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 1,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 11675.5,
+          "status": "25 builds found in 11.66s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 201.89999999990687,
+              "firstMessage": 18.399999999906868,
+              "activeMs": 11647.899999999907,
+              "stats": [
+                {
+                  "branchesVisited": 565781,
+                  "prunedByBound": 464648,
+                  "completedArmorCombos": 89774,
+                  "feasibleBuilds": 514105,
+                  "durationMs": 11635.19999999972
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 10248.099999999627,
+          "status": "25 builds found in 10.23s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 121.5,
+              "firstMessage": 23.100000000093132,
+              "activeMs": 10221,
+              "stats": [
+                {
+                  "branchesVisited": 565781,
+                  "prunedByBound": 464648,
+                  "completedArmorCombos": 89774,
+                  "feasibleBuilds": 514105,
+                  "durationMs": 10205.80000000028
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 10606.19999999972,
+          "status": "25 builds found in 10.59s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 125.89999999990687,
+              "firstMessage": 25.100000000093132,
+              "activeMs": 10578,
+              "stats": [
+                {
+                  "branchesVisited": 565781,
+                  "prunedByBound": 464648,
+                  "completedArmorCombos": 89774,
+                  "feasibleBuilds": 514105,
+                  "durationMs": 10559.899999999907
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 10606.19999999972,
+      "p95Ms": 11675.5
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 2,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 7169.399999999907,
+          "status": "25 builds found in 7.15s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 206,
+              "firstMessage": 19.40000000037253,
+              "activeMs": 7140.700000000186,
+              "stats": [
+                {
+                  "branchesVisited": 303419,
+                  "prunedByBound": 249476,
+                  "completedArmorCombos": 47852,
+                  "feasibleBuilds": 430716,
+                  "durationMs": 7126.5
+                }
+              ]
+            },
+            {
+              "constructed": 208.20000000018626,
+              "firstMessage": 18.299999999813735,
+              "activeMs": 5800.700000000186,
+              "stats": [
+                {
+                  "branchesVisited": 274025,
+                  "prunedByBound": 221327,
+                  "completedArmorCombos": 47191,
+                  "feasibleBuilds": 85865,
+                  "durationMs": 5788.600000000093
+                }
+              ]
+            }
+          ],
+          "heapBytes": 14300000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 9578,
+          "status": "25 builds found in 9.55s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 131.5,
+              "firstMessage": 26,
+              "activeMs": 9546.899999999907,
+              "stats": [
+                {
+                  "branchesVisited": 303419,
+                  "prunedByBound": 249476,
+                  "completedArmorCombos": 47852,
+                  "feasibleBuilds": 430716,
+                  "durationMs": 9528.899999999907
+                }
+              ]
+            },
+            {
+              "constructed": 133.89999999990687,
+              "firstMessage": 23.200000000186265,
+              "activeMs": 8524.30000000028,
+              "stats": [
+                {
+                  "branchesVisited": 274025,
+                  "prunedByBound": 221327,
+                  "completedArmorCombos": 47191,
+                  "feasibleBuilds": 85865,
+                  "durationMs": 8509.599999999627
+                }
+              ]
+            }
+          ],
+          "heapBytes": 14300000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 9567.799999999814,
+          "status": "25 builds found in 9.55s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 132.40000000037253,
+              "firstMessage": 23.199999999720603,
+              "activeMs": 9542,
+              "stats": [
+                {
+                  "branchesVisited": 303419,
+                  "prunedByBound": 249476,
+                  "completedArmorCombos": 47852,
+                  "feasibleBuilds": 430716,
+                  "durationMs": 9527.399999999907
+                }
+              ]
+            },
+            {
+              "constructed": 134.8000000002794,
+              "firstMessage": 21,
+              "activeMs": 8524.19999999972,
+              "stats": [
+                {
+                  "branchesVisited": 274025,
+                  "prunedByBound": 221327,
+                  "completedArmorCombos": 47191,
+                  "feasibleBuilds": 85865,
+                  "durationMs": 8512.099999999627
+                }
+              ]
+            }
+          ],
+          "heapBytes": 14300000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 9567.799999999814,
+      "p95Ms": 9578
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 4,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 3648.100000000093,
+          "status": "25 builds found in 3.63s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 242.59999999962747,
+              "firstMessage": 24.600000000093132,
+              "activeMs": 3620.600000000093,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130123,
+                  "completedArmorCombos": 26061,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 3603.399999999907
+                }
+              ]
+            },
+            {
+              "constructed": 244.1999999997206,
+              "firstMessage": 24.100000000093132,
+              "activeMs": 3282.399999999907,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 132582,
+                  "completedArmorCombos": 28305,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 3266.7999999998137
+                }
+              ]
+            },
+            {
+              "constructed": 246.09999999962747,
+              "firstMessage": 21.100000000093132,
+              "activeMs": 3350.4000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 156200,
+                  "prunedByBound": 128127,
+                  "completedArmorCombos": 24936,
+                  "feasibleBuilds": 139079,
+                  "durationMs": 3336.399999999907
+                }
+              ]
+            },
+            {
+              "constructed": 247.6999999997206,
+              "firstMessage": 17.899999999906868,
+              "activeMs": 2022.3000000002794,
+              "stats": [
+                {
+                  "branchesVisited": 110574,
+                  "prunedByBound": 88666,
+                  "completedArmorCombos": 19685,
+                  "feasibleBuilds": 5829,
+                  "durationMs": 2010.1000000000931
+                }
+              ]
+            }
+          ],
+          "heapBytes": 17100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 5471,
+          "status": "25 builds found in 5.44s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 127,
+              "firstMessage": 29.100000000093132,
+              "activeMs": 5431.300000000279,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130123,
+                  "completedArmorCombos": 26061,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 5410.799999999814
+                }
+              ]
+            },
+            {
+              "constructed": 129.39999999990687,
+              "firstMessage": 27.40000000037253,
+              "activeMs": 4919.800000000279,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 132582,
+                  "completedArmorCombos": 28305,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 4901.300000000279
+                }
+              ]
+            },
+            {
+              "constructed": 131.5,
+              "firstMessage": 26.5,
+              "activeMs": 4669,
+              "stats": [
+                {
+                  "branchesVisited": 156200,
+                  "prunedByBound": 128127,
+                  "completedArmorCombos": 24936,
+                  "feasibleBuilds": 139079,
+                  "durationMs": 4651.5
+                }
+              ]
+            },
+            {
+              "constructed": 134.60000000009313,
+              "firstMessage": 22.200000000186265,
+              "activeMs": 3481.7999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 110574,
+                  "prunedByBound": 88666,
+                  "completedArmorCombos": 19685,
+                  "feasibleBuilds": 5829,
+                  "durationMs": 3468
+                }
+              ]
+            }
+          ],
+          "heapBytes": 17100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 5246.300000000279,
+          "status": "25 builds found in 5.23s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 137.09999999962747,
+              "firstMessage": 30.300000000279397,
+              "activeMs": 5221.800000000279,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130123,
+                  "completedArmorCombos": 26061,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 5201
+                }
+              ]
+            },
+            {
+              "constructed": 139.39999999990687,
+              "firstMessage": 26.699999999720603,
+              "activeMs": 5165.100000000093,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 132582,
+                  "completedArmorCombos": 28305,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 5147
+                }
+              ]
+            },
+            {
+              "constructed": 141.29999999981374,
+              "firstMessage": 25.100000000093132,
+              "activeMs": 4978.600000000093,
+              "stats": [
+                {
+                  "branchesVisited": 156200,
+                  "prunedByBound": 128127,
+                  "completedArmorCombos": 24936,
+                  "feasibleBuilds": 139079,
+                  "durationMs": 4961.799999999814
+                }
+              ]
+            },
+            {
+              "constructed": 143.39999999990687,
+              "firstMessage": 24,
+              "activeMs": 3455.6999999997206,
+              "stats": [
+                {
+                  "branchesVisited": 110574,
+                  "prunedByBound": 88666,
+                  "completedArmorCombos": 19685,
+                  "feasibleBuilds": 5829,
+                  "durationMs": 3440.6999999997206
+                }
+              ]
+            }
+          ],
+          "heapBytes": 17100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 5246.300000000279,
+      "p95Ms": 5471
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 8,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 3550.7000000001863,
+          "status": "25 builds found in 3.53s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 219,
+              "firstMessage": 26.299999999813735,
+              "activeMs": 3523.7000000001863,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130123,
+                  "completedArmorCombos": 26061,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 3505.2000000001863
+                }
+              ]
+            },
+            {
+              "constructed": 221.20000000018626,
+              "firstMessage": 22.399999999906868,
+              "activeMs": 3181.6999999997206,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 132582,
+                  "completedArmorCombos": 28305,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 3165.5
+                }
+              ]
+            },
+            {
+              "constructed": 222.70000000018626,
+              "firstMessage": 22.09999999962747,
+              "activeMs": 3162.2999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 156200,
+                  "prunedByBound": 128127,
+                  "completedArmorCombos": 24936,
+                  "feasibleBuilds": 139079,
+                  "durationMs": 3147.2999999998137
+                }
+              ]
+            },
+            {
+              "constructed": 224.29999999981374,
+              "firstMessage": 21.90000000037253,
+              "activeMs": 1972.7000000001863,
+              "stats": [
+                {
+                  "branchesVisited": 110574,
+                  "prunedByBound": 88666,
+                  "completedArmorCombos": 19685,
+                  "feasibleBuilds": 5829,
+                  "durationMs": 1959.2000000001863
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 5636,
+          "status": "25 builds found in 5.61s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 124.40000000037253,
+              "firstMessage": 28.299999999813735,
+              "activeMs": 5607.5,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130123,
+                  "completedArmorCombos": 26061,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 5587.699999999721
+                }
+              ]
+            },
+            {
+              "constructed": 126.40000000037253,
+              "firstMessage": 27,
+              "activeMs": 5074.299999999814,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 132582,
+                  "completedArmorCombos": 28305,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 5055.600000000093
+                }
+              ]
+            },
+            {
+              "constructed": 128.5,
+              "firstMessage": 24.300000000279397,
+              "activeMs": 4715.4000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 156200,
+                  "prunedByBound": 128127,
+                  "completedArmorCombos": 24936,
+                  "feasibleBuilds": 139079,
+                  "durationMs": 4699.600000000093
+                }
+              ]
+            },
+            {
+              "constructed": 131.3000000002794,
+              "firstMessage": 23.100000000093132,
+              "activeMs": 3349.2999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 110574,
+                  "prunedByBound": 88666,
+                  "completedArmorCombos": 19685,
+                  "feasibleBuilds": 5829,
+                  "durationMs": 3335.600000000093
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 5543.799999999814,
+          "status": "25 builds found in 5.53s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 118.59999999962747,
+              "firstMessage": 34.10000000009313,
+              "activeMs": 5516.5,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130123,
+                  "completedArmorCombos": 26061,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 5492.299999999814
+                }
+              ]
+            },
+            {
+              "constructed": 120.59999999962747,
+              "firstMessage": 32.10000000009313,
+              "activeMs": 4880.9000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 132582,
+                  "completedArmorCombos": 28305,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 4858.200000000186
+                }
+              ]
+            },
+            {
+              "constructed": 122.6999999997206,
+              "firstMessage": 28.600000000093132,
+              "activeMs": 4565.600000000093,
+              "stats": [
+                {
+                  "branchesVisited": 156200,
+                  "prunedByBound": 128127,
+                  "completedArmorCombos": 24936,
+                  "feasibleBuilds": 139079,
+                  "durationMs": 4545.199999999721
+                }
+              ]
+            },
+            {
+              "constructed": 124.79999999981374,
+              "firstMessage": 27.799999999813735,
+              "activeMs": 3394,
+              "stats": [
+                {
+                  "branchesVisited": 110574,
+                  "prunedByBound": 88666,
+                  "completedArmorCombos": 19685,
+                  "feasibleBuilds": 5829,
+                  "durationMs": 3375.600000000093
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 5543.799999999814,
+      "p95Ms": 5636
+    },
+    {
+      "name": "comfort-mobile-emulation",
+      "targets": "105:3,102:1",
+      "requested": 1,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "runs": [
+        {
+          "wallMs": 251.5,
+          "status": "25 builds found in 0.16s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 627.7999999998137,
+              "firstMessage": 41.5,
+              "activeMs": 125.60000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 89.20000000018626
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 227.60000000009313,
+          "status": "25 builds found in 0.14s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 355.20000000018626,
+              "firstMessage": 37.700000000186265,
+              "activeMs": 117.10000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 84.29999999981374
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 273.70000000018626,
+          "status": "25 builds found in 0.15s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 384.70000000018626,
+              "firstMessage": 42.6999999997206,
+              "activeMs": 122.1999999997206,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 85
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 251.5,
+      "p95Ms": 273.70000000018626
+    },
+    {
+      "name": "comfort-mobile-emulation",
+      "targets": "105:3,102:1",
+      "requested": 2,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "runs": [
+        {
+          "wallMs": 235.79999999981374,
+          "status": "25 builds found in 0.15s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 596.2000000001863,
+              "firstMessage": 51.799999999813735,
+              "activeMs": 112.60000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 1998,
+                  "prunedByBound": 1851,
+                  "completedArmorCombos": 103,
+                  "feasibleBuilds": 19364,
+                  "durationMs": 66
+                }
+              ]
+            },
+            {
+              "constructed": 604.5,
+              "firstMessage": 48.89999999990687,
+              "activeMs": 101.3000000002794,
+              "stats": [
+                {
+                  "branchesVisited": 1756,
+                  "prunedByBound": 1619,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 62.6999999997206
+                }
+              ]
+            }
+          ],
+          "heapBytes": 13400000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 216.3000000002794,
+          "status": "25 builds found in 0.13s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 325.39999999990687,
+              "firstMessage": 46,
+              "activeMs": 103.89999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1998,
+                  "prunedByBound": 1851,
+                  "completedArmorCombos": 103,
+                  "feasibleBuilds": 19364,
+                  "durationMs": 62.1999999997206
+                }
+              ]
+            },
+            {
+              "constructed": 332.5,
+              "firstMessage": 39.60000000009313,
+              "activeMs": 93,
+              "stats": [
+                {
+                  "branchesVisited": 1756,
+                  "prunedByBound": 1619,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 58.1999999997206
+                }
+              ]
+            }
+          ],
+          "heapBytes": 13400000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 219.70000000018626,
+          "status": "25 builds found in 0.13s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 360.79999999981374,
+              "firstMessage": 46.90000000037253,
+              "activeMs": 105.10000000009313,
+              "stats": [
+                {
+                  "branchesVisited": 1998,
+                  "prunedByBound": 1851,
+                  "completedArmorCombos": 103,
+                  "feasibleBuilds": 19364,
+                  "durationMs": 63.40000000037253
+                }
+              ]
+            },
+            {
+              "constructed": 368.10000000009313,
+              "firstMessage": 39.1999999997206,
+              "activeMs": 92.89999999990687,
+              "stats": [
+                {
+                  "branchesVisited": 1756,
+                  "prunedByBound": 1619,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 58.59999999962747
+                }
+              ]
+            }
+          ],
+          "heapBytes": 13400000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 219.70000000018626,
+      "p95Ms": 235.79999999981374
+    }
+  ]
+}

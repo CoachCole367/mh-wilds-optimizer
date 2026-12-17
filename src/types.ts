@@ -95,6 +95,9 @@ export type DesiredSkill = {
   skillId: SkillId;
   level: number;
   optional?: boolean;
+  weight?: number;
+  /** Nonnegative marginal utility awarded at each successive level. */
+  breakpoints?: number[];
 };
 
 export type Charm = {
@@ -131,6 +134,11 @@ export type BuildResult = {
   defenseMax: number;
   resist: Resistances;
   leftoverSlotCapacity: number;
+  freeSlots?: number[];
+  armorReplacements?: number;
+  unownedArmor?: number;
+  category?: string;
+  bonusSignature?: string;
   wastedRequestedPoints: number;
   missingRequestedPoints?: number;
   tieKey: string;
@@ -178,9 +186,18 @@ export type OptimizeWorkerRequest = {
   armorRank?: string;
   armorUpgradeMode?: "base" | "database";
   prepared?: boolean;
+  /** A proven global rank-K cutoff, supplied only to compatible strict tasks. */
+  incumbent?: BuildResult;
+  discovery?: "strict" | "diverse" | "talisman";
+  currentArmor?: Partial<Record<ArmorKind, number>>;
+  ownedArmorIds?: number[];
+  maxReplacements?: number;
+  onlyOwnedArmor?: boolean;
   sortMode?:
     | "defense"
     | "slots"
+    | "replacements"
+    | "ownership"
     | "fire"
     | "water"
     | "ice"
@@ -194,11 +211,16 @@ export type WorkerStats = {
   completedArmorCombos: number;
   feasibleBuilds: number;
   durationMs: number;
+  memoHits?: number;
+  memoMisses?: number;
+  memoEvictions?: number;
+  truncatedHeads?: number;
 };
 
 export type OptimizeWorkerResponse = {
   workerIndex: number;
   results: BuildResult[];
+  candidates?: BuildResult[];
   stats: WorkerStats;
   error?: string;
 };
@@ -214,6 +236,8 @@ export type OptimizeWorkerProgress = {
   branchesVisited: number;
   prunedByBound: number;
   elapsedMs: number;
+  results?: BuildResult[];
+  candidates?: BuildResult[];
 };
 
 export type OptimizeWorkerDone = OptimizeWorkerResponse & {
@@ -222,9 +246,13 @@ export type OptimizeWorkerDone = OptimizeWorkerResponse & {
 
 export type OptimizeWorkerMessage = OptimizeWorkerProgress | OptimizeWorkerDone;
 
-export type LoadDataSource = "network" | "cache" | "cache-fallback";
+export type LoadDataSource = "network" | "cache" | "cache-fallback" | "bundled-fallback";
 
 export type LoadDataResult = {
   data: NormalizedData;
   source: LoadDataSource;
 };
+
+export type SearchWorkerTask =
+  | { protocol: 1; type: "initialize"; request: OptimizeWorkerRequest; workerIndex: number }
+  | { protocol: 1; type: "task"; taskId: number; allowedHeadIds: number[]; incumbent?: BuildResult };

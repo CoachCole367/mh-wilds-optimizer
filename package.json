@@ -11,13 +11,18 @@
     "test:watch": "vitest src",
     "bench:optimizer": "node scripts/benchmark-optimizer.mjs",
     "bench:live": "node scripts/benchmark-live.mjs",
-    "test:browser": "npm run build && playwright test"
+    "test:browser": "npm run build && playwright test",
+    "bench:matrix": "node scripts/benchmark-matrix.mjs",
+    "bench:browser": "node scripts/benchmark-browser.mjs",
+    "data:check": "node scripts/check-data.mjs",
+    "bench:features": "node scripts/benchmark-features.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0",
+    "esbuild": "0.28.2",
     "typescript": "~5.9.3",
-    "vite": "^7.3.7",
-    "vitest": "^4.1.11"
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
   },
   "engines": {
     "node": ">=20.19.0"

@@ -21,3 +21,11 @@
 - Add approved Playwright browser checks for quantities, owned talismans, editing, sharing, mobile layout, worker equivalence, errors and cancellation.
 
 Remaining data limitations and deferred optimizations are tracked in `IMPLEMENTATION_STATUS.md`.
+
+## 2026-12-17
+
+- Introduce the responsive workspace, weighted targets, typed slot ranking, bounded discovery and progressive results.
+- Add dynamic worker tasks, compatible preparation reuse and cancellation retention.
+- Preserve saved search context, cleared weapon rolls and owned inventory. Stage multiple gear restrictions before applying.
+- Add current equipment, talisman evaluation, editable presets, bounded additional skill fitting and no-match diagnostics.
+- Add English offline fallback, data review workflow, benchmark reports and expanded regression tests.

@@ -18,12 +18,12 @@
     />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../site-pages.css" />
+    <script type="module" src="../site-theme.js"></script>
   </head>
   <body class="theme-mhwilds">
     <main class="site-shell">
       <section class="site-hero">
-        <p class="site-kicker">MHWilds Optimizer</p>
-        <h1>Skill-First Gear Optimizer</h1>
+        <h1>Talisman library</h1>
         <nav class="site-nav" aria-label="Site pages">
           <a class="site-link" href="../">Optimizer</a>
           <a class="site-link" href="../about/index.html">About</a>
@@ -130,6 +130,10 @@
           placeholder='[{"name":"WEX2 EE1","skills":{"57":2,"102":1},"slots":[2,1,0],"weaponSlot":1}]'
         ></textarea>
         <p id="library-summary" class="muted"></p>
+        <div class="grid">
+          <label>Search talismans<input id="library-search" type="search" placeholder="Name, skill, or rarity"/></label>
+          <label>Library sort<select id="library-sort"><option value="entry">Entry order</option><option value="name">Name</option><option value="rarity">Rarity</option></select></label>
+        </div>
         <div id="owned-list" class="owned-list"></div>
       </section>
       <p class="footer-note">MH Wilds Skill-First Gear Optimizer</p>

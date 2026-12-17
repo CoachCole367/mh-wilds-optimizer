@@ -1,59 +1,56 @@
 # MH Wilds Skill-First Gear Optimizer
 
-Client-side Vite / TypeScript optimizer using MHDB data, dedicated Web Workers, and browser storage. No runtime framework or backend.
+A private, browser-based gear planner with a responsive search workspace. Built with Vite, TypeScript, vanilla UI and dedicated Web Workers. No account or backend is required.
 
-[Live site](https://mh-wilds-optimizer.pages.dev/) · [Implementation status](IMPLEMENTATION_STATUS.md) · [Release notes](CHANGELOG.md)
+[Live site](https://mh-wilds-optimizer.pages.dev/) · [Acceptance status](IMPLEMENTATION_STATUS.md) · [Benchmarks and coverage](reports/README.md) · [Changes](CHANGELOG.md)
 
-## Development
+## Run locally
 
-Node 20.19+ is required (CI uses Node 22).
+Node 20.19+ is required. CI uses Node 22.
 
-```sh
-npm ci
-npm run dev
-npm test
-npm run build
-npx playwright install chromium
-npm run test:browser
-npm run bench:optimizer
-npm run bench:live
-```
+    npm ci
+    npm run dev
+    npm test
+    npm run build
+    npx playwright install chromium
+    npm run test:browser
 
-The live benchmark needs internet access. Its timings depend on the current dataset and machine; the tiny fixture benchmark is not an endgame performance guarantee. Browser tests intercept MHDB with deterministic fixtures and run against the production build. There is no separate lint command; TypeScript checks are part of build.
+The browser suite tests the production build at the domain root and repository subpath with deterministic MHDB responses. There is no separate lint script. Build includes TypeScript checks.
 
-Deploy the generated `dist` directory to static hosting. Cloudflare Pages: build command `npm run build`, output directory `dist`, supported Node version. GitHub pushes do not independently confirm that the hosting deployment succeeded.
-GitHub Pages uses `.github/workflows/pages.yml` to build and deploy `dist` with the official Pages actions. Relative asset/navigation paths support the repository subdirectory as well as Cloudflare's domain root. Browser tests cover both hosting layouts.
-In repository Settings → Pages → Build and deployment, set Source to **GitHub Actions**. The workflow token cannot change that repository setting; branch/Jekyll publishing serves raw source and must be disabled.
+## Find and inspect builds
 
-## Search behavior
+1. Choose a weapon or enter custom slots, innate skills and actual set/group rolls. Clear a roll to remove its contribution.
+2. Search for skills or bonuses. Set required levels for hard constraints and preferred levels for ranking. Adjust priority or enter marginal breakpoint utility for preferred levels.
+3. Choose craftable, owned, hypothetical or no talisman. Expand equipment restrictions and decoration controls to set locks, exclusions and owned quantities.
+4. Find builds. Results remain provisional until the search finishes. Stop retains the best discovered results with their original search context.
+5. Select a result for exact jewel placements, skills, bonuses, equipment totals and scoring. Pin builds to compare. Stage multiple locks or exclusions before applying them.
+6. Save or share the selected snapshot, or export its checklist. Use a build as current equipment to search for replacements. The additional skill finder checks remaining typed slots and quantities within its stated budget.
 
-- Equip exactly one craftable, owned, or clearly labeled hypothetical talisman.
-- Required targets determine feasibility; preferred targets improve ranking.
-- Ranking: fewer missing levels, more preferred levels, selected sort priority, equipment defense, empty capacity, fewer excess requested points, then deterministic ties.
-- Armor and weapon decoration slots are separate. Optional owned quantities constrain target jewels and leftover-slot suggestions.
-- Lock/exclude armor, limit rarity/rank, and select base or database maximum defense. Enter actual upgraded/transcended values when the database cannot verify them.
-- Save builds locally, pin comparisons, export checklists, and share exact equipment snapshots. Shared builds include the chosen talisman, not the entire inventory.
-- Searches snapshot inputs, retain a global result limit, and use at most four workers. Changing inputs invalidates results.
+Use the talisman library to edit or import owned rolls. The evaluator searches against the current targets and equipment restrictions. Unknown skill IDs remain in inventory and are excluded from searches that cannot interpret them. Edit and save presets as starting points for your weapon. When a search finds no match, inspect the diagnosis and explicitly test suggested changes.
 
-Defense and resistances are equipment sums, excluding food and conditional skill effects. Results are not DPS rankings. Leftover-slot suggestions are heuristic and not an exhaustive optimizer.
+## Ranking
 
-## Data and game coverage
+Required feasibility comes first. Near misses require explicit selection and report missing levels. Preferred utility is the sum of priority times the marginal utilities through the achieved level, capped at the target and verified skill cap. With no breakpoints, each level has utility one. Excess levels provide no extra benefit.
 
-Equipment comes from [MHDB Wilds](https://wilds.mhdb.io/). Database timestamps and game patches are shown separately. Official patch changes were checked through Ver.1.042.00.02 (August 14, 2026); complete item, quest, and legal-roll coverage is **not certified**.
+The selected objective then compares defense, typed slots, resistance, ownership or replacements, followed by deterministic tie breakers. Diverse and talisman discovery retain representatives by category and can reach a search budget. Dominance pruning can remove equivalent or inferior equipment variants. Results describe the retained candidate universe and do not guarantee every possible gear variant.
 
-Gogma set and group rolls are entered independently. Appraised talismans preserve armor/weapon skills and slots. Timeworn Charm guidance reflects improved rarity odds without inventing new attributes. Verified legal roll tables, complete acquisition metadata, and automatic transcended variants remain unavailable. Future Ascendance / Master Rank content is excluded.
+Defense and resistance are equipment sums. Food and conditional effects are excluded. Preset scores are preference utilities and do not measure DPS.
 
-The [implementation status](IMPLEMENTATION_STATUS.md) maps all 55 review items to completed or partial work and explains outstanding limits.
+## Storage and data
 
-## Maintenance
+Builds, settings, inventory and cache live in browser storage. Export backups before changing devices or clearing browser data. Inventory imports support backup and restoration. Exact links contain the selected talisman and build context and leave the recipient's inventory intact.
 
-- `src/optimizer.ts`: filtering, bounds, exact decoration assignment, ranking.
-- `src/searchCoordinator.ts`: immutable run inputs, worker sharding, cancellation/errors.
-- `src/main.ts`, `src/interfaceMarkup.ts`, `src/style.css`: UI flow and presentation.
-- `public/charm-inventory.js`: shared lossless inventory rules for the app and talisman editor.
-- `src/mhdbApi.ts`, `src/validatePayload.ts`, `src/cacheStore.ts`: data validation and versioned fallback cache.
-- `src/shareState.ts`, `src/buildStorage.ts`: links, saved builds, checklists.
+MHDB supplies equipment data. A versioned English snapshot supports offline fallback. The database revision and fetch time do not certify game-patch coverage. Acquisition metadata, automatic transcended variants and complete legal talisman/Gogma roll tables remain unverified. Enter actual upgrade values and rolls from the game. Hypothetical rolls remain labeled. The 1.043 announcement needs a gameplay and equipment review. Future expansion equipment is excluded.
 
-Inventories use the original storage key and retain unknown numeric skill IDs. Imports can merge or replace with a previous-inventory backup. Export before changing browsers/devices: browser storage is local and can be cleared by browser settings.
+The bundled snapshot and benchmark fixture are derived from MHDB. Redistribution permission has not been independently established. Confirm it before public distribution. See the coverage report for hashes and provenance.
 
-Not affiliated with Capcom. Monster Hunter belongs to Capcom.
+## Benchmarks and deployment
+
+    npm run bench:optimizer
+    npm run bench:live
+    npm run bench:features
+    npm run data:check -- benchmarks/mhdb-en-frozen.json
+
+See [reports](reports/README.md) for before/after measurements, limitations and browser benchmark commands. Live commands require network access.
+
+Deploy `dist` to static hosting. Cloudflare Pages uses `npm run build` and output directory `dist`. GitHub Pages uses the included Actions workflow and requires Pages source set to GitHub Actions. Relative paths support both hosting layouts. No deployment is performed by local validation.

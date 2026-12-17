@@ -1,0 +1,28 @@
+{
+  "source": "https://wilds.mhdb.io/",
+  "dataset": "2026-04-15T01:28:18+00:00",
+  "locale": "en",
+  "frozenSha256": "9a07af4583541ad68bea2eed8b5d6685c9531c9f8e213043ec39b6daa41c451f",
+  "fallbackSha256": "18c57825b72929153758cf6587cfd33dbdbbe2ac40d251b01187bba7c6ab740f",
+  "counts": {
+    "skills": 179,
+    "armor": 714,
+    "armorSets": 194,
+    "decorations": 361,
+    "charmRanks": 187,
+    "multiSkillDecorations": 173
+  },
+  "verification": {
+    "equipmentPatchCoverage": "Uncertified",
+    "acquisition": "Incomplete",
+    "automaticUpgrades": "No verified tables",
+    "talismanAndGogmaLegalRolls": "No verified complete tables",
+    "futureExpansion": "Excluded"
+  },
+  "patchNotes": {
+    "previousReview": "1.042.00.02",
+    "newerAnnouncement": "https://store.steampowered.com/news/app/2246340/view/668383840418398841",
+    "newerVersion": "1.043.00.00",
+    "reviewScope": "Announcement identified; gameplay and equipment changes require review"
+  }
+}

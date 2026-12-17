@@ -71,7 +71,7 @@ test("visible set bonus optimizer supports a set-only target and project navigat
     .getByRole("button", { name: "Require this bonus", exact: true })
     .click();
   await search(page);
-  await expect(page.locator(".result-card").first()).toContainText(
+  await expect(page.locator("#result-detail")).toContainText(
     "Set Synergy: 1/1 met",
   );
   await page
@@ -98,6 +98,7 @@ test("owned jewel quantities determine feasibility and changed settings invalida
 }) => {
   await ready(page);
   await page.getByLabel("Use only quantities I own").check();
+  await page.getByText("Decoration types and quantities", { exact: true }).click();
   await search(page);
   await expect(page.locator(".result-card")).toHaveCount(0);
   await page.getByLabel(/Owned copies of Constitution/).fill("1");
@@ -106,7 +107,8 @@ test("owned jewel quantities determine feasibility and changed settings invalida
     "Required skills met",
   );
   await page.getByLabel(/Owned copies of Constitution/).fill("0");
-  await expect(page.locator(".result-card")).toHaveCount(0);
+  await expect(page.locator(".result-card").first()).toBeVisible();
+  await expect(page.locator("#results")).toContainText("Showing previous search results");
   await expect(page.locator("#run-status")).toContainText("Settings changed");
 });
 
@@ -145,7 +147,7 @@ test("exact build sharing restores the chosen equipment and mobile layout stays 
   await page.setViewportSize({ width: 390, height: 844 });
   await ready(page);
   await search(page);
-  const card = page.locator(".result-card").first();
+  const card = page.locator("#result-detail");
   await expect(card).toContainText("Required skills met");
   const equipment = await card.locator("table").innerText();
   await card.getByRole("button", { name: "Compare", exact: true }).click();
@@ -157,9 +159,9 @@ test("exact build sharing restores the chosen equipment and mobile layout stays 
   expect(url).toContain("#");
   const other = await context.newPage();
   await other.goto(url);
-  await expect(other.locator(".result-card").first()).toBeVisible();
+  await expect(other.locator("#result-detail table")).toBeVisible();
   expect(
-    await other.locator(".result-card").first().locator("table").innerText(),
+    await other.locator("#result-detail table").innerText(),
   ).toBe(equipment);
   expect(
     await page.evaluate(
@@ -183,6 +185,7 @@ test("one owned talisman is equipped and worker counts preserve the best result"
   await page
     .getByRole("combobox", { name: "Build mode", exact: true })
     .selectOption("owned");
+  await page.getByText("Decoration types and quantities", { exact: true }).click();
   await page
     .getByRole("button", { name: "Clear selection", exact: true })
     .click();
@@ -190,16 +193,14 @@ test("one owned talisman is equipped and worker counts preserve the best result"
   await page.getByLabel("Search workers", { exact: true }).fill("1");
   await search(page);
   const first = await page
-    .locator(".result-card")
-    .first()
-    .locator("table")
+    .locator("#result-detail table")
     .innerText();
   expect(first).toContain("My Constitution talisman");
   expect(first).not.toContain("Rush Charm");
   await page.getByLabel("Search workers", { exact: true }).fill("4");
   await search(page);
   expect(
-    await page.locator(".result-card").first().locator("table").innerText(),
+    await page.locator("#result-detail table").innerText(),
   ).toBe(first);
 });
 
@@ -231,4 +232,163 @@ test("worker failures are reported distinctly and the search can be stopped", as
   await expect(
     page.getByRole("button", { name: "Find builds", exact: true }),
   ).toBeEnabled();
+});
+
+test("restored weapon rolls stay cleared across equipment rerenders and reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = "mh-wilds-optimizer:settings:v3";
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({ ws: "100", wg: "901", ds: "1:1" }));
+  });
+  await page.goto("./");
+  await expect(page.locator("#weapon-set")).toHaveValue("100");
+  await expect(page.locator("#weapon-group")).toHaveValue("901");
+  await page.getByText("My weapon and Gogma bonuses", { exact: true }).click();
+  await page.locator("#weapon-set").selectOption("");
+  await page.locator("#weapon-group").selectOption("");
+  await page.getByText("Equipment limits and upgrades", { exact: true }).click();
+  await page.getByText("Enter an upgraded or transcended piece", { exact: true }).click();
+  await page.locator("#override-clear").click();
+  await expect(page.locator("#weapon-set")).toHaveValue("");
+  await expect(page.locator("#weapon-group")).toHaveValue("");
+  await search(page);
+  await expect(page.locator("#result-detail")).not.toContainText("group roll #");
+  await page.reload();
+  await expect(page.locator("#weapon-set option")).toHaveCount(2);
+  await expect(page.locator("#weapon-set")).toHaveValue("");
+  await expect(page.locator("#weapon-group")).toHaveValue("");
+});
+
+test("saved criteria, staged gear edits and current equipment remain independent", async ({ page }) => {
+  await ready(page);
+  await search(page);
+  await page.getByText("Save a copy", { exact: true }).click();
+  await page.getByLabel("Build name").fill("Original targets");
+  await page.getByLabel("Notes", { exact: true }).fill("Keep these targets");
+  await page.getByRole("button", { name: "Save build", exact: true }).click();
+  await page.locator("#reset-targets").click();
+  await page.getByRole("searchbox", { name: "Search skills" }).fill("Fire Resistance");
+  await page.getByRole("searchbox", { name: "Search skills" }).press("Enter");
+  await page.getByRole("link", { name: "Saved builds", exact: true }).click();
+  await page.locator("#saved-builds button[data-open-saved]").click();
+  await expect(page.locator("#result-detail")).toContainText("Constitution: 1/1 met");
+  await expect(page.locator("#result-detail")).toContainText("Keep these targets");
+  await expect(page.locator("#desired-list")).toContainText("Fire Resistance");
+  const gear = page.locator("#result-detail button[data-lock-result]");
+  await gear.nth(0).click();
+  await gear.nth(1).click();
+  await page.getByRole("button", { name: "Apply 2 gear edits" }).click();
+  await expect(page.locator("#equipment-summary")).toContainText("2 locks");
+  await expect(page.locator("#results")).toContainText("Showing previous search results");
+  await page.getByText("Equipment limits and upgrades", { exact: true }).click();
+  await page.locator("#undo-gear").click();
+  await expect(page.locator("#equipment-summary")).toContainText("0 locks");
+  await page.getByRole("button", { name: "Use as current build" }).click();
+  await expect(page.locator("#current-summary")).toContainText("Original targets");
+});
+
+test("weighted preferred levels survive reload and bounded additional jewels can be applied and undone", async ({ page }) => {
+  await ready(page);
+  await page.getByRole("searchbox", { name: "Search skills" }).fill("Fire Resistance");
+  await page.getByRole("searchbox", { name: "Search skills" }).press("Enter");
+  await page.locator('[data-optional="5"]').check();
+  await page.locator('[data-weight="5"]').fill("8");
+  await page.locator('[data-weight="5"]').press("Tab");
+  await page.locator('[data-breakpoints="5"]').fill("3");
+  await page.locator('[data-breakpoints="5"]').press("Tab");
+  await page.reload();
+  await expect(page.locator('[data-weight="5"]')).toHaveValue("8");
+  await expect(page.locator('[data-breakpoints="5"]')).toHaveValue("3");
+  await search(page);
+  await expect(page.locator("#result-detail")).toContainText("24/24");
+  await page.getByText("Find additional skills", { exact: true }).click();
+  await page.getByRole("button", { name: "Apply to build", exact: true }).first().click();
+  await expect(page.locator("#results")).toContainText("Edited jewel loadout");
+  await page.getByRole("button", { name: "Undo jewel additions", exact: true }).click();
+  await expect(page.locator("#results")).not.toContainText("Edited jewel loadout");
+});
+
+test("responsive workspace has three desktop regions, two tablet regions and no mobile overflow", async ({ page }, info) => {
+  await ready(page);
+  await search(page);
+  for (const [width, height, columns] of [[1920, 1080, 3], [3440, 1440, 3], [1024, 900, 2], [390, 844, 1], [320, 740, 1]]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => ({
+      columns: getComputedStyle(document.querySelector(".workspace")!).gridTemplateColumns.split(" ").length,
+      width: document.querySelector(".workspace")!.getBoundingClientRect().width,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+      action: document.querySelector("#optimize")!.getBoundingClientRect().bottom <= innerHeight,
+    }));
+    expect(layout.columns).toBe(columns);
+    expect(layout.width).toBeGreaterThan(width * .8);
+    expect(layout.overflow).toBe(false);
+    expect(layout.action).toBe(true);
+    if (width !== 320)
+      await page.screenshot({ path: info.outputPath(`workspace-${width}.png`) });
+  }
+});
+
+test("first-run equipment fallback works with MHDB unavailable", async ({ page, context }) => {
+  await context.unroute("https://wilds.mhdb.io/**");
+  await context.route("https://wilds.mhdb.io/**", (route) => route.abort());
+  await page.goto("./");
+  await expect(page.locator("#data-status")).toContainText("Bundled English snapshot");
+  await expect(page.locator("#coverage")).toContainText("714 pieces");
+  await page.locator("#example").click();
+  await search(page);
+  await expect(page.locator(".result-card").first()).toContainText("Required skills met");
+});
+
+test("cancellation retains provisional results and a fresh run replaces them", async ({ page, context }) => {
+  await context.route("**/assets/optimizerWorker-*.js", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({ response, body:
+      'const send = self.postMessage.bind(self); self.postMessage = (message) => message.type === "done" ? setTimeout(() => send(message), 1400) : send(message);\n' +
+      source });
+  });
+  await ready(page);
+  await page.locator("#optimize").click();
+  await expect(page.locator(".result-card").first()).toBeVisible();
+  await expect(page.locator("#results")).toContainText("Provisional");
+  await page.locator("#stop").click();
+  await expect(page.locator("#run-status")).toContainText(/cancelled/i);
+  await expect(page.locator("#result-detail")).toContainText("Provisional build");
+  await expect(page.locator("#progress")).toBeHidden();
+  await context.unroute("**/assets/optimizerWorker-*.js");
+  await search(page);
+  await expect(page.locator("#result-detail")).not.toContainText("Provisional build");
+});
+
+test("owned talisman evaluation ranks feasible rolls and preserves unsupported entries", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("mh-wilds-optimizer:owned-charms:v1", JSON.stringify([
+      { id: "eligible-1", name: "First roll", skills: { 1: 1 }, slots: [1, 0, 0] },
+      { id: "eligible-2", name: "Second roll", skills: { 2: 1 }, slots: [2, 0, 0] },
+      { id: "unknown", name: "Unknown roll", skills: { 19555: 1 }, slots: [3, 0, 0] },
+    ]));
+  });
+  await ready(page);
+  await page.locator("#mode").selectOption("owned");
+  await page.locator("#evaluate-talismans").click();
+  await expect(page.locator("#run-status")).toContainText("One representative per feasible supported talisman.");
+  await expect(page.locator("#results")).toContainText("First roll");
+  await expect(page.locator("#results")).toContainText("Second roll");
+  await expect(page.locator("#results")).not.toContainText("Unknown roll");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("mh-wilds-optimizer:owned-charms:v1")!).length)).toBe(3);
+});
+
+test("no-match diagnostics test explicit trials without changing the original constraints", async ({ page }) => {
+  await ready(page);
+  await page.getByLabel("Use only quantities I own").check();
+  await search(page);
+  await expect(page.locator("#diagnostics")).toContainText("no provider");
+  await page.getByRole("button", { name: "Test small changes" }).click();
+  const trial = page.getByRole("button", { name: /Apply: Allow 1 missing/ });
+  await expect(trial).toBeVisible();
+  await expect(page.locator("#missing")).toHaveValue("0");
+  await trial.click();
+  await expect(page.locator("#missing")).toHaveValue("1");
+  await page.getByRole("button", { name: "Undo diagnostic change" }).click();
+  await expect(page.locator("#missing")).toHaveValue("0");
 });

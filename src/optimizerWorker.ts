@@ -1,46 +1,33 @@
 /// <reference lib="webworker" />
 
 import { optimizeBuilds } from "./optimizer";
-import type {
-  OptimizeWorkerDone,
-  OptimizeWorkerProgress,
-  OptimizeWorkerRequest,
-  OptimizeWorkerResponse,
-} from "./types";
+import type { OptimizeWorkerRequest, SearchWorkerTask } from "./types";
 
 const worker = self as DedicatedWorkerGlobalScope;
+let request: OptimizeWorkerRequest | undefined;
+let workerIndex = 0;
 
-worker.onmessage = (event: MessageEvent<OptimizeWorkerRequest & { workerIndex: number }>) => {
-  const { workerIndex, ...request } = event.data;
-  let response: OptimizeWorkerResponse;
-  try {
-    response = optimizeBuilds(request, workerIndex, (progress) => {
-      const progressMessage: OptimizeWorkerProgress = {
-        type: "progress",
-        workerIndex,
-        ...progress,
-      };
-      worker.postMessage(progressMessage);
-    });
-  } catch (error) {
-    response = {
-      workerIndex,
-      results: [],
-      stats: {
-        branchesVisited: 0,
-        prunedByBound: 0,
-        completedArmorCombos: 0,
-        feasibleBuilds: 0,
-        durationMs: 0,
-      },
-      error: error instanceof Error ? error.message : "Worker failed.",
-    };
+worker.onmessage = (event: MessageEvent<SearchWorkerTask>) => {
+  const task = event.data;
+  if (task.protocol !== 1) throw Error("Unsupported worker protocol.");
+  if (task.type === "initialize") {
+    request = task.request;
+    workerIndex = task.workerIndex;
+    return;
   }
-  const doneMessage: OptimizeWorkerDone = {
-    type: "done",
-    ...response,
-  };
-  worker.postMessage(doneMessage);
+  const { taskId, allowedHeadIds, incumbent } = task;
+  try {
+    if (!request) throw Error("Search worker was not initialized.");
+    const response = optimizeBuilds({ ...request, allowedHeadIds, incumbent }, workerIndex, (progress) => {
+      worker.postMessage({ type: "progress", taskId, workerIndex, ...progress });
+    });
+    worker.postMessage({ type: "done", taskId, ...response });
+  } catch (error) {
+    worker.postMessage({
+      type: "done", taskId, workerIndex,
+      error: error instanceof Error ? error.message : "Worker failed.",
+    });
+  }
 };
 
 export {};

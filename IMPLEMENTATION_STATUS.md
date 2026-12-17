@@ -67,3 +67,43 @@ Local validation: unit tests, production typecheck/build, fixture and full-data 
 The source dataset inspected included 714 armor records and 179 skills, dated April 15, 2026. That is a dataset observation, not certification that all later patch content is present. Full-data benchmark results are machine-dependent and do not bound every target combination.
 
 Official references: [TU4 Gogma and Transcendence](https://blog.playstation.com/?p=412869), [February update / Timeworn Charms](https://store.steampowered.com/news/app/2246340/view/521990850610201449?l=english), [August quest/effect fixes](https://steamcommunity.com/games/2246340/announcements/detail/712282517277772137), [official update feed](https://steamcommunity.com/app/2246340/allnews/?l=english), [future Ascendance](https://blog.playstation.com/2026/09/03/monster-hunter-wilds-ascendance-reveals-new-monsters-story-details-and-gameplay/).
+
+## Specification acceptance review — 2026-12-17
+
+The numbered review above records the earlier application audit. The following maps the new specification. Partial entries identify remaining validation or external data work.
+
+| ID | Status | Implementation and evidence |
+| --- | --- | --- |
+| UI-01 | Implemented | `interfaceMarkup.ts`, `style.css`; responsive browser layout test |
+| UI-02 | Implemented | `main.ts`, `searchCoordinator.ts`; cancellation and stale-setting browser tests |
+| UI-03 | Partial | Shared theme in `public/theme.css` and site pages; physical-device contrast and full RTL audit remain |
+| UI-04 | Implemented | `main.ts`, `skillNames.ts`; selection, bonus and quantity browser flows |
+| UI-05 | Implemented | `resultView.ts`, `buildStorage.ts`; comparison, saved context and batch edits |
+| OPT-01 | Implemented | `objectives.ts`, `optimizer.ts`; `solverOracle.test.ts` |
+| OPT-02 | Partial | Typed histograms and comparator in `optimizer.ts`; flexibility is a typed-slot heuristic, not exhaustive future-target utility |
+| OPT-03 | Implemented | `CandidateGroups` in `optimizer.ts`; bounded category representatives and feature matrix |
+| OPT-04 | Implemented | `compareForMode` shared by solver and coordinator; comparator tests |
+| PERF-01 | Partial | `reports/` records same-fixture timings and counters; separate render and transfer measurements and physical mobile profiling remain |
+| PERF-02 | Implemented | Admissible bounds in `optimizer.ts`; fixed-seed oracle tests |
+| PERF-03 | Partial | Incremental vectors and retained results in `optimizer.ts`; allocation profiling across every workload remains |
+| PERF-04 | Implemented | Exact jewel assignment, typed counts and memo counters; regression and oracle tests |
+| PERF-05 | Implemented | Dynamic tasks and teardown in `searchCoordinator.ts`; worker-count and failure tests |
+| PERF-06 | Implemented | Progress and cancel retention in coordinator and result view; both hosting paths tested |
+| PERF-07 | Implemented | WeakMap preparation cache keyed by relevant settings and dataset identity |
+| FEATURE-01 | Partial | Owned evaluation in solver and `main.ts`; legal roll tables unavailable, large browser-library cancellation profiling remains |
+| FEATURE-02 | Partial | `playerEquipment.ts`, ownership and replacement objectives; acquisition recommendations require verified sources |
+| FEATURE-03 | Partial | `presets.ts` supplies editable templates filtered by skill caps; complete weapon compatibility verification remains |
+| FEATURE-04 | Implemented | `additionalSkills.ts`; bounded typed placements with apply and undo |
+| FEATURE-05 | Implemented | `diagnostics.ts`; bounded explicit relaxation trials |
+| BUG-01 | Implemented | `buildStorage.ts`, `shareState.ts`; saved context browser regression |
+| BUG-02 | Implemented | `weaponSetBonus.ts`, `main.ts`; clear/reload regression |
+| BUG-03 | Partial | Objective-aware pruning and oracle tests; exhaustive coverage is limited to small fixtures |
+| BUG-04 | Implemented | Staged edits in `main.ts`; browser batch-edit regression |
+| DATA-01 | Partial | `mhdbApi.ts`, `validatePayload.ts`, `public/data/`; fallback verified offline, redistribution permission needs confirmation |
+| DATA-02 | Implemented | `scripts/check-data.mjs` and weekly data-review workflow; candidate review required |
+| DATA-03 | Partial | Manual upgrades, actual rolls and preserved unknown IDs; verified acquisition, automatic upgrade and legal-roll tables unavailable |
+| Architecture | Partial | Strict TypeScript, shared inventory and focused solver modules; main UI controller remains large |
+| Accessibility | Partial | Keyboard controls and responsive browser checks; full assistive-technology and RTL audit remains |
+| Validation | Partial | 39 unit tests and 28 Chromium tests passed, build and benchmarks passed. See reports for measurement limits |
+
+The 1.043 announcement was identified during the review at [Steam](https://store.steampowered.com/news/app/2246340/view/668383840418398841). Its equipment changes have not been certified against MHDB. Review official changes and obtain verified tables before advancing the patch coverage claim. Do not publish redistributed snapshots until permission is confirmed.

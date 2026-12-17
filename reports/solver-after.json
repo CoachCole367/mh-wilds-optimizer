@@ -1,0 +1,209 @@
+{
+  "revision": "18955e582e3646667711988686dfb3aaa10edcf9",
+  "dirty": true,
+  "dataset": "2026-04-15T01:28:18+00:00",
+  "datasetSha256": "9a07af4583541ad68bea2eed8b5d6685c9531c9f8e213043ec39b6daa41c451f",
+  "node": "v20.19.6",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+  "availableParallelism": 16,
+  "workers": 1,
+  "workerTransfer": null,
+  "renderTime": null,
+  "measure": [
+    {
+      "name": "comfort",
+      "desiredSkills": [
+        {
+          "skillId": 105,
+          "level": 3
+        },
+        {
+          "skillId": 102,
+          "level": 1
+        }
+      ],
+      "runs": [
+        {
+          "wallMs": 71.58679999999998,
+          "preparationMs": 6.988899999999987,
+          "branchesVisited": 3374,
+          "prunedByBound": 3144,
+          "completedArmorCombos": 157,
+          "feasibleBuilds": 29359,
+          "durationMs": 64.1708,
+          "memoHits": 28995,
+          "memoMisses": 209,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 11106416,
+          "retained": 25,
+          "orderedResultHash": "bfe921c861741fee43b2d140073e093e00c273618e6361952e94dbafa477d3e4"
+        },
+        {
+          "wallMs": 48.99489999999997,
+          "preparationMs": 1.8459000000000003,
+          "branchesVisited": 3374,
+          "prunedByBound": 3144,
+          "completedArmorCombos": 157,
+          "feasibleBuilds": 29359,
+          "durationMs": 47.1319,
+          "memoHits": 28995,
+          "memoMisses": 209,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 14510160,
+          "retained": 25,
+          "orderedResultHash": "bfe921c861741fee43b2d140073e093e00c273618e6361952e94dbafa477d3e4"
+        },
+        {
+          "wallMs": 38.593500000000006,
+          "preparationMs": 1.9558000000000106,
+          "branchesVisited": 3374,
+          "prunedByBound": 3144,
+          "completedArmorCombos": 157,
+          "feasibleBuilds": 29359,
+          "durationMs": 36.62379999999999,
+          "memoHits": 28995,
+          "memoMisses": 209,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 14649048,
+          "retained": 25,
+          "orderedResultHash": "bfe921c861741fee43b2d140073e093e00c273618e6361952e94dbafa477d3e4"
+        }
+      ],
+      "medianMs": 48.99489999999997,
+      "p95Ms": 71.58679999999998
+    },
+    {
+      "name": "damage",
+      "desiredSkills": [
+        {
+          "skillId": 57,
+          "level": 5
+        },
+        {
+          "skillId": 144,
+          "level": 5
+        }
+      ],
+      "runs": [
+        {
+          "wallMs": 4719.5352,
+          "preparationMs": 1.6812000000000182,
+          "branchesVisited": 335483,
+          "prunedByBound": 284702,
+          "completedArmorCombos": 43504,
+          "feasibleBuilds": 328758,
+          "durationMs": 4717.8325,
+          "memoHits": 8132225,
+          "memoMisses": 5567,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 20969072,
+          "retained": 25,
+          "orderedResultHash": "47406a1e9de18c344e06d8b809f9dc920ca84a766f1cacd141d21598991a5f97"
+        },
+        {
+          "wallMs": 4800.6932,
+          "preparationMs": 1.5421999999998661,
+          "branchesVisited": 335483,
+          "prunedByBound": 284702,
+          "completedArmorCombos": 43504,
+          "feasibleBuilds": 328758,
+          "durationMs": 4799.128999999999,
+          "memoHits": 8132225,
+          "memoMisses": 5567,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 22526680,
+          "retained": 25,
+          "orderedResultHash": "47406a1e9de18c344e06d8b809f9dc920ca84a766f1cacd141d21598991a5f97"
+        },
+        {
+          "wallMs": 4817.967499999999,
+          "preparationMs": 1.6030999999984488,
+          "branchesVisited": 335483,
+          "prunedByBound": 284702,
+          "completedArmorCombos": 43504,
+          "feasibleBuilds": 328758,
+          "durationMs": 4816.340400000001,
+          "memoHits": 8132225,
+          "memoMisses": 5567,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 15424408,
+          "retained": 25,
+          "orderedResultHash": "47406a1e9de18c344e06d8b809f9dc920ca84a766f1cacd141d21598991a5f97"
+        }
+      ],
+      "medianMs": 4800.6932,
+      "p95Ms": 4817.967499999999
+    },
+    {
+      "name": "combined",
+      "desiredSkills": [
+        {
+          "skillId": 105,
+          "level": 3
+        },
+        {
+          "skillId": 102,
+          "level": 1
+        },
+        {
+          "skillId": 57,
+          "level": 5
+        },
+        {
+          "skillId": 144,
+          "level": 5
+        }
+      ],
+      "runs": [
+        {
+          "wallMs": 10901.521300000002,
+          "preparationMs": 3.915500000000975,
+          "branchesVisited": 565781,
+          "prunedByBound": 466860,
+          "completedArmorCombos": 87562,
+          "feasibleBuilds": 511813,
+          "durationMs": 10897.310899999999,
+          "memoHits": 16363886,
+          "memoMisses": 43953,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 37378968,
+          "retained": 25,
+          "orderedResultHash": "e1ba6630e8d30e71dd4a4659df68a35eb67484339783a0db44fd5f55a983dae6"
+        },
+        {
+          "wallMs": 10891.749599999996,
+          "preparationMs": 2.7572999999974854,
+          "branchesVisited": 565781,
+          "prunedByBound": 466860,
+          "completedArmorCombos": 87562,
+          "feasibleBuilds": 511813,
+          "durationMs": 10888.949499999999,
+          "memoHits": 16363886,
+          "memoMisses": 43953,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 42126280,
+          "retained": 25,
+          "orderedResultHash": "e1ba6630e8d30e71dd4a4659df68a35eb67484339783a0db44fd5f55a983dae6"
+        },
+        {
+          "wallMs": 10814.509699999995,
+          "preparationMs": 1.9530999999988126,
+          "branchesVisited": 565781,
+          "prunedByBound": 466860,
+          "completedArmorCombos": 87562,
+          "feasibleBuilds": 511813,
+          "durationMs": 10812.529500000004,
+          "memoHits": 16363886,
+          "memoMisses": 43953,
+          "memoEvictions": 0,
+          "sampledHeapBytes": 33788808,
+          "retained": 25,
+          "orderedResultHash": "e1ba6630e8d30e71dd4a4659df68a35eb67484339783a0db44fd5f55a983dae6"
+        }
+      ],
+      "medianMs": 10891.749599999996,
+      "p95Ms": 10901.521300000002
+    }
+  ]
+}

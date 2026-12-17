@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap");
-
 @import "./theme.css";
 
 *,
@@ -14,13 +12,7 @@ body {
   font-family: var(--font-body);
   color: var(--text);
   background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at center, transparent 52%, var(--vignette) 100%),
-    radial-gradient(circle at 12% 6%, rgba(199, 109, 42, 0.22) 0%, transparent 36%),
-    radial-gradient(circle at 84% 4%, rgba(47, 107, 79, 0.19) 0%, transparent 30%),
-    linear-gradient(160deg, var(--bg), #1a221c),
-    radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: auto, auto, auto, auto, 14px 14px;
+
 }
 
 a {
@@ -230,33 +222,33 @@ details.faq-item::before,
 }
 
 .icon-data {
-  -webkit-mask-image: url("/assets/icons/data.svg");
-  mask-image: url("/assets/icons/data.svg");
+  -webkit-mask-image: url("./assets/icons/data.svg");
+  mask-image: url("./assets/icons/data.svg");
 }
 
 .icon-skills {
-  -webkit-mask-image: url("/assets/icons/skills.svg");
-  mask-image: url("/assets/icons/skills.svg");
+  -webkit-mask-image: url("./assets/icons/skills.svg");
+  mask-image: url("./assets/icons/skills.svg");
 }
 
 .icon-decorations {
-  -webkit-mask-image: url("/assets/icons/decorations.svg");
-  mask-image: url("/assets/icons/decorations.svg");
+  -webkit-mask-image: url("./assets/icons/decorations.svg");
+  mask-image: url("./assets/icons/decorations.svg");
 }
 
 .icon-controls {
-  -webkit-mask-image: url("/assets/icons/controls.svg");
-  mask-image: url("/assets/icons/controls.svg");
+  -webkit-mask-image: url("./assets/icons/controls.svg");
+  mask-image: url("./assets/icons/controls.svg");
 }
 
 .icon-results {
-  -webkit-mask-image: url("/assets/icons/results.svg");
-  mask-image: url("/assets/icons/results.svg");
+  -webkit-mask-image: url("./assets/icons/results.svg");
+  mask-image: url("./assets/icons/results.svg");
 }
 
 .icon-charm {
-  -webkit-mask-image: url("/assets/icons/charm.svg");
-  mask-image: url("/assets/icons/charm.svg");
+  -webkit-mask-image: url("./assets/icons/charm.svg");
+  mask-image: url("./assets/icons/charm.svg");
 }
 
 details.faq-item {
@@ -282,11 +274,11 @@ details.faq-item summary::before {
   height: 0.84em;
   flex-shrink: 0;
   background-color: var(--steel);
-  -webkit-mask-image: url("/assets/icons/controls.svg");
+  -webkit-mask-image: url("./assets/icons/controls.svg");
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-position: center;
   -webkit-mask-size: contain;
-  mask-image: url("/assets/icons/controls.svg");
+  mask-image: url("./assets/icons/controls.svg");
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
@@ -533,3 +525,23 @@ textarea {
 }
 
 [hidden] { display: none !important; }
+
+.site-shell { box-shadow: none; overflow-wrap: anywhere; }
+.site-hero, .site-panel, .block, details.faq-item, .skill-row, .owned-card {
+  background: var(--panel);
+  outline: none;
+  box-shadow: var(--shadow);
+}
+.site-hero h1 { color: var(--ember); }
+.site-link, .site-link.active, button, button.danger {
+  background: var(--chipBg);
+  box-shadow: none;
+  color: var(--text);
+}
+.site-link.active { color: var(--green); }
+button.danger { color: var(--danger); }
+input, select, textarea { box-shadow: none; }
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 2px;
+}

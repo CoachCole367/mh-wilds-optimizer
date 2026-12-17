@@ -4,6 +4,7 @@ import {
   normalizeInventory,
   restoreInventory,
   STORAGE_KEY,
+  charmSignature,
 } from "../charm-inventory.js";
 const $ = (id) => document.getElementById(id);
 const esc = (text) =>
@@ -14,6 +15,7 @@ const esc = (text) =>
         c
       ],
   );
+let loadId = 0;
 let inventory = readInventory(),
   skills = [],
   editing = null;
@@ -22,8 +24,9 @@ function status(text) {
 }
 function options(id) {
   const known = skills.some((s) => s.id === id);
+  const empty = id ? "" : '<option value="">Choose a skill</option>';
   return (
-    (!known && id
+    empty + (!known && id
       ? `<option value="${id}">Unknown skill #${id} (preserved)</option>`
       : "") +
     skills
@@ -50,25 +53,32 @@ function reset() {
   $("skill-rows").innerHTML = "";
   row();
   $("add-charm").textContent = "Add Talisman";
+  $("add-charm").disabled = false;
   $("cancel-edit").hidden = true;
 }
 function render() {
-  $("owned-list").innerHTML =
-    inventory
+  const query = $("library-search").value.trim().toLocaleLowerCase();
+  const sort = $("library-sort").value;
+  const skillName = (id) => skills.find((s) => s.id === Number(id))?.name ?? `Skill #${id}`;
+  const visible = inventory.map((charm, i) => ({ charm, i })).filter(({ charm }) =>
+    `${charm.name} ${charm.rarity ?? ""} ${Object.keys(charm.skills).map(skillName).join(" ")}`.toLocaleLowerCase().includes(query));
+  if (sort === "name") visible.sort((a, b) => a.charm.name.localeCompare(b.charm.name));
+  if (sort === "rarity") visible.sort((a, b) => (b.charm.rarity ?? 0) - (a.charm.rarity ?? 0));
+  $("owned-list").innerHTML = visible
       .map(
-        (c, i) =>
-          `<article class="owned-card"><strong>${esc(c.name)}</strong><p>Armor slots: ${c.slots.join("-")} · weapon slot: ${c.weaponSlot ?? 0}</p><p>${
+        ({ charm: c, i }) =>
+          `<article class="owned-card"><strong>${esc(c.name)}</strong>${c.rarity ? ` · Rarity ${c.rarity}` : ""}<p>Armor slots: ${c.slots.join("-")} · weapon slot: ${c.weaponSlot ?? 0}</p><p>${
             Object.entries(c.skills)
               .map(
                 ([id, n]) =>
-                  `${esc(skills.find((s) => s.id === Number(id))?.name ?? `Skill #${id}`)} +${n}`,
+                  `${esc(skillName(id))} +${n}`,
               )
               .join(", ") || "Slot-only talisman"
           }</p><button data-edit="${i}">Edit</button><button data-delete="${i}">Delete (backup retained)</button></article>`,
       )
-      .join("") || "<p>No talismans saved yet.</p>";
+      .join("") || (inventory.length ? "<p>No matching talismans.</p>" : "<p>No talismans saved yet.</p>");
   $("library-summary").textContent =
-    `${inventory.length} talismans saved on this device. Weapon skills and slots are preserved.`;
+    `${visible.length} of ${inventory.length} talismans on this device.`;
 }
 function commit(next, message) {
   if (!saveInventory(next)) {
@@ -82,6 +92,8 @@ function commit(next, message) {
   status(message);
   return true;
 }
+$("library-search").oninput = render;
+$("library-sort").onchange = render;
 $("add-skill-row").onclick = () => row();
 $("cancel-edit").onclick = () => {
   reset();
@@ -93,8 +105,8 @@ $("add-charm").onclick = () => {
     for (const r of $("skill-rows").querySelectorAll(".skill-row")) {
       const id = Number(r.querySelector("select").value),
         n = Number(r.querySelector("input").value);
+      if (!id) continue;
       if (
-        !id ||
         !Number.isInteger(n) ||
         n < 1 ||
         n > (skills.find((s) => s.id === id)?.max ?? 99)
@@ -118,7 +130,14 @@ $("add-charm").onclick = () => {
       skills,
     )[0];
     const next = inventory.slice();
-    if (editing === null) next.push(charm);
+    if (editing === null) {
+      const match = inventory.find((item) => charmSignature(item) === charmSignature(charm));
+      if (match && !confirm(`This roll matches ${match.name}. Keep both entries?`)) {
+        status("Duplicate entry kept as an unsaved draft.");
+        return;
+      }
+      next.push(charm);
+    }
     else next[editing] = charm;
     if (commit(next, `Saved ${charm.name}.`)) reset();
   } catch (e) {
@@ -155,7 +174,13 @@ $("owned-list").onclick = (e) => {
 };
 $("import-json").onclick = () => {
   try {
-    const imported = normalizeInventory(JSON.parse($("json-io").value), skills);
+    const text = $("json-io").value;
+    if (new TextEncoder().encode(text).byteLength > 1_000_000) throw Error("Use an inventory smaller than 1 MB.");
+    const imported = normalizeInventory(JSON.parse(text), skills);
+    const signatures = new Set(inventory.map(charmSignature));
+    const duplicates = imported.filter((charm) => signatures.has(charmSignature(charm))).length;
+    const action = $("import-mode").value === "merge" ? "Merge" : "Replace the library with";
+    if (!confirm(`${action} ${imported.length} talisman(s), including ${duplicates} matching an existing roll? Previous inventory is backed up.`)) return;
     const next =
       $("import-mode").value === "merge"
         ? [...inventory, ...imported]
@@ -194,6 +219,7 @@ $("copy-json").onclick = async () => {
   }
 };
 $("clear-all").onclick = () => {
+  if (!confirm("Clear the talisman library? Restore previous inventory can undo it.")) return;
   if (commit([], "Library cleared. Restore previous inventory to undo."))
     reset();
 };
@@ -208,33 +234,39 @@ $("restore-backup").onclick = () => {
   }
 };
 async function loadSkills() {
+  const id = ++loadId;
+  const locale = $("locale").value;
+  status("Loading skills…");
+  let fallback = false;
   try {
-    status("Loading skills…");
-    const response = await fetch(
-      `https://wilds.mhdb.io/${$("locale").value}/skills`,
-      { signal: AbortSignal.timeout(15000) },
-    );
-    if (!response.ok) throw Error(`Skill load failed (${response.status})`);
-    skills = (await response.json())
-      .filter((s) => ["armor", "weapon"].includes(s.kind))
+    let payload;
+    try {
+      const response = await fetch(`https://wilds.mhdb.io/${locale}/skills`, { signal: AbortSignal.timeout(6000) });
+      if (!response.ok) throw Error(`Skill load failed (${response.status})`);
+      payload = await response.json();
+    } catch {
+      const response = await fetch("../data/mhdb-en.json", { signal: AbortSignal.timeout(6000) });
+      if (!response.ok) throw Error("Skill data unavailable");
+      payload = (await response.json()).skills;
+      fallback = true;
+    }
+    if (loadId !== id) return;
+    if (!Array.isArray(payload)) throw Error("Unexpected skill data");
+    skills = payload.filter((s) => Number.isSafeInteger(s?.id) && typeof s.name === "string" &&
+      ["armor", "weapon"].includes(s.kind))
       .map((s) => ({
-        id: s.id,
-        name: s.name,
-        kind: s.kind,
-        max: Math.max(1, ...s.ranks.map((r) => r.level)),
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+        id: s.id, name: s.name, kind: s.kind,
+        max: Number.isInteger(s.maxLevel) ? s.maxLevel : Math.max(1, ...(s.ranks ?? []).map((r) => r.level)),
+      })).sort((a, b) => a.name.localeCompare(b.name, fallback ? "en" : locale));
+    for (const select of $("skill-rows").querySelectorAll("select"))
+      select.innerHTML = options(Number(select.value));
+    if (!$("skill-rows").children.length && editing === null) row();
     render();
-    if (editing === null) reset();
-    status(
-      "Ready. Enter the talisman exactly as it appears in game. Legal roll combinations are not automatically verified.",
-    );
-  } catch (e) {
+    status(`${fallback ? "Using the bundled English skill list. " : ""}Enter each talisman as shown in game. Legal roll combinations need in-game verification.`);
+  } catch (error) {
+    if (loadId !== id) return;
     render();
-    status(
-      e.message +
-        ". Your inventory remains saved; retry by changing the language.",
-    );
+    status(`${error.message}. Your inventory remains saved. Retry by changing the language.`);
   }
 }
 $("locale").onchange = () => void loadSkills();
@@ -242,8 +274,10 @@ window.addEventListener("storage", (event) => {
   if (event.key === STORAGE_KEY) {
     inventory = readInventory();
     render();
-    reset();
-    status("Library updated in another tab.");
+    if (editing !== null) {
+      $("add-charm").disabled = true;
+      status("The library changed in another tab. Cancel this draft before editing again.");
+    } else status("Library updated in another tab.");
   }
 });
 render();

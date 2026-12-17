@@ -91,3 +91,12 @@ export function restoreInventory(storage) {
     );
   }
 }
+
+export function charmSignature(charm) {
+  return JSON.stringify([
+    charm.rarity ?? null,
+    Object.entries(charm.skills).sort(([a], [b]) => Number(a) - Number(b)),
+    charm.slots,
+    charm.weaponSlot ?? 0,
+  ]);
+}

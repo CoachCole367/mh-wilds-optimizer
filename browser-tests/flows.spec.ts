@@ -518,3 +518,36 @@ test("verified rarity relaxation applies and undoes explicitly", async ({ page }
   await page.getByRole("button", { name: "Undo diagnostic change" }).click();
   await expect(page.locator("#rarity")).toHaveValue("4");
 });
+
+test("reviewed quests, talismans and presets use imported data", async ({ page }) => {
+  await ready(page);
+  await page.getByText("Game data and update coverage", { exact: true }).click();
+  await page.getByText("Reviewed mechanics tables", { exact: true }).click();
+  const table = { schema: 1, datasetVersion: "browser-fixture",
+    source: { title: "Test mechanics", url: "https://example.org/data", revision: "1", released: true },
+    quests: [{ id: "q1", name: "Test Quest", status: "permanent", minHunterRank: 1,
+      armorIds: sampleRawPayload.armor.map((p) => p.id) }],
+    weaponRolls: [{ weaponType: "Great Sword", pairs: [{ setId: 100, groupId: 901 }] }],
+    talismans: [{ id: 1, name: "Test Charm", rarity: 8, skills: { 1: 1 }, slots: [1] }],
+    presets: [{ weaponType: "Great Sword", style: "comfort", targets: [{ skillId: 1, level: 1 }] }],
+  };
+  await page.locator("#mechanics-file").setInputFiles({ name: "mechanics.json", mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(table)) });
+  await expect(page.locator("#mechanics-status")).toContainText("Test mechanics");
+  await page.getByText("Current equipment and owned armor", { exact: true }).click();
+  await page.getByText("Recorded quest unlocks", { exact: true }).click();
+  await page.locator("#quest-search").fill("Test Quest");
+  await page.locator('[data-quest="q1"]').check();
+  await page.getByText("Equipment limits and upgrades", { exact: true }).click();
+  await page.locator("#armor-availability").selectOption("unlocked");
+  await page.locator("#mode").selectOption("reviewed");
+  await search(page);
+  await expect(page.locator("#result-detail")).toContainText("Reviewed roll: Test Charm");
+  await expect(page.locator("#result-detail")).toContainText("recorded unlocked");
+  await page.getByText("My weapon and Gogma bonuses", { exact: true }).click();
+  await page.locator("#weapon-type").selectOption("Great Sword");
+  await page.getByText("Weapon-specific presets", { exact: true }).click();
+  await page.locator("#preset-style").selectOption("comfort");
+  await page.locator("#load-weapon-preset").click();
+  await expect(page.locator("#preset-help")).toContainText("User-reviewed weapon preset");
+});

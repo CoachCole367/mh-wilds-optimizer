@@ -40,7 +40,7 @@ Defense and resistance are equipment sums. Food and conditional effects are excl
 
 Builds, settings, inventory and cache live in browser storage. Export backups before changing devices or clearing browser data. Inventory imports support backup and restoration. Exact links contain the selected talisman and build context and leave the recipient's inventory intact.
 
-MHDB supplies equipment data. A versioned English snapshot supports offline fallback. The database revision and fetch time do not certify game-patch coverage. Acquisition metadata, automatic transcended variants and complete legal talisman/Gogma roll tables remain unverified. Enter actual upgrade values and rolls from the game. Hypothetical rolls remain labeled. The 1.043 announcement needs a gameplay and equipment review. Future expansion equipment is excluded.
+MHDB supplies equipment data. A versioned English snapshot supports offline fallback. The database revision and fetch time do not certify game-patch coverage. Complete authoritative acquisition, transcended variant and legal talisman/Gogma roll tables remain unverified. Import support is available for independently reviewed, version-matched data. Enter actual upgrade values and rolls from the game. Hypothetical rolls remain labeled. The 1.043 announcement needs a gameplay and equipment review. Future expansion equipment is excluded.
 
 The bundled snapshot and benchmark fixture are derived from MHDB. Redistribution permission has not been independently established. Confirm it before public distribution. See the coverage report for hashes and provenance.
 
@@ -62,3 +62,9 @@ Open Current equipment and owned armor, then Crafting materials and zenny. Recor
 ### Reviewed upgrade tables
 
 Under Equipment limits and upgrades, download the empty template and supply a released, independently reviewed source. Each variant requires `armorId`, `stage` (1–99, unique per armor), `state` (upgraded or transcended), `minHunterRank`, `defense` and `slots`. The source requires title, HTTPS URL, revision and `released: true`. The dataset version must match exactly. Transcended stages require HR 100 or higher. Select User-reviewed upgrade variants to search eligible stages alongside base armor. Manual overrides take precedence. The application validates structure and rank guards; source accuracy remains the reviewer’s responsibility. Replacement counts track base items and do not charge for upgrading.
+
+### Reviewed mechanics tables
+
+Under Game data and update coverage, open Reviewed mechanics tables and download the empty template. Populate it from a released, independently reviewed source matching the loaded database version. Import validates IDs, skill caps, source metadata and structure. A previous table is backed up for restoration.
+
+The template contains quests (ID, name, permanent/event/limited status, minimum hunter rank and armor IDs), weaponRolls (weapon type and allowed set/group pairs, with null for an absent roll), talismans (ID, name, rarity, skill levels and typed slot arrays), and presets (weapon type, style and target skills). Record quest unlocks under Current equipment and owned armor. Select the quest availability filter or reviewed talisman mode to use the data. Reviewed weapon presets take precedence over suggested templates. Source review remains the responsibility of the importer. No authoritative complete tables or roll probabilities are bundled.

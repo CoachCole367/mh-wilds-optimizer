@@ -102,6 +102,9 @@ export function isSavedBuild(value: unknown): value is SavedBuild {
     b.equippedCharm &&
     (!slots(b.equippedCharm.slots) ||
       !points(b.equippedCharm.skills) ||
+      (b.equippedCharm.provenance !== undefined && (!record(b.equippedCharm.provenance) ||
+        b.equippedCharm.provenance.kind !== "reviewed" || typeof b.equippedCharm.provenance.title !== "string" ||
+        typeof b.equippedCharm.provenance.url !== "string" || typeof b.equippedCharm.provenance.revision !== "string")) ||
       (b.equippedCharm.weaponSlots !== undefined &&
         !slots(b.equippedCharm.weaponSlots)))
   )

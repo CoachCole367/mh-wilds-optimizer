@@ -55,6 +55,7 @@ export type CharmRank = {
   skills: SkillPoints;
   slots: Slots;
   weaponSlots?: Slots;
+  provenance?: { kind: "reviewed"; title: string; url: string; revision: string };
 };
 
 export type ArmorSetBonusRank = {

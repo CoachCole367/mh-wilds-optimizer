@@ -71,7 +71,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | §7 state safety | Partial | Validation, escaping, limits and stale-run handling exist. Exhaustive storage failure and legacy cases remain. |
 | §8 fallback and status | Partial | English snapshot and cached fallback work. Redistribution permission and full patch coverage remain unverified. |
 | §8 change detection | Partial | Normalized diff and scheduled review exist. Raw schema and gameplay review require manual work. |
-| §8 acquisition, upgrades and rolls | External | Complete verified quest, upgrade, talisman and Gogma tables unavailable. Their automated ingestion and filters also remain missing. |
+| §8 acquisition, upgrades and rolls | External | Complete verified quest, upgrade, talisman and Gogma tables unavailable. Reviewed source imports and quest filters are available; authoritative coverage is still unavailable. |
 | §8 future content | Partial | Unknown future content is excluded. Expansion ingestion and compatibility await released data. |
 | §9 maintainability | Partial | Strict types and focused modules; large controller remains. |
 | §9 accessibility | Partial | Browser keyboard and layout tests. Manual assistive technology and full locale audit remain. |
@@ -100,12 +100,12 @@ The following entries distinguish unavailable evidence from missing application 
 | Requirement | Verdict | Follow-up |
 | --- | --- | --- |
 | Verified acquisition and quest availability sources | External | Obtain authoritative per-item quest, event and rank data. |
-| Quest and event ingestion and filtering | Missing | Crafting recipes are sourced from MHDB. Add verified quest and event provenance when authoritative tables are available. |
+| Quest and event ingestion and filtering | Partial | Version-matched reviewed tables, recorded unlocks, rank guards and event filters are implemented and browser-tested. Authoritative source coverage remains external. |
 | Automatic upgrade variants | Partial | User-reviewed version-matched tables generate eligible variants. An authoritative released table remains unavailable. |
 | Legal talisman and Gogma roll tables | External | Obtain verified legal combinations and probabilities. Manual actual rolls remain supported. |
-| Complete legal-roll ingestion | Missing | Add source validation and integration tests when tables exist. |
+| Complete legal-roll ingestion | Partial | Reviewed talisman rolls and weapon set/group pairs support validated imports and provenance. Complete authoritative tables and probabilities remain external. |
 | Weapon identity and acquisition cost | External | Current replacement counts cover armor, talismans and additional jewel copies. Weapon identity and verified acquisition data are unavailable. |
-| Explicit current-loadout skill gains/losses | Missing | Comparison currently compares pinned results. |
+| Explicit current-loadout skill gains/losses | Fully implemented | Recorded current loadouts are compared against result skill totals and item changes. |
 | Physical mobile and assistive-technology verification | External | Run on representative devices and screen readers. |
 | Snapshot redistribution permission | External | Obtain permission or replace the bundled data with a user-obtained fallback. |
 
@@ -144,3 +144,9 @@ The following entries distinguish unavailable evidence from missing application 
 
 - Added reversible rarity, rank, locked-armor replacement and excluded-armor inclusion trials. A browser test verifies a rarity relaxation and undo on both hosting paths.
 - Owned talisman replacement comparisons use recorded attributes, so reordering the library cannot change the current talisman identity. A solver regression checks reordered entries.
+
+## Reviewed mechanics checkpoint
+
+- Added version-matched reviewed quest, weapon-roll, talisman and preset imports with HTTPS provenance, ID validation, backup and restore. Quest filtering respects recorded unlocks and hunter rank. The app labels fallback presets and unverified rolls.
+- A unit test covers validation and filtering. Browser tests exercise imported quests, talismans and presets on both hosting paths.
+- These interfaces validate structure and the user's source attestation. Complete authoritative tables and probabilities remain external gaps.

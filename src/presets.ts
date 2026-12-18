@@ -39,6 +39,6 @@ export function weaponPreset(data: NormalizedData, type: string, style: Style): 
   if (focus) targets.push({ skillId: focus[0], level: focus[1], optional: true, weight: 2 });
   return {
     targets: targets.filter((target) => data.skillsById[target.skillId]?.maxLevel >= target.level),
-    explanation: [focus?.[2], "Review weapon slots and innate skills. Target template v1 uses preference utility rather than simulated DPS."].filter(Boolean).join(". "),
+    explanation: [focus?.[2], "Review weapon slots and innate skills. Unverified general template. No DPS is simulated."].filter(Boolean).join(". "),
   };
 }

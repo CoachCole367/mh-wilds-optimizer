@@ -993,7 +993,7 @@ function filterArmor(
         armorAllowed(p, request.allowAlpha, request.allowGamma) &&
         (!ids || ids.includes(p.id) || (p.baseArmorId !== undefined && ids.includes(p.baseArmorId))) &&
         (!owned || owned.has(p.baseArmorId ?? p.id)) &&
-        (!request.availableArmorIds || request.availableArmorIds.includes(p.id)) &&
+        (!request.availableArmorIds || request.availableArmorIds.includes(p.id) || (p.baseArmorId !== undefined && request.availableArmorIds.includes(p.baseArmorId))) &&
         (!request.maxRarity || p.rarity <= request.maxRarity) &&
         (!request.armorRank ||
           request.armorRank === "all" ||

@@ -24,6 +24,7 @@ export type CurrentEquipment = {
   decorationCounts?: Record<number, number>;
   materials?: Record<number, number>;
   zenny?: number;
+  unlockedQuests?: string[];
 };
 
 export type PlayerPreset = { name: string; weapon: string; targets: DesiredSkill[] };
@@ -57,6 +58,8 @@ export function validCurrent(value: unknown): value is CurrentEquipment {
     Array.isArray(item.ownedArmor) && item.ownedArmor.length <= 10_000 &&
     item.ownedArmor.every((id) => Number.isSafeInteger(id) && id > 0) &&
     (item.loadout === undefined || (!!item.loadout && validLoadout(item.loadout))) &&
+    (item.unlockedQuests === undefined || (Array.isArray(item.unlockedQuests) && item.unlockedQuests.length <= 20_000 &&
+      item.unlockedQuests.every((id) => typeof id === "string" && id.length > 0 && id.length <= 500))) &&
     (item.zenny === undefined || (Number.isSafeInteger(item.zenny) && item.zenny >= 0)) &&
     (item.materials === undefined || (!!item.materials && typeof item.materials === "object" &&
       !Array.isArray(item.materials) && Object.entries(item.materials).every(([id, n]) =>

@@ -1,3 +1,4 @@
+import type { ReviewedMechanics } from "./reviewedMechanics";
 import { charmIdentity } from "./charmIdentity";
 import { baseArmorId } from "./upgradeTables";
 import { craftingRequirements, type CraftingInventory } from "./craftingInventory";
@@ -14,6 +15,8 @@ export type ResultViewState = {
   source: NormalizedData;
   current?: CurrentComparison;
   craftingInventory?: CraftingInventory;
+  mechanics?: ReviewedMechanics;
+  unlockedQuests?: string[];
   context?: BuildContext;
   displayedSave: SavedBuild | null;
   pendingGear: Map<number, "lock" | "exclude">;
@@ -78,8 +81,13 @@ function buildCard(b: BuildResult, index: number): string {
     return acc;
   }, {})).map(([id, n]) => `${resultJewelName(Number(id))} × ${n}`).join(" · ");
   const crafting = view.craftingInventory ? craftingRequirements(KINDS.map((k) => b.armorPieces?.[k] ?? source.armorById[b.armor[k]]).filter(Boolean), view.craftingInventory) : undefined;
+  const quests = view.mechanics?.datasetVersion === source.version ? view.mechanics.quests.filter((q) =>
+    KINDS.some((k) => q.armorIds.includes(b.armorPieces?.[k] ? baseArmorId(b.armorPieces[k]) : b.armor[k]))) : [];
+  const questDetails = quests.length ? `<h4>Listed acquisition quests</h4><ul>${quests.map((q) =>
+    `<li>${esc(q.name)} · ${q.status} · HR ${q.minHunterRank} · ${view.unlockedQuests?.includes(q.id) ? "recorded unlocked" : "unlock unknown"}</li>`).join("")}</ul>
+    <p>Event availability may change. Verify current access in game. Source ${esc(view.mechanics!.source.title)} · ${esc(view.mechanics!.source.revision)}.</p>` : "<p>Quest access is unknown.</p>";
   const craftingDetails = crafting ? `<details><summary>Armor crafting requirements</summary>
-    <p>Database-listed recipes for armor outside your ownership list. Quest access is unknown.</p>
+    <p>Database-listed recipes for armor outside your ownership list.</p>${questDetails}
     <p>Zenny ${crafting.zenny}${crafting.zennyShort === undefined ? " · inventory unknown" : ` · short ${crafting.zennyShort}`}</p>
     <ul>${crafting.materials.map((m) => `<li>${esc(m.name)} × ${m.quantity}${m.short === undefined ? " · inventory unknown" : ` · short ${m.short}`}</li>`).join("") || "<li>No listed materials</li>"}</ul>
     ${crafting.unknown ? `<p>${crafting.unknown} armor recipe(s) unavailable.</p>` : ""}
@@ -108,6 +116,7 @@ function buildCard(b: BuildResult, index: number): string {
     <h4>Jewel inventory shortfalls</h4><p>${current.inventory ? shortfalls.map((p) => `${esc(resultJewelName(p.id))} × ${p.n}`).join(" · ") || "None recorded" : "Inventory quantities not recorded"}</p></details>` : "";
   const editable = !active;
   return `<article class="result-detail"><h3>${displayedSave ? esc(displayedSave.name) : `Build ${index + 1}`} · ${missing ? `Missing ${missing} required levels` : targets.length ? "Required skills met" : "Original targets unavailable"}</h3>${state}${displayedSave?.notes ? `<p>${esc(displayedSave.notes)}</p>` : ""}
+    ${b.equippedCharm?.provenance ? `<p>Reviewed talisman source ${esc(b.equippedCharm.provenance.title)} · ${esc(b.equippedCharm.provenance.revision)}. Ownership and drop probability are unknown.</p>` : ""}
     ${b.charmName.startsWith("Unverified template:") ? '<p class="warning">Hypothetical talisman. Legal roll unverified.</p>' : ""}
     <p>Equipment DEF ${b.defenseMax} · preference utility ${b.optionalSkillPoints ?? 0}${resultContext ? `/${preferredMax}` : ""}</p>
     <p>${esc(slots)} · capacity ${b.leftoverSlotCapacity}</p>

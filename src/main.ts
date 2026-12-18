@@ -1,3 +1,4 @@
+import { readMechanics, writeMechanics, validMechanics, reviewedTalismans, reviewedRollAllowed, questArmorIds, type ReviewedMechanics } from "./reviewedMechanics";
 import { charmIdentity } from "./charmIdentity";
 import { baseArmorId, readUpgradeTable, upgradeVariants, validUpgradeTable, writeUpgradeTable, type UpgradeTable } from "./upgradeTables";
 import { craftingAvailability } from "./craftingInventory";
@@ -118,6 +119,8 @@ let loadedRolls: { set: string; group: string } | undefined;
 let lastEquipmentDraft: { locks: typeof locks; exclusions: Set<number> } | undefined;
 let current = readCurrent();
 let upgradeTable = readUpgradeTable();
+let mechanicsTable = readMechanics();
+let mechanicsCache: { table?: ReviewedMechanics; data?: NormalizedData; valid?: ReviewedMechanics } = {};
 let materialDraft: Record<number, number> | undefined;
 let zennyDraft: string | undefined;
 let presets = readPresets();
@@ -284,7 +287,7 @@ function restoreSettings(): void {
     if (input[key] !== undefined) $<HTMLInputElement>(id).value = input[key];
   if (!LOCALES.includes(value("locale")))
     $<HTMLSelectElement>("locale").value = "en";
-  if (!["off", "owned", "suggest"].includes(value("mode")))
+  if (!["off", "owned", "suggest", "reviewed"].includes(value("mode")))
     $<HTMLSelectElement>("mode").value = "off";
   for (const [key, id] of [
     ["aa", "alpha"],
@@ -409,6 +412,8 @@ function renderMode(): void {
   $("mode-help").textContent =
     value("mode") === "owned"
       ? "Equips exactly one talisman from your library, including its weapon slot."
+      : value("mode") === "reviewed"
+        ? "Uses one user-reviewed talisman roll from the imported table. Ownership and drop probabilities are unknown."
       : value("mode") === "suggest"
         ? "Explores an unverified sample of hypothetical talismans. These are requirement ideas, not guaranteed legal rolls or farming probabilities."
         : "Uses one craftable talisman or no talisman. Decorations are fitted during search.";
@@ -566,6 +571,64 @@ function renderDecos(): void {
   $("deco-summary").textContent =
     `${all.filter((d) => selected.has(d.id)).length}/${all.length} usable types selected; ${visible.length} match your search.`;
 }
+function currentMechanics(): ReviewedMechanics | undefined {
+  if (mechanicsCache.table === mechanicsTable && mechanicsCache.data === data) return mechanicsCache.valid;
+  const valid = data && mechanicsTable && validMechanics(mechanicsTable, data) ? mechanicsTable : undefined;
+  mechanicsCache = { table: mechanicsTable, data: data ?? undefined, valid };
+  return valid;
+}
+function renderMechanicsStatus(message = ""): void {
+  const table = currentMechanics();
+  $("mechanics-status").textContent = message || (table
+    ? `${table.source.title} · ${table.source.revision} · ${table.quests.length} quests, ${table.weaponRolls.length} weapon tables, ${table.talismans.length} talismans, ${table.presets.length} presets`
+    : mechanicsTable ? "Stored table does not match the loaded database." : "No reviewed mechanics table imported.");
+  if (table && !message) {
+    const link = document.createElement("a");
+    link.href = table.source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+    link.textContent = "View reviewed source"; $("mechanics-status").append(" · ", link);
+  }
+}
+$("mechanics-template").addEventListener("click", () => {
+  if (!data) { status("Load equipment data first."); return; }
+  downloadText("mh-wilds-mechanics-template.json", JSON.stringify({ schema: 1, datasetVersion: data.version,
+    source: { title: "", url: "", revision: "", released: true }, quests: [], weaponRolls: [], talismans: [], presets: [] }, null, 2));
+});
+$("mechanics-file").addEventListener("change", async (event) => {
+  const input = event.target as HTMLInputElement, file = input.files?.[0];
+  if (!file) return;
+  try {
+    if (!data || file.size > 5_000_000) throw new Error("Load equipment data and use a table under 5 MB.");
+    const parsed: unknown = JSON.parse(await file.text());
+    if (!validMechanics(parsed, data)) throw new Error("Invalid mechanics table, source or database version.");
+    if (!writeMechanics(parsed)) throw new Error("Could not save the table.");
+    mechanicsTable = parsed; renderMechanicsStatus(); renderQuests(); changed();
+  } catch (error) { renderMechanicsStatus(error instanceof Error ? error.message : "Import failed."); }
+  finally { input.value = ""; }
+});
+$("mechanics-restore").addEventListener("click", () => {
+  const previous = readMechanics(true);
+  if (!previous || !data || !validMechanics(previous, data)) { renderMechanicsStatus("No compatible backup table."); return; }
+  if (!writeMechanics(previous)) { renderMechanicsStatus("Could not restore the table."); return; }
+  mechanicsTable = previous; renderMechanicsStatus(); renderQuests(); changed();
+});
+function renderQuests(): void {
+  const table = currentMechanics();
+  if (!table) { $("quest-options").textContent = "Import a reviewed quest table first."; return; }
+  const selected = new Set(current.unlockedQuests ?? []);
+  const query = value("quest-search").trim().toLocaleLowerCase();
+  const quests = table.quests.filter((q) => query ? q.name.toLocaleLowerCase().includes(query) || q.id.toLocaleLowerCase().includes(query) : selected.has(q.id));
+  $("quest-options").innerHTML = quests.slice(0, 50).map((q) =>
+    `<label class="checkbox-line"><input type="checkbox" data-quest="${attr(q.id)}" ${selected.has(q.id) ? "checked" : ""}/>${esc(q.name)} · ${q.status} · HR ${q.minHunterRank}</label>`).join("") +
+    (quests.length > 50 ? "<p>Narrow your quest search to see more.</p>" : "");
+}
+$("quest-search").addEventListener("input", renderQuests);
+$("quest-options").addEventListener("change", (event) => {
+  const input = event.target as HTMLInputElement, id = input.dataset.quest;
+  if (!id) return;
+  const selected = new Set(current.unlockedQuests ?? []);
+  if (input.checked) selected.add(id); else selected.delete(id);
+  updateCurrent({ ...current, unlockedQuests: [...selected] });
+});
 function renderUpgradeStatus(message = ""): void {
   const valid = !!(data && upgradeTable && validUpgradeTable(upgradeTable, data));
   $("upgrade-table-status").textContent = message || (valid
@@ -603,6 +666,11 @@ $("upgrade-restore").addEventListener("click", () => {
 function renderEquipment(): void {
   if (!data) return;
   renderUpgradeStatus();
+  renderMechanicsStatus();
+  const rollTable = currentMechanics()?.weaponRolls.find((r) => r.weaponType === value("weapon-type"));
+  $("roll-provenance").textContent = rollTable
+    ? "Reviewed weapon table available. Selected combinations are checked when searching."
+    : "No reviewed roll table for this weapon. Entered rolls remain unverified.";
   const armor = Object.values(data.armorById);
   $("availability-help").textContent = `Database recipes available for ${armor.filter((p) => p.crafting).length}/${armor.length} armor pieces. Quest unlocks remain unknown. Material filtering checks the whole set against your recorded inventory.`;
   const searchKey = (name: string) => name.normalize("NFKC").toLocaleLowerCase()
@@ -727,8 +795,19 @@ function effectiveData(): NormalizedData {
 function makeRequest(): OptimizeWorkerRequest {
   if (value("upgrade") === "verified" && (!data || !upgradeTable || !validUpgradeTable(upgradeTable, data)))
     throw new Error("Import a reviewed upgrade table matching the loaded database version first.");
+  const mechanics = currentMechanics();
+  if (value("mode") === "reviewed" && !mechanics?.talismans.length)
+    throw new Error("Import a compatible reviewed talisman table first.");
+  const setRoll = value("weapon-set") ? Number(value("weapon-set")) : null;
+  const groupRoll = value("weapon-group") ? Number(value("weapon-group")) : null;
+  if (mechanics && reviewedRollAllowed(mechanics, value("weapon-type"), setRoll, groupRoll) === false)
+    throw new Error("The selected weapon bonus combination is absent from the reviewed table for this weapon type.");
+  const availability = value("armor-availability");
+  if (["unlocked", "permanent", "event", "limited"].includes(availability) && !mechanics?.quests.length)
+    throw new Error("Import compatible reviewed quest data before filtering by quests.");
   const next = effectiveData(),
-    pool = value("mode") === "owned" ? inventoryRanks(linkedCharm ? [...owned, linkedCharm] : owned) : undefined;
+    pool = value("mode") === "owned" ? inventoryRanks(linkedCharm ? [...owned, linkedCharm] : owned) :
+      value("mode") === "reviewed" ? reviewedTalismans(mechanics!) : undefined;
   if (value("mode") === "owned" && !pool?.length && !checked("allow-no-charm"))
     throw new Error("Add or import a talisman first.");
   const supported = pool?.filter((c) => Object.entries(c.skills).every(([id, n]) =>
@@ -738,7 +817,7 @@ function makeRequest(): OptimizeWorkerRequest {
   if (skipped > 0) $("inventory-summary").textContent =
     `${skipped} talisman(s) have unknown skills or unsupported levels. They remain in your library.`;
   if (supported && !supported.length && !checked("allow-no-charm"))
-    throw new Error("None of the owned talismans can be verified against the loaded data.");
+    throw new Error("None of the talismans can be verified against the loaded data.");
   if (value("max-equipment-replacements") !== "" && (!current.loadout || KINDS.some((kind) => !current.armor[kind]))) throw new Error("Record all five armor pieces and a current loadout before limiting equipment replacements.");
   if (value("armor-availability") === "craftable" && (current.materials === undefined || current.zenny === undefined))
     throw new Error("Record crafting materials and zenny before filtering by crafting inventory.");
@@ -762,7 +841,10 @@ function makeRequest(): OptimizeWorkerRequest {
     craftingBudget: value("armor-availability") === "craftable" ? {
       ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)], materials: { ...current.materials }, zenny: current.zenny!,
     } : undefined,
-    availableArmorIds: value("armor-availability") === "craftable" ? Object.values(next.armorById)
+    availableArmorIds: ["unlocked", "permanent", "event", "limited"].includes(availability)
+      ? questArmorIds(mechanics!, availability, integer("hr", 1, 999), current.unlockedQuests ?? [],
+          [...current.ownedArmor, ...Object.values(current.armor)])
+      : value("armor-availability") === "craftable" ? Object.values(next.armorById)
       .filter((piece) => ["owned", "materials-ready"].includes(craftingAvailability(piece, {
         ...current, ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)],
       }))).map((piece) => piece.id) : undefined,
@@ -871,7 +953,7 @@ function renderResults(): void {
   selectedBuildKey = results[index]?.tieKey;
   const content = viewResults({ source, context: resultContext, displayedSave, pendingGear,
     pins, results, stale, active: !!active, beforeAdditional: !!beforeAdditional,
-    visibleResults, runState, craftingInventory: { ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)], materials: current.materials, zenny: current.zenny }, current: data && source.version === data.version && current.loadout
+    visibleResults, runState, mechanics: currentMechanics(), unlockedQuests: current.unlockedQuests, craftingInventory: { ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)], materials: current.materials, zenny: current.zenny }, current: data && source.version === data.version && current.loadout
       ? currentComparison(current, data, currentSlots(current.loadout)) : undefined }, index);
   updateRegion($("results"), content.list);
   updateRegion($("result-detail"), content.detail, renderedDetailKey === selectedBuildKey);
@@ -1279,6 +1361,7 @@ function renderCurrent(): void {
   }).join("");
   renderOwnedArmor();
   renderMaterials();
+  renderQuests();
   if ($<HTMLDetailsElement>("current-loadout-panel")?.open) renderCurrentLoadout();
 }
 function renderOwnedArmor(): void {
@@ -1398,7 +1481,10 @@ $("import-current").addEventListener("change", async (event) => {
 });
 $("load-weapon-preset").addEventListener("click", () => {
   if (!data) return;
-  const preset = weaponPreset(data, value("weapon-type"), value("preset-style") as "comfort" | "balanced" | "damage");
+  const style = value("preset-style") as "comfort" | "balanced" | "damage";
+  const reviewed = currentMechanics()?.presets.find((p) => p.weaponType === value("weapon-type") && p.style === style);
+  const preset = reviewed ? { targets: structuredClone(reviewed.targets), explanation: "User-reviewed weapon preset." } :
+    weaponPreset(data, value("weapon-type"), style);
   if (!preset.targets.length) {
     status("This data snapshot has no matching preset skills.");
     return;
@@ -1682,6 +1768,7 @@ for (const id of [
 ])
   $(id).addEventListener("change", () => {
     if (id === "weapon-slots") renderDecos();
+    if (id === "weapon-type") renderEquipment();
     if (id === "weapon-set" || id === "weapon-group") renderSetLevels();
     changed();
   });

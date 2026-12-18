@@ -38,3 +38,5 @@ Remaining data limitations and deferred optimizations are tracked in `IMPLEMENTA
 - Record remaining gaps in `ACCEPTANCE_AUDIT.md`.
 
 - Add recorded equipment replacement costs, live skill deltas, and database-listed crafting recipes with whole-set material and zenny constraints.
+
+- Add reviewed mechanics imports for quest unlocks, weapon roll pairs, talisman templates and weapon presets with provenance and backup.

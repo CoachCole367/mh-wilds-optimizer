@@ -79,7 +79,7 @@ function resolveSetBonusMemoLimit(
   );
 }
 
-function memoSetWithCap<T>(
+export function memoSetWithCap<T>(
   memo: Map<string, T>,
   key: string,
   value: T,
@@ -1131,6 +1131,11 @@ export class CandidateGroups {
   }[] = [];
   private readonly charms = new Map<number, BuildResult>();
   private readonly bonuses = new Map<string, BuildResult>();
+  private readonly gear = new Map<string, BuildResult>();
+
+  private gearKey(build: BuildResult): string {
+    return ARMOR_ORDER.map((kind) => build.armor[kind]).join("|");
+  }
 
   private readonly request: OptimizeWorkerRequest;
   private readonly compare: ObjectiveComparator;
@@ -1167,8 +1172,11 @@ export class CandidateGroups {
     if (!this.request.discovery || this.request.discovery === "strict") return false;
     let retained = this.retain(this.charms, candidate.charmRankId, candidate,
       this.request.discovery === "talisman" ? this.request.charmPool?.length ?? this.request.maxResults : this.request.maxResults);
-    if (this.request.discovery === "diverse" && candidate.bonusSignature)
-      retained = this.retain(this.bonuses, candidate.bonusSignature, candidate, this.request.maxResults) || retained;
+    if (this.request.discovery === "diverse") {
+      retained = this.retain(this.gear, this.gearKey(candidate), candidate, this.request.maxResults) || retained;
+      if (candidate.bonusSignature)
+        retained = this.retain(this.bonuses, candidate.bonusSignature, candidate, this.request.maxResults) || retained;
+    }
     for (const category of this.categories) {
       if (category.best && category.compare(candidate, category.best) >= 0) continue;
       category.best = candidate;
@@ -1192,7 +1200,7 @@ export class CandidateGroups {
   }
 
   candidates(): BuildResult[] {
-    return [...this.charms.values(), ...this.bonuses.values(),
+    return [...this.charms.values(), ...this.bonuses.values(), ...this.gear.values(),
       ...this.categories.flatMap((category) => category.best ? [category.best] : [])];
   }
 
@@ -1209,11 +1217,20 @@ export class CandidateGroups {
     this.categories.forEach((category) => add(category.best, category.name));
     const charms = [...this.charms.values()].sort(this.compare);
     const bonuses = [...this.bonuses.values()].sort(this.compare);
-    for (let i = 0; i < Math.max(charms.length, bonuses.length); i++) {
+    const gear = [...this.gear.values()].sort(this.compare);
+    for (let i = 0; i < Math.max(charms.length, bonuses.length, gear.length); i++) {
+      add(gear[i], "Alternative armor set");
       add(charms[i], "Alternative talisman");
       add(bonuses[i], "Alternative active bonuses");
     }
-    ranked.forEach((build) => add(build, "Ranked variant"));
+    // Equivalent skill and slot outcomes can differ only in jewel placement.
+    const signature = (b: BuildResult) => JSON.stringify([this.gearKey(b), b.charmRankId,
+      Object.entries(b.skillTotals).sort(([a], [c]) => Number(a) - Number(c)), b.freeSlots ?? []]);
+    const seen = new Set([...result.values()].map(signature));
+    ranked.forEach((build) => {
+      const key = signature(build);
+      if (!seen.has(key)) { add(build, "Ranked variant"); seen.add(key); }
+    });
     return [...result.values()];
   }
 }

@@ -16,6 +16,7 @@
     "bench:browser": "node scripts/benchmark-browser.mjs",
     "data:schema": "node scripts/check-raw-schema.mjs",
     "data:check": "node scripts/check-data.mjs",
+    "profile:solver": "node scripts/profile-solver.mjs",
     "bench:features": "node scripts/benchmark-features.mjs"
   },
   "devDependencies": {

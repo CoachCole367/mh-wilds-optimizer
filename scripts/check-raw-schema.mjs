@@ -28,7 +28,7 @@ if (args.includes("--record")) {
   const requiresReview = Object.values(delta).some((d) => Object.values(d).some((keys) => keys.length));
   const report = { source: "https://wilds.mhdb.io/", checkedAt: new Date().toISOString(), previousVersion: previous.version, version,
     previousSha256: previous.sha256, sha256, requiresReview, delta };
-  const output = args[args.indexOf("--report") + 1];
-  if (args.includes("--report") && output) await writeFile(output, JSON.stringify(report, null, 2) + "\n");
+  const output = args.includes("--report") ? args[args.indexOf("--report") + 1] : args.find((arg) => !arg.startsWith("--"));
+  if (output) await writeFile(output, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ version, sha256, requiresReview }));
 }

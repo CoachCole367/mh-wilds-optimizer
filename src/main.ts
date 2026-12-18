@@ -1,7 +1,8 @@
+import { bindReviewedDataControls } from "./reviewedDataControls";
 import { skillChoices, desiredTargets } from "./skillTargetView";
-import { readMechanics, writeMechanics, validMechanics, reviewedTalismans, reviewedRollAllowed, questArmorIds, type ReviewedMechanics } from "./reviewedMechanics";
+import { readMechanics, validMechanics, reviewedTalismans, reviewedRollAllowed, questArmorIds, type ReviewedMechanics } from "./reviewedMechanics";
 import { charmIdentity } from "./charmIdentity";
-import { baseArmorId, readUpgradeTable, upgradeVariants, validUpgradeTable, writeUpgradeTable, type UpgradeTable } from "./upgradeTables";
+import { baseArmorId, readUpgradeTable, upgradeVariants, validUpgradeTable, type UpgradeTable } from "./upgradeTables";
 import { craftingAvailability } from "./craftingInventory";
 import { currentComparison } from "./currentComparison";
 import { interfaceMarkup } from "./interfaceMarkup";
@@ -361,6 +362,7 @@ function changed(): void {
     runId++;
     obsolete.cancel();
     $("progress").hidden = true;
+    $("search-elapsed").hidden = true;
     setBusy(false);
   }
   stale = results.length > 0;
@@ -508,29 +510,6 @@ function renderMechanicsStatus(message = ""): void {
     link.textContent = "View reviewed source"; $("mechanics-status").append(" · ", link);
   }
 }
-$("mechanics-template").addEventListener("click", () => {
-  if (!data) { status("Load equipment data first."); return; }
-  downloadText("mh-wilds-mechanics-template.json", JSON.stringify({ schema: 1, datasetVersion: data.version,
-    source: { title: "", url: "", revision: "", released: true }, quests: [], weaponRolls: [], talismans: [], presets: [] }, null, 2));
-});
-$("mechanics-file").addEventListener("change", async (event) => {
-  const input = event.target as HTMLInputElement, file = input.files?.[0];
-  if (!file) return;
-  try {
-    if (!data || file.size > 5_000_000) throw new Error("Load equipment data and use a table under 5 MB.");
-    const parsed: unknown = JSON.parse(await file.text());
-    if (!validMechanics(parsed, data)) throw new Error("Invalid mechanics table, source or database version.");
-    if (!writeMechanics(parsed)) throw new Error("Could not save the table.");
-    mechanicsTable = parsed; renderMechanicsStatus(); renderQuests(); changed();
-  } catch (error) { renderMechanicsStatus(error instanceof Error ? error.message : "Import failed."); }
-  finally { input.value = ""; }
-});
-$("mechanics-restore").addEventListener("click", () => {
-  const previous = readMechanics(true);
-  if (!previous || !data || !validMechanics(previous, data)) { renderMechanicsStatus("No compatible backup table."); return; }
-  if (!writeMechanics(previous)) { renderMechanicsStatus("Could not restore the table."); return; }
-  mechanicsTable = previous; renderMechanicsStatus(); renderQuests(); changed();
-});
 function renderQuests(): void {
   const table = currentMechanics();
   if (!table) { $("quest-options").textContent = "Import a reviewed quest table first."; return; }
@@ -560,28 +539,12 @@ function renderUpgradeStatus(message = ""): void {
     link.textContent = "View reviewed source"; $("upgrade-table-status").append(" · ", link);
   }
 }
-$("upgrade-template").addEventListener("click", () => {
-  if (!data) { status("Load equipment data first."); return; }
-  downloadText("mh-wilds-upgrades-template.json", JSON.stringify({ schema: 1, datasetVersion: data.version,
-    source: { title: "", url: "", revision: "", released: true }, variants: [] }, null, 2));
-});
-$("upgrade-table-file").addEventListener("change", async (event) => {
-  const input = event.target as HTMLInputElement, file = input.files?.[0];
-  if (!file) return;
-  try {
-    if (!data || file.size > 5_000_000) throw new Error("Load equipment data and use a table under 5 MB.");
-    const parsed: unknown = JSON.parse(await file.text());
-    if (!validUpgradeTable(parsed, data)) throw new Error("Invalid table, source, rank guard or database version.");
-    if (!writeUpgradeTable(parsed)) throw new Error("Could not save the table. Previous data remains available.");
-    upgradeTable = parsed; renderUpgradeStatus(); changed();
-  } catch (error) { renderUpgradeStatus(error instanceof Error ? error.message : "Import failed."); }
-  finally { input.value = ""; }
-});
-$("upgrade-restore").addEventListener("click", () => {
-  const previous = readUpgradeTable(true);
-  if (!previous || !data || !validUpgradeTable(previous, data)) { renderUpgradeStatus("No compatible backup table."); return; }
-  if (!writeUpgradeTable(previous)) { renderUpgradeStatus("Could not restore the table."); return; }
-  upgradeTable = previous; renderUpgradeStatus(); changed();
+bindReviewedDataControls({
+  data: () => data,
+  setMechanics: (table) => { mechanicsTable = table; },
+  setUpgrades: (table) => { upgradeTable = table; },
+  mechanicsStatus: renderMechanicsStatus, upgradeStatus: renderUpgradeStatus, quests: renderQuests,
+  changed, status,
 });
 function renderEquipment(): void {
   if (!data) return;
@@ -1050,11 +1013,20 @@ async function search(evaluateTalismans = false, fixed?: BuildResult): Promise<v
   storeSettings();
   $("progress").hidden = false;
   const started = performance.now();
+  let lastAnnouncement = -Infinity;
+  const elapsed = $("search-elapsed");
+  elapsed.hidden = false;
+  const updateElapsed = () => { elapsed.textContent = `Elapsed ${((performance.now() - started) / 1000).toFixed(1)}s`; };
+  updateElapsed();
+  const elapsedTimer = window.setInterval(updateElapsed, 500);
   const run = startSearch(request, integer("workers", 1, 8), (visited, found, provisional) => {
     if (id !== runId) return;
     results = provisional;
     renderResults();
-    status(`Searching · ${((performance.now() - started) / 1000).toFixed(1)}s · ${visited.toLocaleString()} branches · ${found.toLocaleString()} feasible candidates · ${results.length} retained`);
+    if (performance.now() - lastAnnouncement >= 1000) {
+      lastAnnouncement = performance.now();
+      status(`Searching · ${visited.toLocaleString()} branches · ${found.toLocaleString()} feasible candidates · ${results.length} retained`);
+    }
   });
   active = run;
   renderResults();
@@ -1077,7 +1049,9 @@ async function search(evaluateTalismans = false, fixed?: BuildResult): Promise<v
     runState = message.startsWith("Search cancelled") ? "cancelled" : "failed";
     status(message);
   } finally {
+    window.clearInterval(elapsedTimer);
     if (id === runId) {
+      elapsed.hidden = true;
       active = null;
       $("progress").hidden = true;
       setBusy(false);

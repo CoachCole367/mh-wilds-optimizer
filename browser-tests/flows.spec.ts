@@ -342,14 +342,16 @@ test("cancellation retains provisional results and a fresh run replaces them", a
     const response = await route.fetch();
     const source = await response.text();
     await route.fulfill({ response, body:
-      'const send = self.postMessage.bind(self); self.postMessage = (message) => message.type === "done" ? setTimeout(() => send(message), 1400) : send(message);\n' +
+      'const send = self.postMessage.bind(self); self.postMessage = (message) => message.type === "done" ? setTimeout(() => send(message), 2500) : send(message);\n' +
       source });
   });
   await ready(page);
   await page.locator("#optimize").click();
   await expect(page.locator(".result-card").first()).toBeVisible();
   await expect(page.locator("#results")).toContainText("Provisional");
+  await expect(page.locator("#search-elapsed")).toHaveText(/Elapsed [1-9]/);
   await page.locator("#stop").click();
+  await expect(page.locator("#search-elapsed")).toBeHidden();
   await expect(page.locator("#run-status")).toContainText(/cancelled/i);
   await expect(page.locator("#result-detail")).toContainText("Provisional build");
   await expect(page.locator("#progress")).toBeHidden();

@@ -658,3 +658,24 @@ test("diagnostics verify actual weapon slots before applying and undoing", async
   await page.getByRole("button", { name: "Undo diagnostic change" }).click();
   await expect(page.locator("#weapon-slots")).toHaveValue("");
 });
+
+test("long localized skill names retain stable selection at narrow widths", async ({ page, context }) => {
+  const localizedName = "耐性強化と連続攻撃時の特殊効果を増幅する長いスキル名称";
+  await context.route("https://wilds.mhdb.io/ja/skills*", (route) =>
+    route.fulfill({ json: sampleRawPayload.skills.map((s) => s.id === 1 ? { ...s, name: localizedName } : s) }));
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("./");
+  await expect(page.locator("#data-status")).toContainText("browser-fixture");
+  await page.getByText("Game data and update coverage", { exact: true }).click();
+  await page.locator("#locale").selectOption("ja");
+  await expect(page.locator("#coverage")).toContainText("ja equipment text");
+  const searchBox = page.getByRole("searchbox", { name: "Search skills", exact: true });
+  await searchBox.fill(localizedName);
+  await page.locator('#skill-options button[data-add-skill="1"]').click();
+  await expect(page.locator("#desired-list")).toContainText(localizedName);
+  await search(page);
+  await expect(page.locator(".result-card").first()).toBeVisible();
+  await page.locator('#desired-list button[data-remove-skill="1"]').click();
+  await expect(searchBox).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+});

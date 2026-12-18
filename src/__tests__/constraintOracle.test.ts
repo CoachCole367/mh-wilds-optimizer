@@ -67,3 +67,29 @@ it("matches exhaustive constrained searches with projected upgrades and talisman
       `trial ${trial}`).toEqual(best);
   }
 });
+
+it("ranks preferred-only searches by capped marginal utility", () => {
+  const data = structuredClone(sampleNormalizedData);
+  data.armorSetsById = {};
+  data.decorations = [];
+  for (const kind of ["head", "chest", "arms", "waist", "legs"] as const) {
+    data.armorByKind[kind] = [{ ...data.armorByKind[kind][0], rank: "high",
+      armorSetId: null, slots: [], skills: {} }];
+  }
+  const head = data.armorByKind.head[0];
+  data.armorByKind.head = [
+    { ...head, id: 901, defenseMax: 99, skills: { 1: 1 } },
+    { ...head, id: 902, defenseMax: 10, skills: { 1: 2 } },
+    { ...head, id: 903, defenseMax: 9, skills: { 1: 3 } },
+  ];
+  const request: OptimizeWorkerRequest = {
+    data, desiredSkills: [{ skillId: 1, level: 2, optional: true, weight: 3, breakpoints: [0, 4] }],
+    allowAlpha: true, allowGamma: true, useAllDecorations: true, allowedDecorationIds: [],
+    allowedHeadIds: [901, 902, 903], maxResults: 1,
+    charmPool: [{ id: 0, charmId: 0, name: "None", level: 0, rarity: 0, skills: {}, slots: [] }],
+  };
+  const best = optimizeBuilds(request).results[0];
+  expect(best.armor.head).toBe(902);
+  expect(best.optionalSkillPoints).toBe(12);
+  expect(best.missingRequestedPoints ?? 0).toBe(0);
+});

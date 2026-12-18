@@ -27,6 +27,7 @@ const fixtureData = {
         name: "Scout Helm",
         kind: "head",
         rarity: 5,
+        rank: "high",
         defenseBase: 20,
         defenseMax: 52,
         resist: { fire: 1, water: 0, ice: 0, thunder: 0, dragon: 0 },
@@ -42,6 +43,7 @@ const fixtureData = {
         name: "Runner Helm",
         kind: "head",
         rarity: 5,
+        rank: "high",
         defenseBase: 19,
         defenseMax: 50,
         resist: { fire: 0, water: 1, ice: 0, thunder: 0, dragon: 0 },
@@ -59,6 +61,7 @@ const fixtureData = {
         name: "Scout Mail",
         kind: "chest",
         rarity: 5,
+        rank: "high",
         defenseBase: 20,
         defenseMax: 51,
         resist: { fire: 0, water: 0, ice: 0, thunder: 1, dragon: 0 },
@@ -76,6 +79,7 @@ const fixtureData = {
         name: "Scout Vambraces",
         kind: "arms",
         rarity: 5,
+        rank: "high",
         defenseBase: 19,
         defenseMax: 50,
         resist: { fire: 0, water: 0, ice: 1, thunder: 0, dragon: 0 },
@@ -93,6 +97,7 @@ const fixtureData = {
         name: "Scout Coil",
         kind: "waist",
         rarity: 5,
+        rank: "high",
         defenseBase: 18,
         defenseMax: 49,
         resist: { fire: 1, water: 0, ice: 0, thunder: 0, dragon: 1 },
@@ -110,6 +115,7 @@ const fixtureData = {
         name: "Scout Greaves",
         kind: "legs",
         rarity: 5,
+        rank: "high",
         defenseBase: 18,
         defenseMax: 49,
         resist: { fire: 0, water: 1, ice: 0, thunder: 0, dragon: 0 },
@@ -128,6 +134,7 @@ const fixtureData = {
       name: "Scout Helm",
       kind: "head",
       rarity: 5,
+      rank: "high",
       defenseBase: 20,
       defenseMax: 52,
       resist: { fire: 1, water: 0, ice: 0, thunder: 0, dragon: 0 },
@@ -143,6 +150,7 @@ const fixtureData = {
       name: "Runner Helm",
       kind: "head",
       rarity: 5,
+      rank: "high",
       defenseBase: 19,
       defenseMax: 50,
       resist: { fire: 0, water: 1, ice: 0, thunder: 0, dragon: 0 },
@@ -158,6 +166,7 @@ const fixtureData = {
       name: "Scout Mail",
       kind: "chest",
       rarity: 5,
+      rank: "high",
       defenseBase: 20,
       defenseMax: 51,
       resist: { fire: 0, water: 0, ice: 0, thunder: 1, dragon: 0 },
@@ -173,6 +182,7 @@ const fixtureData = {
       name: "Scout Vambraces",
       kind: "arms",
       rarity: 5,
+      rank: "high",
       defenseBase: 19,
       defenseMax: 50,
       resist: { fire: 0, water: 0, ice: 1, thunder: 0, dragon: 0 },
@@ -188,6 +198,7 @@ const fixtureData = {
       name: "Scout Coil",
       kind: "waist",
       rarity: 5,
+      rank: "high",
       defenseBase: 18,
       defenseMax: 49,
       resist: { fire: 1, water: 0, ice: 0, thunder: 0, dragon: 1 },
@@ -203,6 +214,7 @@ const fixtureData = {
       name: "Scout Greaves",
       kind: "legs",
       rarity: 5,
+      rank: "high",
       defenseBase: 18,
       defenseMax: 49,
       resist: { fire: 0, water: 1, ice: 0, thunder: 0, dragon: 0 },
@@ -319,6 +331,7 @@ async function run() {
       timings.push(performance.now() - startedAt);
     }
 
+    if (!latestResult?.results.length) throw new Error("Benchmark fixture returned no builds.");
     console.log("Optimizer benchmark");
     console.log(`Runs: ${runs}`);
     console.log(`Average: ${average(timings).toFixed(2)}ms`);

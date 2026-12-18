@@ -1,6 +1,7 @@
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir, cpus, availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
@@ -17,7 +18,18 @@ if (!isMainThread) {
   const temp = await mkdtemp(join(tmpdir(), "wilds-feature-"));
   try {
     const bundlePath = join(temp, "optimizer.mjs");
-    await build({ entryPoints: ["src/optimizer.ts"], outfile: bundlePath, bundle: true, platform: "node", format: "esm" });
+    const baselineRef = process.env.WILDS_BENCH_BASELINE;
+    let baselineCommit = null;
+    let entry = "src/optimizer.ts";
+    if (baselineRef) {
+      baselineCommit = execFileSync("git", ["rev-parse", "--verify", baselineRef + "^{commit}"], {encoding:"utf8"}).trim();
+      for (const file of ["optimizer.ts", "weaponSetBonus.ts"]) {
+        const source = execFileSync("git", ["show", baselineCommit + ":src/" + file], {encoding:"utf8"});
+        await writeFile(join(temp, file), source);
+      }
+      entry = join(temp, "optimizer.ts");
+    }
+    await build({ entryPoints: [entry], outfile: bundlePath, bundle: true, platform: "node", format: "esm" });
     const bundle = pathToFileURL(bundlePath).href;
     const { compareForMode, CandidateGroups } = await import(bundle);
     const kinds = ["head", "chest", "arms", "waist", "legs"];
@@ -44,7 +56,9 @@ if (!isMainThread) {
       ["diverse", {discovery:"diverse"}],
     ];
     const measure = [];
+    const unavailable = ["weighted-breakpoints", "locks-ownership", "diverse"];
     for (const [name, overrides] of cases) for (const requested of [1,2,4,8]) {
+      if (baselineCommit && unavailable.includes(name)) continue;
       const runs = [];
       for (let repeat=0; repeat<3; repeat++) {
         const request = {...base,...overrides};
@@ -61,9 +75,12 @@ if (!isMainThread) {
         const compare = (a,b) => compareForMode(a,b,request.sortMode);
         const candidates = responses.flatMap(r => r.candidates ?? r.results);
         const ranked = [...new Map(candidates.map(r => [r.tieKey,r])).values()].sort(compare).slice(0,request.maxResults);
-        const groups = new CandidateGroups(request, compare);
-        candidates.forEach(r => groups.consider(r));
-        const results = request.discovery ? groups.results(ranked) : ranked;
+        let results = ranked;
+        if (!baselineCommit && request.discovery) {
+          const groups = new CandidateGroups(request, compare);
+          candidates.forEach(r => groups.consider(r));
+          results = groups.results(ranked);
+        }
         const hash = createHash("sha256").update(JSON.stringify(results.map(r => r.tieKey))).digest("hex");
         runs.push({wallMs:performance.now()-start, workers:count, retained:results.length, hash,
           stats:responses.map(r => r.stats), sampledMainHeapBytes:process.memoryUsage().heapUsed});
@@ -74,6 +91,7 @@ if (!isMainThread) {
     }
     await writeFile(output, JSON.stringify({fixtureSha256:createHash("sha256").update(frozen).digest("hex"),
       dataset:data.version, node:process.version, cpu:cpus()[0]?.model, parallelism:availableParallelism(),
-      note:"Node worker threads; eight heads and two pieces per other armor kind. Synthetic owned IDs and dual-skill jewel in scarce-typed. Wall includes worker startup and transfer. No browser rendering or cold OS cache measurement. Candidate groups are merged using the production comparator.", measure},null,2)+"\n");
+      baselineCommit, unavailableBaselineCases:baselineCommit ? unavailable : [],
+      note:(baselineCommit ? "Historical baseline omits features unavailable in the original solver. Legacy bonus, typed jewel and talisman semantics may differ. " : "") + "Node worker threads; eight heads and two pieces per other armor kind. Synthetic owned IDs and dual-skill jewel in scarce-typed. Wall includes worker startup and transfer. No browser rendering or cold OS cache measurement. Candidate groups are merged using the production comparator.", measure},null,2)+"\n");
   } finally { await rm(temp,{recursive:true,force:true}); }
 }

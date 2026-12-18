@@ -1,3 +1,4 @@
+import { acquisitionSteps } from "./acquisition";
 import type { ReviewedMechanics } from "./reviewedMechanics";
 import { charmIdentity } from "./charmIdentity";
 import { baseArmorId } from "./upgradeTables";
@@ -84,11 +85,22 @@ function buildCard(b: BuildResult, index: number): string {
   const crafting = view.craftingInventory ? craftingRequirements(KINDS.map((k) => b.armorPieces?.[k] ?? source.armorById[b.armor[k]]).filter(Boolean), view.craftingInventory) : undefined;
   const quests = view.mechanics?.datasetVersion === source.version ? view.mechanics.quests.filter((q) =>
     KINDS.some((k) => q.armorIds.includes(b.armorPieces?.[k] ? baseArmorId(b.armorPieces[k]) : b.armor[k]))) : [];
+  const rank = Number(resultContext?.settings.hr);
+  const acquisition = view.craftingInventory ? acquisitionSteps(
+    KINDS.flatMap((k) => { const piece = b.armorPieces?.[k] ?? source.armorById[b.armor[k]]; return piece ? [piece] : []; }),
+    view.craftingInventory, view.mechanics?.datasetVersion === source.version ? view.mechanics : undefined,
+    Number.isFinite(rank) && rank > 0 ? rank : undefined, view.unlockedQuests ?? []) : undefined;
+  const nextSteps = acquisition?.missing.length ? `<h4>Next acquisition steps</h4>
+    <p>Armor outside your recorded ownership: ${acquisition.missing.map(esc).join(", ")}.</p>
+    ${acquisition.quests.length ? `<ul>${acquisition.quests.slice(0, 5).map(({ quest, armor, access }) =>
+      `<li>${esc(quest.name)} · ${esc(access)} · HR ${quest.minHunterRank} · unlocks ${armor.map(esc).join(", ")}</li>`).join("")}</ul>
+      <p>Quest associations come from the reviewed table. Verify event access in game.</p>` :
+      "<p>Verified quest associations are unavailable for these pieces.</p>"}` : "";
   const questDetails = quests.length ? `<h4>Listed acquisition quests</h4><ul>${quests.map((q) =>
     `<li>${esc(q.name)} · ${q.status} · HR ${q.minHunterRank} · ${view.unlockedQuests?.includes(q.id) ? "recorded unlocked" : "unlock unknown"}</li>`).join("")}</ul>
     <p>Event availability may change. Verify current access in game. Source ${esc(view.mechanics!.source.title)} · ${esc(view.mechanics!.source.revision)}.</p>` : "<p>Quest access is unknown.</p>";
   const craftingDetails = crafting ? `<details><summary>Armor crafting requirements</summary>
-    <p>Database-listed recipes for armor outside your ownership list.</p>${questDetails}
+    <p>Database-listed recipes for armor outside your ownership list.</p>${nextSteps}${questDetails}
     <p>Zenny ${crafting.zenny}${crafting.zennyShort === undefined ? " · inventory unknown" : ` · short ${crafting.zennyShort}`}</p>
     <ul>${crafting.materials.map((m) => `<li>${esc(m.name)} × ${m.quantity}${m.short === undefined ? " · inventory unknown" : ` · short ${m.short}`}</li>`).join("") || "<li>No listed materials</li>"}</ul>
     ${crafting.unknown ? `<p>${crafting.unknown} armor recipe(s) unavailable.</p>` : ""}
@@ -146,21 +158,24 @@ function buildCard(b: BuildResult, index: number): string {
     </article>`;
 }
 function comparisonMarkup(builds: BuildResult[]): string {
+  const baseline = builds[0];
+  const delta = (n: number, before: number) => n === before ? "" : ` (${n > before ? "+" : ""}${n - before})`;
+  const numberMetric = (n: number, before: number) => `${n}${delta(n, before)}`;
   const rows: [string, (build: BuildResult) => string][] = [
     ["Talisman", (b) => b.charmName],
     ["Equipment defense", (b) => `${b.defenseMax}${b === builds[0] ? "" : ` (${b.defenseMax - builds[0].defenseMax >= 0 ? "+" : ""}${b.defenseMax - builds[0].defenseMax})`}`],
-    ["Preferred utility", (b) => String(b.optionalSkillPoints ?? 0)],
-    ["Missing required levels", (b) => String(b.missingRequestedPoints ?? 0)],
+    ["Preferred utility", (b) => numberMetric(b.optionalSkillPoints ?? 0, baseline.optionalSkillPoints ?? 0)],
+    ["Missing required levels", (b) => numberMetric(b.missingRequestedPoints ?? 0, baseline.missingRequestedPoints ?? 0)],
     ["Typed free slots", (b) => formatTypedSlots(b.freeSlots)],
     ["Active bonuses", (b) => bonusText(b) || "None"],
-    ["Resistance", (b) => Object.entries(b.resist).map(([k, n]) => `${k} ${n}`).join(" · ")],
+    ["Resistance", (b) => Object.entries(b.resist).map(([k, n]) => `${k} ${numberMetric(n, baseline.resist[k as keyof typeof b.resist])}`).join(" · ")],
     ["Jewel loadout", (b) => b.placements.map((p) => resultJewelName(p.decorationId)).join(", ") || "None"],
-    ["Armor replacements", (b) => String(b.armorReplacements ?? "Unknown")],
-    ["Armor outside ownership list", (b) => String(b.unownedArmor ?? "Unknown")],
+    ["Armor replacements", (b) => b.armorReplacements === undefined || baseline.armorReplacements === undefined ? String(b.armorReplacements ?? "Unknown") : numberMetric(b.armorReplacements, baseline.armorReplacements)],
+    ["Armor outside ownership list", (b) => b.unownedArmor === undefined || baseline.unownedArmor === undefined ? String(b.unownedArmor ?? "Unknown") : numberMetric(b.unownedArmor, baseline.unownedArmor)],
     ...KINDS.map((k): [string, (b: BuildResult) => string] => [k, (b) => b.armorPieces?.[k]?.name ?? source.armorById[b.armor[k]]?.name ?? `#${b.armor[k]}`]),
-    ...resultTargets().map((d): [string, (b: BuildResult) => string] => [resultSkillName(d.skillId), (b) => `${b.skillTotals[d.skillId] ?? 0}/${d.level}`]),
+    ...resultTargets().map((d): [string, (b: BuildResult) => string] => [resultSkillName(d.skillId), (b) => `${b.skillTotals[d.skillId] ?? 0}/${d.level}${delta(b.skillTotals[d.skillId] ?? 0, baseline.skillTotals[d.skillId] ?? 0)}`]),
     ...[...new Set(builds.flatMap((b) => Object.keys(b.skillTotals)))].filter((id) => !resultTargets().some((t) => t.skillId === Number(id)))
-      .map((id): [string, (b: BuildResult) => string] => [resultSkillName(Number(id)), (b) => String(b.skillTotals[Number(id)] ?? 0)]),
+      .map((id): [string, (b: BuildResult) => string] => [resultSkillName(Number(id)), (b) => numberMetric(b.skillTotals[Number(id)] ?? 0, baseline.skillTotals[Number(id)] ?? 0)]),
   ];
   return `<h3>Pinned comparison</h3><div class="comparison-scroll" tabindex="0"><table class="simple-table"><thead><tr><th scope="col">Metric</th>${builds.map((b) => `<th scope="col">Build ${results.findIndex((r) => r.tieKey === b.tieKey) + 1}</th>`).join("")}</tr></thead><tbody>${rows.map(([label, get]) => `<tr><th scope="row">${esc(label)}</th>${builds.map((b) => `<td class="${get(b) === get(builds[0]) ? "" : "metric-delta"}">${esc(get(b))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }

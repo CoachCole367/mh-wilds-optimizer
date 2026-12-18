@@ -541,6 +541,8 @@ test("reviewed quests, talismans and presets use imported data", async ({ page }
   await search(page);
   await expect(page.locator("#result-detail")).toContainText("Reviewed roll: Test Charm");
   await expect(page.locator("#result-detail")).toContainText("recorded unlocked");
+  await page.getByText("Armor crafting requirements", { exact: true }).click();
+  await expect(page.locator("#result-detail")).toContainText("Next acquisition steps");
   await page.getByText("My weapon and Gogma bonuses", { exact: true }).click();
   await page.locator("#weapon-type").selectOption("Great Sword");
   await page.getByText("Weapon-specific presets", { exact: true }).click();

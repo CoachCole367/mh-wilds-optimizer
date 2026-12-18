@@ -1,0 +1,3656 @@
+{
+  "fixtureSha256": "9a07af4583541ad68bea2eed8b5d6685c9531c9f8e213043ec39b6daa41c451f",
+  "dataset": "2026-04-15T01:28:18+00:00",
+  "node": "v20.19.6",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+  "parallelism": 16,
+  "baselineCommit": "18955e582e3646667711988686dfb3aaa10edcf9",
+  "unavailableBaselineCases": [
+    "weighted-breakpoints",
+    "locks-ownership",
+    "diverse"
+  ],
+  "note": "Historical baseline omits features unavailable in the original solver. Legacy bonus, typed jewel and talisman semantics may differ. Node worker threads; eight heads and two pieces per other armor kind. Synthetic owned IDs and dual-skill jewel in scarce-typed. Wall includes worker startup and transfer. No browser rendering or cold OS cache measurement. Candidate groups are merged using the production comparator.",
+  "measure": [
+    {
+      "name": "simple",
+      "requested": 1,
+      "medianMs": 108.9497,
+      "p95Ms": 109.0695,
+      "runs": [
+        {
+          "wallMs": 108.9497,
+          "workers": 1,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 52,
+              "prunedByBound": 10,
+              "completedArmorCombos": 18,
+              "feasibleBuilds": 213,
+              "durationMs": 37.285799999999995
+            }
+          ],
+          "sampledMainHeapBytes": 10704200
+        },
+        {
+          "wallMs": 109.0695,
+          "workers": 1,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 52,
+              "prunedByBound": 10,
+              "completedArmorCombos": 18,
+              "feasibleBuilds": 213,
+              "durationMs": 31.427099999999996
+            }
+          ],
+          "sampledMainHeapBytes": 11083656
+        },
+        {
+          "wallMs": 107.38959999999997,
+          "workers": 1,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 52,
+              "prunedByBound": 10,
+              "completedArmorCombos": 18,
+              "feasibleBuilds": 213,
+              "durationMs": 29.429499999999962
+            }
+          ],
+          "sampledMainHeapBytes": 11459336
+        }
+      ]
+    },
+    {
+      "name": "simple",
+      "requested": 2,
+      "medianMs": 105.91300000000001,
+      "p95Ms": 123.01390000000004,
+      "runs": [
+        {
+          "wallMs": 123.01390000000004,
+          "workers": 2,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 74,
+              "prunedByBound": 11,
+              "completedArmorCombos": 27,
+              "feasibleBuilds": 34,
+              "durationMs": 46.68820000000005
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 29.985500000000002
+            }
+          ],
+          "sampledMainHeapBytes": 12179752
+        },
+        {
+          "wallMs": 105.91300000000001,
+          "workers": 2,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 74,
+              "prunedByBound": 11,
+              "completedArmorCombos": 27,
+              "feasibleBuilds": 34,
+              "durationMs": 36.092700000000036
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 27.134300000000053
+            }
+          ],
+          "sampledMainHeapBytes": 13139592
+        },
+        {
+          "wallMs": 105.06259999999997,
+          "workers": 2,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 74,
+              "prunedByBound": 11,
+              "completedArmorCombos": 27,
+              "feasibleBuilds": 34,
+              "durationMs": 36.29449999999997
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 24.695799999999963
+            }
+          ],
+          "sampledMainHeapBytes": 10802976
+        }
+      ]
+    },
+    {
+      "name": "simple",
+      "requested": 4,
+      "medianMs": 141.53009999999995,
+      "p95Ms": 143.26600000000008,
+      "runs": [
+        {
+          "wallMs": 139.30900000000008,
+          "workers": 4,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 39.70330000000013
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9320999999999913
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 24,
+              "durationMs": 52.7636
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 31.82249999999999
+            }
+          ],
+          "sampledMainHeapBytes": 12049816
+        },
+        {
+          "wallMs": 141.53009999999995,
+          "workers": 4,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 37.91660000000002
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.9393999999999778
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 24,
+              "durationMs": 47.65879999999993
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 31.260899999999992
+            }
+          ],
+          "sampledMainHeapBytes": 13313592
+        },
+        {
+          "wallMs": 143.26600000000008,
+          "workers": 4,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 34.53059999999982
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.2424999999998363
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 24,
+              "durationMs": 48.12910000000011
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 29.69829999999979
+            }
+          ],
+          "sampledMainHeapBytes": 11157872
+        }
+      ]
+    },
+    {
+      "name": "simple",
+      "requested": 8,
+      "medianMs": 262.5258000000001,
+      "p95Ms": 276.22489999999993,
+      "runs": [
+        {
+          "wallMs": 223.65419999999995,
+          "workers": 8,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.8436000000001513
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 3.4166999999999916
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 54.99220000000014
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 41.39080000000013
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 52.19540000000006
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3248999999998432
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 47.05439999999999
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 50.5492999999999
+            }
+          ],
+          "sampledMainHeapBytes": 13338024
+        },
+        {
+          "wallMs": 276.22489999999993,
+          "workers": 8,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9349999999999454
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.580199999999877
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 45.27319999999986
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 38.61280000000011
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 46.58750000000009
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.076999999999998
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 46.79970000000003
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 58.17820000000006
+            }
+          ],
+          "sampledMainHeapBytes": 12078840
+        },
+        {
+          "wallMs": 262.5258000000001,
+          "workers": 8,
+          "retained": 25,
+          "hash": "f78801165e8d3e326cd3926d05cc2639fa0e9818537e78a006243c471643b996",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0045999999999822
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 3.0629999999998745
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 52.93759999999975
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 38.78309999999965
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 57.66070000000036
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.2541000000001077
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 53.07669999999962
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 24,
+              "durationMs": 57.48349999999982
+            }
+          ],
+          "sampledMainHeapBytes": 11319136
+        }
+      ]
+    },
+    {
+      "name": "combined",
+      "requested": 1,
+      "medianMs": 110.17920000000004,
+      "p95Ms": 114.84960000000001,
+      "runs": [
+        {
+          "wallMs": 114.84960000000001,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 126,
+              "prunedByBound": 1,
+              "completedArmorCombos": 64,
+              "feasibleBuilds": 0,
+              "durationMs": 39.58439999999973
+            }
+          ],
+          "sampledMainHeapBytes": 11588296
+        },
+        {
+          "wallMs": 107.61949999999979,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 126,
+              "prunedByBound": 1,
+              "completedArmorCombos": 64,
+              "feasibleBuilds": 0,
+              "durationMs": 44.39409999999998
+            }
+          ],
+          "sampledMainHeapBytes": 11803128
+        },
+        {
+          "wallMs": 110.17920000000004,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 126,
+              "prunedByBound": 1,
+              "completedArmorCombos": 64,
+              "feasibleBuilds": 0,
+              "durationMs": 48.800700000000234
+            }
+          ],
+          "sampledMainHeapBytes": 12013968
+        }
+      ]
+    },
+    {
+      "name": "combined",
+      "requested": 2,
+      "medianMs": 121.4679000000001,
+      "p95Ms": 123.86320000000023,
+      "runs": [
+        {
+          "wallMs": 121.4679000000001,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 64,
+              "prunedByBound": 1,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 41.0630000000001
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 41.97620000000006
+            }
+          ],
+          "sampledMainHeapBytes": 12429136
+        },
+        {
+          "wallMs": 123.86320000000023,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 64,
+              "prunedByBound": 1,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 37.365999999999985
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 38.42939999999999
+            }
+          ],
+          "sampledMainHeapBytes": 12848552
+        },
+        {
+          "wallMs": 120.64789999999994,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 64,
+              "prunedByBound": 1,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 38.983700000000226
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 41.204299999999876
+            }
+          ],
+          "sampledMainHeapBytes": 13265736
+        }
+      ]
+    },
+    {
+      "name": "combined",
+      "requested": 4,
+      "medianMs": 150.7802999999999,
+      "p95Ms": 163.36470000000008,
+      "runs": [
+        {
+          "wallMs": 148.73010000000022,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 40.64440000000013
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.1036999999996624
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 1,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 43.261099999999715
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 45.10739999999987
+            }
+          ],
+          "sampledMainHeapBytes": 10609096
+        },
+        {
+          "wallMs": 163.36470000000008,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 44.91260000000011
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.4736000000002605
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 1,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 43.84400000000005
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 49.509199999999964
+            }
+          ],
+          "sampledMainHeapBytes": 11448624
+        },
+        {
+          "wallMs": 150.7802999999999,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 40.50660000000016
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0140000000001237
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 1,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 40.779599999999846
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 47.420300000000225
+            }
+          ],
+          "sampledMainHeapBytes": 12285304
+        }
+      ]
+    },
+    {
+      "name": "combined",
+      "requested": 8,
+      "medianMs": 255.74620000000004,
+      "p95Ms": 261.3756000000003,
+      "runs": [
+        {
+          "wallMs": 239.29559999999992,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0819000000001324
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.4762000000000626
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 60.740499999999884
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 60.5328999999997
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 68.62300000000005
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.366399999999885
+            },
+            {
+              "branchesVisited": 1,
+              "prunedByBound": 1,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 43.85959999999977
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 59.0649999999996
+            }
+          ],
+          "sampledMainHeapBytes": 10709488
+        },
+        {
+          "wallMs": 261.3756000000003,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.2872000000002117
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9486000000001695
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 70.2148000000002
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 63.79350000000022
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 68.96320000000014
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.929700000000139
+            },
+            {
+              "branchesVisited": 1,
+              "prunedByBound": 1,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 46.67719999999963
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 63.894900000000234
+            }
+          ],
+          "sampledMainHeapBytes": 12366192
+        },
+        {
+          "wallMs": 255.74620000000004,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.009599999999864
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 3.9574000000002343
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 52.263200000000325
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 53.39810000000034
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 49.78899999999976
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.840400000000045
+            },
+            {
+              "branchesVisited": 1,
+              "prunedByBound": 1,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 38.80789999999979
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 55.98559999999998
+            }
+          ],
+          "sampledMainHeapBytes": 14030944
+        }
+      ]
+    },
+    {
+      "name": "eight-targets",
+      "requested": 1,
+      "medianMs": 140.60840000000007,
+      "p95Ms": 145.54410000000007,
+      "runs": [
+        {
+          "wallMs": 145.54410000000007,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 225,
+              "prunedByBound": 12,
+              "completedArmorCombos": 104,
+              "feasibleBuilds": 0,
+              "durationMs": 65.03639999999996
+            }
+          ],
+          "sampledMainHeapBytes": 10835120
+        },
+        {
+          "wallMs": 135.33190000000013,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 225,
+              "prunedByBound": 12,
+              "completedArmorCombos": 104,
+              "feasibleBuilds": 0,
+              "durationMs": 68.46510000000035
+            }
+          ],
+          "sampledMainHeapBytes": 11048496
+        },
+        {
+          "wallMs": 140.60840000000007,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 225,
+              "prunedByBound": 12,
+              "completedArmorCombos": 104,
+              "feasibleBuilds": 0,
+              "durationMs": 71.16949999999997
+            }
+          ],
+          "sampledMainHeapBytes": 11257472
+        }
+      ]
+    },
+    {
+      "name": "eight-targets",
+      "requested": 2,
+      "medianMs": 128.3688000000002,
+      "p95Ms": 135.67969999999968,
+      "runs": [
+        {
+          "wallMs": 126.5668999999998,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 117,
+              "prunedByBound": 4,
+              "completedArmorCombos": 56,
+              "feasibleBuilds": 0,
+              "durationMs": 50.86959999999999
+            },
+            {
+              "branchesVisited": 109,
+              "prunedByBound": 8,
+              "completedArmorCombos": 48,
+              "feasibleBuilds": 0,
+              "durationMs": 47.28449999999975
+            }
+          ],
+          "sampledMainHeapBytes": 11669096
+        },
+        {
+          "wallMs": 135.67969999999968,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 117,
+              "prunedByBound": 4,
+              "completedArmorCombos": 56,
+              "feasibleBuilds": 0,
+              "durationMs": 53.73099999999977
+            },
+            {
+              "branchesVisited": 109,
+              "prunedByBound": 8,
+              "completedArmorCombos": 48,
+              "feasibleBuilds": 0,
+              "durationMs": 50.51600000000053
+            }
+          ],
+          "sampledMainHeapBytes": 12082576
+        },
+        {
+          "wallMs": 128.3688000000002,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 117,
+              "prunedByBound": 4,
+              "completedArmorCombos": 56,
+              "feasibleBuilds": 0,
+              "durationMs": 52.0625
+            },
+            {
+              "branchesVisited": 109,
+              "prunedByBound": 8,
+              "completedArmorCombos": 48,
+              "feasibleBuilds": 0,
+              "durationMs": 48.26770000000033
+            }
+          ],
+          "sampledMainHeapBytes": 12495920
+        }
+      ]
+    },
+    {
+      "name": "eight-targets",
+      "requested": 4,
+      "medianMs": 205.01599999999962,
+      "p95Ms": 207.07420000000002,
+      "runs": [
+        {
+          "wallMs": 176.07170000000042,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 74.79080000000067
+            },
+            {
+              "branchesVisited": 47,
+              "prunedByBound": 8,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 65.06600000000071
+            },
+            {
+              "branchesVisited": 55,
+              "prunedByBound": 4,
+              "completedArmorCombos": 24,
+              "feasibleBuilds": 0,
+              "durationMs": 70.43170000000009
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 68.60279999999966
+            }
+          ],
+          "sampledMainHeapBytes": 13307256
+        },
+        {
+          "wallMs": 205.01599999999962,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 83.83579999999984
+            },
+            {
+              "branchesVisited": 47,
+              "prunedByBound": 8,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 72.85220000000027
+            },
+            {
+              "branchesVisited": 55,
+              "prunedByBound": 4,
+              "completedArmorCombos": 24,
+              "feasibleBuilds": 0,
+              "durationMs": 76.22869999999966
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 75.90730000000076
+            }
+          ],
+          "sampledMainHeapBytes": 14139544
+        },
+        {
+          "wallMs": 207.07420000000002,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 78.1898000000001
+            },
+            {
+              "branchesVisited": 47,
+              "prunedByBound": 8,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 70.50700000000052
+            },
+            {
+              "branchesVisited": 55,
+              "prunedByBound": 4,
+              "completedArmorCombos": 24,
+              "feasibleBuilds": 0,
+              "durationMs": 68.42699999999968
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 69.5627000000004
+            }
+          ],
+          "sampledMainHeapBytes": 8110888
+        }
+      ]
+    },
+    {
+      "name": "eight-targets",
+      "requested": 8,
+      "medianMs": 306.7492999999995,
+      "p95Ms": 312.40380000000005,
+      "runs": [
+        {
+          "wallMs": 312.40380000000005,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 106.70070000000032
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 91.19200000000001
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 114.6271999999999
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 116.16629999999986
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 109.69889999999941
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 83.13500000000022
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 84.88979999999992
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 84.85779999999977
+            }
+          ],
+          "sampledMainHeapBytes": 9767592
+        },
+        {
+          "wallMs": 306.7492999999995,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 123.08539999999994
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 110.9931000000006
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 113.5041999999994
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 117.58349999999973
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 110.03649999999925
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 94.52700000000004
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 97.46959999999945
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 89.28659999999945
+            }
+          ],
+          "sampledMainHeapBytes": 11410368
+        },
+        {
+          "wallMs": 296.2428,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 97.52019999999993
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 71.17870000000039
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 97.04730000000018
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 100.02070000000003
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 100.51460000000043
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 89.99709999999959
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 0,
+              "durationMs": 77.16579999999976
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 62.11059999999998
+            }
+          ],
+          "sampledMainHeapBytes": 13061680
+        }
+      ]
+    },
+    {
+      "name": "bonuses",
+      "requested": 1,
+      "medianMs": 91.66139999999996,
+      "p95Ms": 105.4354000000003,
+      "runs": [
+        {
+          "wallMs": 105.4354000000003,
+          "workers": 1,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 14,
+              "prunedByBound": 8,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 19.83809999999994
+            }
+          ],
+          "sampledMainHeapBytes": 13475352
+        },
+        {
+          "wallMs": 91.66139999999996,
+          "workers": 1,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 14,
+              "prunedByBound": 8,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 20.97610000000077
+            }
+          ],
+          "sampledMainHeapBytes": 13835264
+        },
+        {
+          "wallMs": 81.60990000000038,
+          "workers": 1,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 14,
+              "prunedByBound": 8,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 18.908800000000156
+            }
+          ],
+          "sampledMainHeapBytes": 14193768
+        }
+      ]
+    },
+    {
+      "name": "bonuses",
+      "requested": 2,
+      "medianMs": 95.5636000000004,
+      "p95Ms": 97.25619999999981,
+      "runs": [
+        {
+          "wallMs": 95.5636000000004,
+          "workers": 2,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 12,
+              "prunedByBound": 6,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 21.769499999999425
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 32,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 19.215700000000652
+            }
+          ],
+          "sampledMainHeapBytes": 14758576
+        },
+        {
+          "wallMs": 93.89210000000003,
+          "workers": 2,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 12,
+              "prunedByBound": 6,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 23.63289999999961
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 32,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 20.200600000000122
+            }
+          ],
+          "sampledMainHeapBytes": 8626736
+        },
+        {
+          "wallMs": 97.25619999999981,
+          "workers": 2,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 12,
+              "prunedByBound": 6,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 23.737200000000485
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 32,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 18.1890999999996
+            }
+          ],
+          "sampledMainHeapBytes": 9188512
+        }
+      ]
+    },
+    {
+      "name": "bonuses",
+      "requested": 4,
+      "medianMs": 134.60930000000008,
+      "p95Ms": 150.34950000000026,
+      "runs": [
+        {
+          "wallMs": 128.72069999999985,
+          "workers": 4,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 26.495499999999993
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.6568999999999505
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 31.99120000000039
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 32,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 23.113400000000183
+            }
+          ],
+          "sampledMainHeapBytes": 10150752
+        },
+        {
+          "wallMs": 150.34950000000026,
+          "workers": 4,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 21.836200000000645
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.5567000000000917
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 38.09699999999975
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 32,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 31.43419999999969
+            }
+          ],
+          "sampledMainHeapBytes": 11229008
+        },
+        {
+          "wallMs": 134.60930000000008,
+          "workers": 4,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 24.043799999999464
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.15520000000015
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 32.508599999999205
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 32,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 26.160499999999956
+            }
+          ],
+          "sampledMainHeapBytes": 12198104
+        }
+      ]
+    },
+    {
+      "name": "bonuses",
+      "requested": 8,
+      "medianMs": 186.8137999999999,
+      "p95Ms": 237.8090999999995,
+      "runs": [
+        {
+          "wallMs": 237.8090999999995,
+          "workers": 8,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.850999999999658
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.765599999999722
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 47.14760000000024
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 49.29859999999917
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 40.33600000000024
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.292199999999866
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 34.77019999999993
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 32.28610000000026
+            }
+          ],
+          "sampledMainHeapBytes": 13959856
+        },
+        {
+          "wallMs": 186.8137999999999,
+          "workers": 8,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3468999999995503
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.3041999999995824
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 38.673799999999574
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 35.24619999999959
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 36.16280000000006
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.5788000000002285
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 33.521600000000035
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 30.360999999999876
+            }
+          ],
+          "sampledMainHeapBytes": 8983392
+        },
+        {
+          "wallMs": 169.8688000000002,
+          "workers": 8,
+          "retained": 25,
+          "hash": "9dd06c0b40ea74562d33900e9ddf1eb542411c2254cd584063e35dd7d7d5a9ee",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.878899999999703
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.5797999999995227
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 32.916299999999865
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 31.175600000000486
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 31.883600000000115
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3974000000007436
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 29.27519999999913
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 16,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 25.849199999999655
+            }
+          ],
+          "sampledMainHeapBytes": 10769544
+        }
+      ]
+    },
+    {
+      "name": "large-owned-synthetic",
+      "requested": 1,
+      "medianMs": 115.25660000000062,
+      "p95Ms": 125.53769999999986,
+      "runs": [
+        {
+          "wallMs": 125.53769999999986,
+          "workers": 1,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 44,
+              "prunedByBound": 14,
+              "completedArmorCombos": 10,
+              "feasibleBuilds": 545,
+              "durationMs": 54.22699999999986
+            }
+          ],
+          "sampledMainHeapBytes": 11156504
+        },
+        {
+          "wallMs": 115.25660000000062,
+          "workers": 1,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 44,
+              "prunedByBound": 14,
+              "completedArmorCombos": 10,
+              "feasibleBuilds": 545,
+              "durationMs": 54.834900000000744
+            }
+          ],
+          "sampledMainHeapBytes": 11497160
+        },
+        {
+          "wallMs": 111.54180000000088,
+          "workers": 1,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 44,
+              "prunedByBound": 14,
+              "completedArmorCombos": 10,
+              "feasibleBuilds": 545,
+              "durationMs": 53.12219999999979
+            }
+          ],
+          "sampledMainHeapBytes": 11841320
+        }
+      ]
+    },
+    {
+      "name": "large-owned-synthetic",
+      "requested": 2,
+      "medianMs": 124.31340000000091,
+      "p95Ms": 127.9976000000006,
+      "runs": [
+        {
+          "wallMs": 123.9349000000002,
+          "workers": 2,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 42,
+              "prunedByBound": 12,
+              "completedArmorCombos": 10,
+              "feasibleBuilds": 45,
+              "durationMs": 60.60619999999835
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 49.384900000000926
+            }
+          ],
+          "sampledMainHeapBytes": 12517576
+        },
+        {
+          "wallMs": 124.31340000000091,
+          "workers": 2,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 42,
+              "prunedByBound": 12,
+              "completedArmorCombos": 10,
+              "feasibleBuilds": 45,
+              "durationMs": 57.68789999999899
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 52.02429999999913
+            }
+          ],
+          "sampledMainHeapBytes": 13196328
+        },
+        {
+          "wallMs": 127.9976000000006,
+          "workers": 2,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 42,
+              "prunedByBound": 12,
+              "completedArmorCombos": 10,
+              "feasibleBuilds": 45,
+              "durationMs": 61.81970000000001
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 52.790899999999965
+            }
+          ],
+          "sampledMainHeapBytes": 13874664
+        }
+      ]
+    },
+    {
+      "name": "large-owned-synthetic",
+      "requested": 4,
+      "medianMs": 169.54349999999977,
+      "p95Ms": 170.7445000000007,
+      "runs": [
+        {
+          "wallMs": 170.7445000000007,
+          "workers": 4,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 73.54759999999987
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.8783999999996013
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 8,
+              "completedArmorCombos": 9,
+              "feasibleBuilds": 39,
+              "durationMs": 84.98160000000098
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 76.44989999999962
+            }
+          ],
+          "sampledMainHeapBytes": 15080880
+        },
+        {
+          "wallMs": 157.71759999999995,
+          "workers": 4,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 76.2549999999992
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0468999999993684
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 8,
+              "completedArmorCombos": 9,
+              "feasibleBuilds": 39,
+              "durationMs": 69.9901000000009
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 61.63520000000062
+            }
+          ],
+          "sampledMainHeapBytes": 9405336
+        },
+        {
+          "wallMs": 169.54349999999977,
+          "workers": 4,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 67.9994000000006
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9729000000006636
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 8,
+              "completedArmorCombos": 9,
+              "feasibleBuilds": 39,
+              "durationMs": 73.84790000000066
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 57.643299999999726
+            }
+          ],
+          "sampledMainHeapBytes": 10616672
+        }
+      ]
+    },
+    {
+      "name": "large-owned-synthetic",
+      "requested": 8,
+      "medianMs": 230.1947999999993,
+      "p95Ms": 253.28839999999946,
+      "runs": [
+        {
+          "wallMs": 217.8744999999999,
+          "workers": 8,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3786000000000058
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.2817999999988388
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 86.42009999999937
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 83.1786000000011
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 92.47590000000127
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3476000000009662
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 81.51649999999972
+            },
+            {
+              "branchesVisited": 22,
+              "prunedByBound": 5,
+              "completedArmorCombos": 6,
+              "feasibleBuilds": 36,
+              "durationMs": 76.38819999999942
+            }
+          ],
+          "sampledMainHeapBytes": 12744152
+        },
+        {
+          "wallMs": 230.1947999999993,
+          "workers": 8,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3899000000001251
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.5697000000000116
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 88.06049999999959
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 85.28099999999904
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 93.05270000000019
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.906700000001365
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 96.83619999999974
+            },
+            {
+              "branchesVisited": 22,
+              "prunedByBound": 5,
+              "completedArmorCombos": 6,
+              "feasibleBuilds": 36,
+              "durationMs": 88.97069999999985
+            }
+          ],
+          "sampledMainHeapBytes": 14880576
+        },
+        {
+          "wallMs": 253.28839999999946,
+          "workers": 8,
+          "retained": 25,
+          "hash": "d3f013f35d1b0a25bdef61e5d55fbdb3cd7e676040b996141deee0b1cb3e3d0c",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3492000000005646
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.437900000000809
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 105.3122000000003
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 500,
+              "durationMs": 95.40809999999874
+            },
+            {
+              "branchesVisited": 24,
+              "prunedByBound": 4,
+              "completedArmorCombos": 8,
+              "feasibleBuilds": 39,
+              "durationMs": 106.95859999999993
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.913300000000163
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 97.42749999999978
+            },
+            {
+              "branchesVisited": 22,
+              "prunedByBound": 5,
+              "completedArmorCombos": 6,
+              "feasibleBuilds": 36,
+              "durationMs": 85.97600000000057
+            }
+          ],
+          "sampledMainHeapBytes": 9930632
+        }
+      ]
+    },
+    {
+      "name": "scarce-typed",
+      "requested": 1,
+      "medianMs": 81.51969999999892,
+      "p95Ms": 96.34050000000025,
+      "runs": [
+        {
+          "wallMs": 96.34050000000025,
+          "workers": 1,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 14,
+              "prunedByBound": 8,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 18.91740000000027
+            }
+          ],
+          "sampledMainHeapBytes": 10344168
+        },
+        {
+          "wallMs": 77.56730000000061,
+          "workers": 1,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 14,
+              "prunedByBound": 8,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 18.057699999999386
+            }
+          ],
+          "sampledMainHeapBytes": 10703952
+        },
+        {
+          "wallMs": 81.51969999999892,
+          "workers": 1,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 14,
+              "prunedByBound": 8,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 19.627300000000105
+            }
+          ],
+          "sampledMainHeapBytes": 11063232
+        }
+      ]
+    },
+    {
+      "name": "scarce-typed",
+      "requested": 2,
+      "medianMs": 99.27629999999954,
+      "p95Ms": 111.6234999999997,
+      "runs": [
+        {
+          "wallMs": 111.6234999999997,
+          "workers": 2,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 12,
+              "prunedByBound": 6,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 23.950800000000527
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 21.470299999999042
+            }
+          ],
+          "sampledMainHeapBytes": 11759424
+        },
+        {
+          "wallMs": 97.16150000000016,
+          "workers": 2,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 12,
+              "prunedByBound": 6,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 20.834499999999025
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 20.298000000000684
+            }
+          ],
+          "sampledMainHeapBytes": 12458696
+        },
+        {
+          "wallMs": 99.27629999999954,
+          "workers": 2,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 12,
+              "prunedByBound": 6,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 25.84690000000046
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 25.49119999999857
+            }
+          ],
+          "sampledMainHeapBytes": 13152360
+        }
+      ]
+    },
+    {
+      "name": "scarce-typed",
+      "requested": 4,
+      "medianMs": 122.27130000000034,
+      "p95Ms": 129.85289999999986,
+      "runs": [
+        {
+          "wallMs": 129.85289999999986,
+          "workers": 4,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 29.63459999999941
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.2758000000012544
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 30.016999999999825
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 30.148800000000847
+            }
+          ],
+          "sampledMainHeapBytes": 14391552
+        },
+        {
+          "wallMs": 111.95869999999923,
+          "workers": 4,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 23.392000000001644
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9033999999992375
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 25.95889999999963
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 24.329799999999523
+            }
+          ],
+          "sampledMainHeapBytes": 15640736
+        },
+        {
+          "wallMs": 122.27130000000034,
+          "workers": 4,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 28.106700000000274
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0012000000006083
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 31.923800000000483
+            },
+            {
+              "branchesVisited": 11,
+              "prunedByBound": 5,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 25.603699999999662
+            }
+          ],
+          "sampledMainHeapBytes": 9835408
+        }
+      ]
+    },
+    {
+      "name": "scarce-typed",
+      "requested": 8,
+      "medianMs": 187.00930000000153,
+      "p95Ms": 220.91660000000047,
+      "runs": [
+        {
+          "wallMs": 177.14019999999982,
+          "workers": 8,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.2001000000000204
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.153599999999642
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 32.29490000000078
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 37.85699999999997
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 35.48459999999977
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9381000000012136
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 33.73359999999957
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 33.41940000000068
+            }
+          ],
+          "sampledMainHeapBytes": 12166280
+        },
+        {
+          "wallMs": 220.91660000000047,
+          "workers": 8,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.358700000000681
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.7366999999994732
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 37.60409999999865
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 50.54670000000078
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 49.11269999999968
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.4459999999999127
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 48.203300000001036
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 45.691500000000815
+            }
+          ],
+          "sampledMainHeapBytes": 14510968
+        },
+        {
+          "wallMs": 187.00930000000153,
+          "workers": 8,
+          "retained": 25,
+          "hash": "97c572f13af9c86e2e3d672af17b4fe43f5b523c1668f5b1580101009a14451e",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0662000000011176
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.554599999999482
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 40.79480000000149
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 48.88199999999961
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 47.50550000000112
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.26929999999993
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 43.432300000000396
+            },
+            {
+              "branchesVisited": 10,
+              "prunedByBound": 4,
+              "completedArmorCombos": 1,
+              "feasibleBuilds": 187,
+              "durationMs": 37.03679999999986
+            }
+          ],
+          "sampledMainHeapBytes": 10639392
+        }
+      ]
+    },
+    {
+      "name": "impossible",
+      "requested": 1,
+      "medianMs": 116.1911999999993,
+      "p95Ms": 139.83849999999984,
+      "runs": [
+        {
+          "wallMs": 139.83849999999984,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 126,
+              "prunedByBound": 1,
+              "completedArmorCombos": 64,
+              "feasibleBuilds": 0,
+              "durationMs": 48.33979999999974
+            }
+          ],
+          "sampledMainHeapBytes": 10881352
+        },
+        {
+          "wallMs": 116.1911999999993,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 126,
+              "prunedByBound": 1,
+              "completedArmorCombos": 64,
+              "feasibleBuilds": 0,
+              "durationMs": 44.37280000000101
+            }
+          ],
+          "sampledMainHeapBytes": 11086360
+        },
+        {
+          "wallMs": 113.83319999999912,
+          "workers": 1,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 126,
+              "prunedByBound": 1,
+              "completedArmorCombos": 64,
+              "feasibleBuilds": 0,
+              "durationMs": 44.34259999999995
+            }
+          ],
+          "sampledMainHeapBytes": 11291352
+        }
+      ]
+    },
+    {
+      "name": "impossible",
+      "requested": 2,
+      "medianMs": 109.88180000000102,
+      "p95Ms": 111.5612000000001,
+      "runs": [
+        {
+          "wallMs": 111.5612000000001,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 64,
+              "prunedByBound": 1,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 33.46939999999995
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 34.149600000000646
+            }
+          ],
+          "sampledMainHeapBytes": 11696424
+        },
+        {
+          "wallMs": 109.88180000000102,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 64,
+              "prunedByBound": 1,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 34.20019999999931
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 34.54400000000169
+            }
+          ],
+          "sampledMainHeapBytes": 12101872
+        },
+        {
+          "wallMs": 109.19830000000002,
+          "workers": 2,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 64,
+              "prunedByBound": 1,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 36.71589999999924
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 36.149600000000646
+            }
+          ],
+          "sampledMainHeapBytes": 12507512
+        }
+      ]
+    },
+    {
+      "name": "impossible",
+      "requested": 4,
+      "medianMs": 133.35310000000027,
+      "p95Ms": 135.59699999999975,
+      "runs": [
+        {
+          "wallMs": 135.59699999999975,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 33.342500000000655
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.3500000000003638
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 1,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 38.06750000000102
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 39.88340000000062
+            }
+          ],
+          "sampledMainHeapBytes": 13311768
+        },
+        {
+          "wallMs": 128.96310000000085,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 31.8762999999999
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.8560000000015862
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 1,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 36.23899999999958
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 38.48409999999967
+            }
+          ],
+          "sampledMainHeapBytes": 14122752
+        },
+        {
+          "wallMs": 133.35310000000027,
+          "workers": 4,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 37.630199999999604
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9060000000008586
+            },
+            {
+              "branchesVisited": 33,
+              "prunedByBound": 1,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 36.123999999999796
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 0,
+              "durationMs": 43.566899999999805
+            }
+          ],
+          "sampledMainHeapBytes": 14938656
+        }
+      ]
+    },
+    {
+      "name": "impossible",
+      "requested": 8,
+      "medianMs": 182.17099999999846,
+      "p95Ms": 184.22460000000137,
+      "runs": [
+        {
+          "wallMs": 178.1808000000001,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.6370999999999185
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9327999999986787
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 41.07369999999901
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 44.08729999999923
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 43.249299999999494
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.009599999999409
+            },
+            {
+              "branchesVisited": 1,
+              "prunedByBound": 1,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 28.935499999999593
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 41.70889999999963
+            }
+          ],
+          "sampledMainHeapBytes": 9506448
+        },
+        {
+          "wallMs": 182.17099999999846,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.1142999999992753
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.138600000000224
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 45.04950000000099
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 42.597999999999956
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 43.28050000000076
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.9290000000000873
+            },
+            {
+              "branchesVisited": 1,
+              "prunedByBound": 1,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 30.497300000000905
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 40.16619999999966
+            }
+          ],
+          "sampledMainHeapBytes": 11115304
+        },
+        {
+          "wallMs": 184.22460000000137,
+          "workers": 8,
+          "retained": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0012000000006083
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0156999999999243
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 42.69679999999971
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 50.933100000000195
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 47.18279999999868
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 4.24120000000039
+            },
+            {
+              "branchesVisited": 1,
+              "prunedByBound": 1,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 37.94290000000001
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 0,
+              "durationMs": 45.41899999999987
+            }
+          ],
+          "sampledMainHeapBytes": 12732608
+        }
+      ]
+    },
+    {
+      "name": "near-miss",
+      "requested": 1,
+      "medianMs": 107.90509999999995,
+      "p95Ms": 122.78729999999996,
+      "runs": [
+        {
+          "wallMs": 122.78729999999996,
+          "workers": 1,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 156,
+              "prunedByBound": 0,
+              "completedArmorCombos": 80,
+              "feasibleBuilds": 160,
+              "durationMs": 49.22060000000056
+            }
+          ],
+          "sampledMainHeapBytes": 13102504
+        },
+        {
+          "wallMs": 103.41539999999986,
+          "workers": 1,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 156,
+              "prunedByBound": 0,
+              "completedArmorCombos": 80,
+              "feasibleBuilds": 160,
+              "durationMs": 44.80630000000019
+            }
+          ],
+          "sampledMainHeapBytes": 13437088
+        },
+        {
+          "wallMs": 107.90509999999995,
+          "workers": 1,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 156,
+              "prunedByBound": 0,
+              "completedArmorCombos": 80,
+              "feasibleBuilds": 160,
+              "durationMs": 49.530800000000454
+            }
+          ],
+          "sampledMainHeapBytes": 13774352
+        }
+      ]
+    },
+    {
+      "name": "near-miss",
+      "requested": 2,
+      "medianMs": 107.39199999999983,
+      "p95Ms": 116.10349999999926,
+      "runs": [
+        {
+          "wallMs": 107.39199999999983,
+          "workers": 2,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 94,
+              "prunedByBound": 0,
+              "completedArmorCombos": 48,
+              "feasibleBuilds": 96,
+              "durationMs": 41.731299999999464
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 35.667600000000675
+            }
+          ],
+          "sampledMainHeapBytes": 14414856
+        },
+        {
+          "wallMs": 107.02300000000105,
+          "workers": 2,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 94,
+              "prunedByBound": 0,
+              "completedArmorCombos": 48,
+              "feasibleBuilds": 96,
+              "durationMs": 42.507400000000416
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 36.59560000000056
+            }
+          ],
+          "sampledMainHeapBytes": 15053968
+        },
+        {
+          "wallMs": 116.10349999999926,
+          "workers": 2,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 94,
+              "prunedByBound": 0,
+              "completedArmorCombos": 48,
+              "feasibleBuilds": 96,
+              "durationMs": 43.345500000001266
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 37.24830000000111
+            }
+          ],
+          "sampledMainHeapBytes": 15693728
+        }
+      ]
+    },
+    {
+      "name": "near-miss",
+      "requested": 4,
+      "medianMs": 133.36549999999988,
+      "p95Ms": 137.09270000000106,
+      "runs": [
+        {
+          "wallMs": 137.09270000000106,
+          "workers": 4,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 37.53889999999956
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 0.8438999999998487
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 45.985899999999674
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 45.97449999999844
+            }
+          ],
+          "sampledMainHeapBytes": 10213712
+        },
+        {
+          "wallMs": 133.36549999999988,
+          "workers": 4,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 35.685999999999694
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.016700000000128
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 46.60620000000017
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 44.374699999998484
+            }
+          ],
+          "sampledMainHeapBytes": 11371936
+        },
+        {
+          "wallMs": 132.053100000001,
+          "workers": 4,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 29.96219999999994
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0090999999993073
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 44.47940000000017
+            },
+            {
+              "branchesVisited": 63,
+              "prunedByBound": 0,
+              "completedArmorCombos": 32,
+              "feasibleBuilds": 64,
+              "durationMs": 40.59990000000107
+            }
+          ],
+          "sampledMainHeapBytes": 12530272
+        }
+      ]
+    },
+    {
+      "name": "near-miss",
+      "requested": 8,
+      "medianMs": 180.02740000000085,
+      "p95Ms": 192.72119999999995,
+      "runs": [
+        {
+          "wallMs": 175.60440000000017,
+          "workers": 8,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.1847999999990861
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.906699999999546
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 44.90060000000085
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 48.41469999999936
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 46.71719999999914
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.038700000000972
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 44.08179999999993
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 43.36540000000059
+            }
+          ],
+          "sampledMainHeapBytes": 14674304
+        },
+        {
+          "wallMs": 180.02740000000085,
+          "workers": 8,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.5440999999991618
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.45470000000023
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 47.46350000000166
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 46.95480000000134
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 46.96439999999893
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.6037999999989552
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 45.359300000000076
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 46.67950000000019
+            }
+          ],
+          "sampledMainHeapBytes": 10822072
+        },
+        {
+          "wallMs": 192.72119999999995,
+          "workers": 8,
+          "retained": 25,
+          "hash": "eb548f57d902261656f80b5417ed0eb0e162cd6cd4ae8ba43b3a29e2396846d9",
+          "stats": [
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.0596000000005006
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 2.4354999999995925
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 50.759799999999814
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 48.492999999998574
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 48.63140000000021
+            },
+            {
+              "branchesVisited": 0,
+              "prunedByBound": 0,
+              "completedArmorCombos": 0,
+              "feasibleBuilds": 0,
+              "durationMs": 1.4683999999997468
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 45.86540000000059
+            },
+            {
+              "branchesVisited": 32,
+              "prunedByBound": 0,
+              "completedArmorCombos": 16,
+              "feasibleBuilds": 32,
+              "durationMs": 44.72359999999935
+            }
+          ],
+          "sampledMainHeapBytes": 12979512
+        }
+      ]
+    }
+  ]
+}

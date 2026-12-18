@@ -1,43 +1,72 @@
 # Benchmark and data reports
 
-The table below is historical and predates the shared-bonus correctness fix. See [audited browser measurements](browser-audited.json) and [acceptance audit](../ACCEPTANCE_AUDIT.md) for current results and comparison limits.
+## Current browser comparison
 
-## Browser comparison
+Three repetitions per case on Windows, Ryzen 7 7800X3D, Node 20.19.6 and Chromium 156. The frozen dataset hash is recorded in each JSON report. Worker counts are requested maxima in the current application.
 
-Milliseconds, median of three runs. The last column is the after p95. The frozen dataset hash and machine details are in the JSON reports. These measurements precede the final selection and progress-display fixes.
+| Case | Maximum workers | Baseline median ms | Final median ms | Final p95 ms |
+| --- | --- | --- | --- | --- |
+| comfort | 1 | 118.8 | 87.3 | 87.6 |
+| comfort | 2 | 112.0 | 90.3 | 94.9 |
+| comfort | 4 | 122.7 | 111.2 | 127.1 |
+| comfort | 8 | 117.2 | 127.8 | 141.6 |
+| combined | 1 | 10606.2 | 7853.5 | 8362.0 |
+| combined | 2 | 9567.8 | 5437.3 | 5513.5 |
+| combined | 4 | 5246.3 | 3697.5 | 3774.2 |
+| combined | 8 | 5543.8 | 3519.3 | 3570.0 |
+| comfort-mobile-emulation | 1 | 251.5 | 207.4 | 215.3 |
+| comfort-mobile-emulation | 2 | 219.7 | 258.1 | 273.3 |
 
-| Case | Workers requested | Before median | After median | After p95 |
-| --- | ---: | ---: | ---: | ---: |
-| comfort | 1 | 118.8 | 55.3 | 71.9 |
-| comfort | 2 | 112.0 | 64.4 | 66.0 |
-| comfort | 4 | 122.7 | 64.9 | 81.6 |
-| comfort | 8 | 117.2 | 99.6 | 101.0 |
-| combined | 1 | 10606.2 | 5874.8 | 6118.2 |
-| combined | 2 | 9567.8 | 4846.2 | 4924.4 |
-| combined | 4 | 5246.3 | 2354.4 | 2836.1 |
-| combined | 8 | 5543.8 | 1596.0 | 2027.7 |
-| comfort-mobile-emulation | 1 | 251.5 | 123.3 | 139.7 |
-| comfort-mobile-emulation | 2 | 219.7 | 129.3 | 137.5 |
+The historical baseline predates the shared-bonus correction. Fingerprints match for the three single-process cases, not necessarily for mixed bonus variants. The final browser run uses the production build after the reviewed-data controller extraction and armor-rank guard.
 
-Chromium ran on Windows with a Ryzen 7 7800X3D. Mobile uses touch emulation and 4× CPU throttling on the same desktop. Browser wall time includes UI and worker startup. Separate render time and transfer time were unavailable. First-message latency combines startup and transfer. Heap samples are not peak memory. The reports do not establish performance on physical phones.
+Browser wall time includes worker startup and rendering. `postMessageMs` measures synchronous dispatch, and `renderSettleMs` measures two frames after status mutation. First-message latency combines startup and transfer. Heap samples are not total peak memory. Mobile uses 4× CPU throttling and touch emulation on the same desktop.
 
-## Solver and feature matrix
+Short searches with a high worker maximum can regress. Delayed scaling avoids unnecessary worker creation for many short runs; task partitioning still adds overhead. The benchmark records actual worker counts.
 
-The solver baseline and after reports use the same frozen input. The feature matrix uses eight heads and two pieces per other armor kind, with synthetic owned IDs and a synthetic dual-skill jewel. It runs three repetitions at 1/2/4/8 Node worker threads. Its bounded pools are intended for correctness and overhead checks, not full-game throughput claims. Candidate groups are merged using the production comparator. Worker startup and transfer are included. Reports record worker stats and sampled main-thread heap. Cold OS cache and total peak memory were not measured.
+## Additional evidence
 
-Run from the repository root
+- `solver-final.json` compares three single-process cases on the frozen dataset.
+- `browser-features.json` covers 14 bounded browser scenarios, including 20 edit/cancel cycles with heap samples, ultrawide and throttled mobile. Visible result fingerprints matched across worker counts. The combined and eight-target bounded fixtures found no builds.
+- `feature-matrix.json` covers eleven bounded Node worker scenarios at 1/2/4/8 workers. Synthetic owned rolls and a dual-skill jewel are labeled. All per-scenario fingerprints matched across worker counts.
+- `solver-profile.json` samples Node allocations at 32 KiB intervals. The profiler changes runtime and reports process-lifetime maximum RSS.
+- `mhdb-raw-schema.json` and `raw-schema-diff.json` record the live raw field-shape baseline and comparison. Schema comparison does not detect gameplay changes.
 
+## Bounded feature comparison
 
-npm run bench:features
-npm run bench:matrix -- benchmarks/mhdb-en-frozen.json reports/solver-current.json 3
-npm run bench:browser -- dist benchmarks/mhdb-en-frozen.json reports/browser-current.json 3
-npm run data:check -- benchmarks/mhdb-en-frozen.json
+The [original solver](feature-baseline.json) and [current solver](feature-matrix.json) use the same frozen input and bounded partitions. The table gives medians of three runs including Node worker startup and transfer. Full 1/2/4/8-worker measurements are in the JSON files. The original solver lacks weighted breakpoints, replacement ranking and diversity, so those baselines are unavailable. Bonus, typed-jewel and talisman semantics may differ between versions. These timings do not establish equivalent results.
 
+| Scenario | 1 worker before / after ms | 4 workers before / after ms |
+| --- | --- | --- |
+| simple | 108.9 / 90.2 | 141.5 / 122.8 |
+| combined | 110.2 / 70.2 | 150.8 / 105.8 |
+| eight-targets | 140.6 / 76.8 | 205.0 / 115.1 |
+| weighted-breakpoints | Unavailable / 118.0 | Unavailable / 145.7 |
+| bonuses | 91.7 / 77.8 | 134.6 / 123.4 |
+| large-owned-synthetic | 115.3 / 115.7 | 169.5 / 127.4 |
+| scarce-typed | 81.5 / 77.7 | 122.3 / 126.3 |
+| locks-ownership | Unavailable / 79.4 | Unavailable / 121.7 |
+| impossible | 116.2 / 71.0 | 133.4 / 107.4 |
+| near-miss | 107.9 / 103.7 | 133.4 / 128.0 |
+| diverse | Unavailable / 127.3 | Unavailable / 144.9 |
 
-Build before the browser benchmark. Run the same commands against the original checkout for new comparisons. Browser runs currently cover comfort and combined searches and mobile comfort. Feature cases use Node threads, so browser-specific feature timing and repeated-edit memory profiling remain unverified. Different candidate universes and discovery modes cannot be compared as equivalent strict top-K searches.
+## Reproduce
 
-## Data
+    npm run build
+    npm run bench:matrix -- benchmarks/mhdb-en-frozen.json reports/solver-current.json 3
+    npm run bench:browser -- dist benchmarks/mhdb-en-frozen.json reports/browser-current.json 3
+    npm run bench:features
+    $env:WILDS_BENCH_BASELINE = "18955e5"
+    npm run bench:features -- benchmarks/mhdb-en-frozen.json reports/feature-baseline.json
+    Remove-Item Env:WILDS_BENCH_BASELINE
+    $env:WILDS_BROWSER_FEATURES = "1"
+    npm run bench:browser -- dist benchmarks/mhdb-en-frozen.json reports/browser-features.json 3
+    Remove-Item Env:WILDS_BROWSER_FEATURES
+    npm run profile:solver
+    npm run data:check -- benchmarks/mhdb-en-frozen.json
+    npm run data:schema -- reports/raw-schema-diff.json
 
-The MHDB snapshot is dated 2026-04-15T01:28:18+00:00. See [data-coverage.json](data-coverage.json) for counts, hashes and limits. MHDB is the source of normalized equipment data. Its public project describes the API as a work in progress. Redistribution permission for the game-derived snapshot has not been independently established. Confirm permission before publishing the snapshot; use a locally obtained cache if permission is unavailable.
+Live checks require network access. The weekly workflow creates review artifacts and never promotes data automatically. `--record` deliberately replaces the raw schema baseline and should be used only after review.
 
-The newer 1.043 announcement requires review before claiming patch coverage. The weekly data-review workflow compares normalized records and creates artifacts for manual review. It never promotes a candidate automatically. Check schema, gameplay changes and legal roll tables against authoritative sources before updating coverage claims.
+## Data limitations
+
+The English snapshot and benchmark fixture derive from MHDB database 2026-04-15. See [coverage](data-coverage.json) for hashes and counts. Redistribution permission and full game patch coverage remain unverified. Reviewed tables require independent source validation. Physical devices, assistive technology and complete game-specific legal-roll data remain external verification needs.

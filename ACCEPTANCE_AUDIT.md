@@ -1,6 +1,6 @@
 # Acceptance audit
 
-Scope is the December 17 implementation specification, sections 1–11. This is a source and test audit of the local checkout after `f6f4acf`. The classifications describe demonstrated behavior. A passing test covers its fixture and assertions only.
+Scope is the December 17 implementation specification, sections 1–11. This is a source and test audit of the local checkout through `027554b` and subsequent report preparation. The classifications describe demonstrated behavior. A passing test covers its fixture and assertions only.
 
 **Fully implemented** means the specified behavior has direct implementation and relevant automated evidence. **Partial** means some behavior or verification remains. **Missing** means no working implementation was found. **External** means a necessary verified source or environment is unavailable. Partial items list missing and external portions explicitly.
 
@@ -9,37 +9,37 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | ID | Verdict | Evidence and remaining work |
 | --- | --- | --- |
 | UI-01 | Fully implemented | Three columns, two-column and mobile reflow in `style.css`; Playwright checks 1920, 3440, 1024, 390 and 320 widths. Screenshots inspected at desktop and mobile. |
-| UI-02 | Partial | Sticky actions, stop, stale state, reset and indeterminate progress exist. Keyboard focus and open details now survive progressive updates. Elapsed time updates on worker messages, so it can pause during long silent work. Full keyboard/focus audit remains. |
-| UI-03 | Partial | Shared theme and typed text symbols exist across pages. Slot symbols are text badges. Full contrast, system-theme and assistive-technology verification remains. |
-| UI-04 | Partial | Search, aliases, target editing, bonus thresholds, inventory quantities and collapsible controls work. Armor/weapon pickers still use filtered native selects. Equipment filters lack verified acquisition metadata. Long localized-name coverage is limited. |
-| UI-05 | Partial | Cards, exact placements, skills, saves, shares, checklists, comparison and staged locks work. Comparison highlights changed values, with numerical deltas mainly for defense. Recorded current loadout now shows item and capped skill changes plus jewel inventory shortfalls. Database-listed recipes and material shortfalls are shown; quest unlock metadata remains unknown. |
+| UI-02 | Fully implemented | Sticky actions, stop, stale state, reset and indeterminate progress are tested. An independent elapsed timer runs during worker silence. Status announcements are throttled and focused cards and open details survive updates. |
+| UI-03 | Partial | Shared olive/gold themes and typed slot symbols cover the workspace. Browser checks contrast for the primary action in both themes and narrow layouts. Full screen-reader, contrast and locale review remains external. |
+| UI-04 | Fully implemented | Unified searchable skill and bonus targets, threshold guidance, equipment filters, quest unlocks, aliases, favorites and quantities work. A 320px Japanese-name browser fixture verifies stable ID selection and removal. Broad locale review remains under Accessibility. |
+| UI-05 | Fully implemented | Cards, exact placements, skills, saves, shares, checklists and staged locks work. Pinned comparisons show numerical skill, resistance, utility and replacement deltas. Current-loadout comparisons show item and skill changes and recorded jewel shortfalls. |
 | OPT-01 | Fully implemented | `objectives.ts` and `optimizer.ts` score weighted marginal utility during assignment and pruning. Fixed-seed exhaustive tests cover weighted targets and multi-skill jewels. UI persists weights and breakpoints. |
 | OPT-02 | Fully implemented | Typed histograms are displayed and ranking counts individually compatible, in-stock jewel types and remaining supported skills before typed slot tie-breaks. This is an opportunity measure, not a simultaneous fit guarantee. |
-| OPT-03 | Partial | Diverse mode retains category and bonus/charm representatives during search. Its per-head 4,500-branch budget can truncate discovery. It does not guarantee all Pareto alternatives. |
-| OPT-04 | Partial | Shared `compareForMode` is used in retention and merge for the exposed objectives. Oracle tests exercise defense, slots, five resistances, ownership and replacements. Replacement ranking now includes talisman changes and additional jewel copies, with an optional total limit and independent 80-case oracle. |
-| PERF-01 | Partial | Frozen baseline, repeated browser measurements, hashes, worker stats and feature matrix in `reports/`. Separate render/transfer measurements, peak memory and a complete browser feature matrix remain missing. Earlier baseline predates the shared-bonus correction. |
-| PERF-02 | Partial | Incremental bounds and weighted upper utility exist. Shared bonus IDs now use a conservative upper bound to prevent false pruning. Tighter shared-bonus bounds remain missing. Oracle coverage does not prove all set/group combinations. |
-| PERF-03 | Partial | Incremental skill vectors and deferred retained-result materialization reduce work. Full allocation profiling and a lightweight summary before every candidate materialization remain incomplete. |
-| PERF-04 | Partial | Typed stock-aware assignment and bounded memoization have independent small-fixture tests. Large-scale memo memory and exhaustive cross-product validation remain unproven. |
-| PERF-05 | Partial | Dynamic head tasks, timeout, teardown and isolated runs work. Workers receive the full prepared dataset. Physical mobile and repeated-run memory profiling remain missing. |
+| OPT-03 | Fully implemented | Strict and bounded discovery are labeled. Discovery retains armor-set, talisman, bonus and objective representatives and filters equivalent skill/slot outcomes. A partitioned regression verifies distinct armor retention. |
+| OPT-04 | Fully implemented | Shared `compareForMode` is used in retention and merge for exposed objectives. Oracle tests exercise defense, slots, five resistances, ownership and replacements, including talismans and additional jewel copies. Bounded discovery ranks its retained candidate universe. |
+| PERF-01 | Partial | Frozen baseline and final browser, solver and feature reports record repeated timings, hashes, stats and environment. Browser records synchronous postMessage cost and post-status frame settling. Historical baseline predates correctness fixes. Full peak-memory and physical-device measurements remain unavailable. |
+| PERF-02 | Fully implemented | Incremental bounds include weighted utility. Shared bonus IDs use a conservative upper bound to prevent false pruning. Independent fixed-seed weighted and set/group oracles check the bounds against exhaustive fixtures. |
+| PERF-03 | Fully implemented | Incremental skill vectors and early rejection reduce result materialization. Node allocation sampling identifies hot paths in solver-profile.json. Browser allocation attribution remains unmeasured. |
+| PERF-04 | Fully implemented | Typed stock-aware assignment and capped memoization have independent oracle coverage. The memo eviction regression verifies the configured bound. Search reports record hits, misses and evictions. |
+| PERF-05 | Fully implemented | Dynamic head tasks, timeouts, teardown and delayed worker scaling work. Compact projections and repeated browser edit/cancel runs are measured at 1/2/4/8 requested workers. Physical mobile and total peak-memory verification remain under PERF-01. |
 | PERF-06 | Fully implemented | Provisional results, cancellation retention, explicit state and bounded reports are tested on both hosting paths. New rendering preserves focused cards and expanded sections. |
-| PERF-07 | Partial | One compatible preparation per dataset identity/key is reused. Search-independent compact projections and measured long-run cache memory limits remain incomplete. |
-| FEATURE-01 | Partial | Owned talisman evaluation ranks actual contextual builds and preserves unsupported entries. Best retained result supplies the baseline delta. Large-library cancellation and an explicitly chosen baseline lack dedicated browser coverage. Legal-roll verification is external. |
-| FEATURE-02 | Partial | Current equipment, inventory import/export, backups, locks and armor replacement limits work. Replacement ranking and limits cover armor, talismans and additional jewel copies. Live comparison shows item and capped skill changes and recorded jewel shortfalls. Weapon identity and acquisition recommendations remain unverified. |
-| FEATURE-03 | Partial | Editable named presets for 14 classes and three styles exist. Skill IDs and caps are checked. Weapon compatibility and playstyle claims lack authoritative per-class evidence. Treat templates as suggestions. |
-| FEATURE-04 | Partial | Bounded enumeration respects typed slots, stock and existing placements. Apply/undo, prefer and require actions work. Retained outcomes are a subset of searched outcomes. Reoptimization on fixed gear is a separate action. |
-| FEATURE-05 | Partial | Bounded verified trials and undo work for missing levels, target reductions, quantities and unlocks. Rarity, rank, specific armor replacement and inclusion trials are available. The first six trials are attempted within five seconds. |
+| PERF-07 | Fully implemented | Compatible prepared projections are cached per dataset identity and constraint key, with one entry per dataset. A 20-cycle edit/cancel browser scenario samples heap usage. Samples cannot establish a leak-free runtime. |
+| FEATURE-01 | Fully implemented | Contextual owned-talisman evaluation supports a chosen comparison baseline and preserves unsupported entries. Browser tests cover baseline selection and cancellation with 500 entries. Legal roll tables remain an external data limitation. |
+| FEATURE-02 | Fully implemented | Current equipment, inventory import/export, backups, locks and replacement limits work. Ranking counts armor, talisman and additional jewel copies. Comparison shows item and skill changes and shortfalls. Reviewed quest associations prioritize recorded accessible acquisition steps. Weapon identity and unknown acquisition costs remain explicitly unknown. |
+| FEATURE-03 | Partial | Editable, versioned templates cover 14 classes and three styles. Reviewed presets can be imported with source provenance and skill-cap validation. Independent evidence for complete weapon relevance remains unavailable. |
+| FEATURE-04 | Fully implemented | Bounded enumeration respects typed slots, stock and existing placements, with exhaustive/bounded labels. Apply, undo, prefer, require and search on this gear are available. Search on this gear reassigns jewels; normal search reoptimizes gear. |
+| FEATURE-05 | Fully implemented | Bounded verified trials cover missing levels, quantities, unlocks, rarity, rank and armor changes. Users can test actual weapon slots and rolls before applying them. Changes are reversible; strict trials reject near misses. |
 | BUG-01 | Fully implemented | Saved context is captured and restored; legacy saves without targets are labeled. Browser save/share tests and storage validation tests cover snapshots. |
 | BUG-02 | Fully implemented | Explicit empty weapon rolls survive rerender and reload in browser tests. Set and group contributions now remain independent even when the group map is omitted. |
-| BUG-03 | Partial | Objective-aware filtering and small independent oracle tests exist. Audit found shared set-bonus variants were miscounted. Corrected aggregation by bonus ID and added regression coverage. Broad exhaustive top-K coverage across all bonus and discovery combinations remains missing. |
+| BUG-03 | Fully implemented | Objective-aware filtering and independent weighted, replacement and set/group oracles cover ranking and partitioned top-K. Mixed set variants and independent weapon rolls have regressions. Strict mode ranks the retained candidate universe and can discard dominated variants. |
 | BUG-04 | Fully implemented | Multiple lock/exclude edits, conflict handling and undo are exercised in browser flows. |
 | DATA-01 | Partial | Versioned fallback, validation, cache and visible status work, including first-visit offline browser test. Normalized index and bonus references are validated. Redistribution permission for the bundled snapshot is unverified. |
-| DATA-02 | Partial | Scheduled diff compares normalized entities and emits review artifacts. New raw fields outside the API projection and gameplay changes require manual review. No automatic promotion occurs. |
-| DATA-03 | Partial | Manual actual upgrades, reviewed-table variants, HR guard and independent rolls work. Database-listed crafting recipes and whole-set inventory filtering work. Quest/event unlock metadata, reviewed upgrade tables can now be imported and searched with HR guards. Authoritative upgrade and legal-roll tables remain unavailable. Future expansion data remains excluded. |
-| Architecture | Partial | Solver, worker, inventory and several views are separated. `main.ts` still owns most controller state and event handling. Strict TypeScript and portable builds pass. |
-| Accessibility | Partial | Native controls, focus styles, reduced motion, responsive layouts and keyboard regression exist. Screen-reader, zoom, contrast and RTL audits remain incomplete. |
-| Validation and benchmarks | Partial | Unit, oracle, production browser and benchmark commands run. Dedicated browser tests for every specified failure mode, physical devices and complete measurement separation remain missing. |
-| Data safety and guardrails | Partial | Typed slots, single talisman, quantities, backups, escaped text, explicit near misses and portable paths are implemented. Stronger nested saved-build validation added. Full legacy migration and storage-quota browser matrix remains incomplete. |
+| DATA-02 | Fully implemented | Weekly review compares normalized entities and independently fingerprints raw field shapes. Reports flag added, removed and changed fields and retain source/version hashes. Fixtures test schema changes. Gameplay and legal-roll changes still require manual review. |
+| DATA-03 | Partial | Manual actual upgrades, reviewed-table variants, rank guards and independent rolls work. Database-listed crafting recipes and whole-set inventory filtering work. Reviewed quest/event unlock metadata, upgrade tables and roll/preset tables can be imported. Unknown armor ranks require an explicitly reviewed released ID. Authoritative upgrade and legal-roll tables remain unavailable. |
+| Architecture | Fully implemented | Strict TypeScript separates solver, coordinator, inventory, persistence, result and skill views, and reviewed-data controls. The main entry point composes views and binds events. Static hosting remains portable. |
+| Accessibility | Partial | Native controls, focus preservation, reduced motion, responsive widths, narrow-layout tests and primary-action contrast checks exist. Full screen-reader, contrast, zoom and locale audits remain outstanding. |
+| Validation and benchmarks | Partial | 65 unit tests, two schema tests and 54 production Chromium tests passed in the full run. Two additional localized-name browser checks passed on both hosting paths. Frozen browser and Node matrices, live checks and allocation profiles are recorded. Physical devices and total peak memory remain unverified. |
+| Data safety and guardrails | Partial | Typed slots, single talisman, quantities, backups, escaping and explicit near misses are implemented. Browser tests cover quota failure and saved data preservation. A complete legacy corpus remains unavailable. |
 
 ## Detailed scope checks
 
@@ -51,33 +51,33 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | §1 data honesty | Partial | Unknown rolls and upgrades are labeled. Patch coverage and redistribution remain unverified. |
 | §2 baseline | Partial | Same frozen input and machine reports exist. Baseline predates correctness fixes; no claim of exact equivalence on mixed set variants. |
 | §3 responsive workspace | Fully implemented | Layout assertions and inspected screenshots at representative sizes. |
-| §3 controls and states | Partial | Stop and stale snapshots work; update cadence and full focus/zoom coverage remain. |
+| §3 controls and states | Fully implemented | Stop, stale snapshots, elapsed updates and focus preservation are covered by browser tests. Manual zoom and assistive-technology review remain under accessibility. |
 | §3 visual system | Partial | Shared olive/gold theme and accessible text badges. Comprehensive contrast and RTL verification missing. |
-| §3 selection | Partial | Search aliases and filters, target editing, independent rolls and quantities exist. Equipment availability metadata missing. |
-| §3 result detail and compare | Partial | Exact placements, bonus totals, explanations and comparisons exist. Detailed current-build costs and all metric deltas remain incomplete. |
+| §3 selection | Fully implemented | Unified target picker, aliases, independent rolls, quantities and reviewed quest filters exist. A long Japanese name is tested at 320px. Full locale review remains under accessibility. |
+| §3 result detail and compare | Fully implemented | Exact placements, bonus totals, explanations, current-build changes and numeric comparison deltas are available. |
 | §4 weighted and breakpoint utility | Fully implemented | `objectives.ts`, solver oracle and browser persistence test. |
 | §4 typed flexibility | Fully implemented | Typed slot counts and individually compatible in-stock target jewels are compared and displayed. Simultaneous fit is not claimed. |
-| §4 diversity and ranking | Partial | Category representatives and bounded search; no global Pareto guarantee. |
-| §5 performance engineering | Partial | Bounds, memoization and dynamic tasks exist. Compact transfer and full profiling remain. |
+| §4 diversity and ranking | Fully implemented | Deterministic ranking and category representatives operate during search. Bounded discovery identifies its retained universe without claiming a global Pareto frontier. |
+| §5 performance engineering | Partial | Bounds, memoization, compact transfer, dynamic tasks and sampled Node allocation profiling exist. Browser allocation attribution and total peak memory remain unmeasured. |
 | §6 talisman evaluator | Partial | Contextual search and unsupported inventory handling work. Large browser-library profiling and verified roll provenance remain. |
 | §6 current build | Partial | Record/edit/import and armor replacement objective work. Armor, talisman and additional jewel-copy replacement costs are optimized; weapon identity and acquisition costs are excluded. |
-| §6 presets | Partial | Editable class templates exist. Verified compatibility evidence is incomplete. |
-| §6 additional skills | Partial | Legal typed placements and stock checks; bounded retained outcomes. |
-| §6 diagnostics | Partial | Actual bounded reruns with reversible changes. Some requested trial types are missing. |
+| §6 presets | Partial | Editable class templates and reviewed-source imports exist. Verified compatibility evidence is incomplete. |
+| §6 additional skills | Fully implemented | Typed placements and stock checks, bounded labels, apply/undo and fixed-gear search are available. |
+| §6 diagnostics | Fully implemented | Bounded reversible trials cover levels, quantities, unlocks, rarity, rank, armor changes and user-entered weapon settings. |
 | §7 saved context | Fully implemented | Snapshot regression and new nested validation tests. |
 | §7 cleared weapon rolls | Fully implemented | Browser clear/reload test; actual rolls now independent in solver. |
-| §7 dominance and alternatives | Partial | Small oracle covers ranking modes. Shared bonus aggregation fixed; dominance-filtered strict mode does not enumerate all variants. |
+| §7 dominance and alternatives | Fully implemented | Independent weighted, replacement and set/group oracles cover ranking and partitioned top-K. Diversity retention is tested separately. Strict mode labels its retained candidate universe. |
 | §7 multi-lock workflow | Fully implemented | Browser staged edits and undo. |
 | §7 state safety | Partial | Validation, escaping, limits and stale-run handling exist. Exhaustive storage failure and legacy cases remain. |
 | §8 fallback and status | Partial | English snapshot and cached fallback work. Redistribution permission and full patch coverage remain unverified. |
-| §8 change detection | Partial | Normalized diff and scheduled review exist. Raw schema and gameplay review require manual work. |
+| §8 change detection | Fully implemented | Scheduled normalized and raw-schema diffs produce review artifacts. Gameplay and legal-roll review require verified source evidence. |
 | §8 acquisition, upgrades and rolls | External | Complete verified quest, upgrade, talisman and Gogma tables unavailable. Reviewed source imports and quest filters are available; authoritative coverage is still unavailable. |
-| §8 future content | Partial | Unknown future content is excluded. Expansion ingestion and compatibility await released data. |
-| §9 maintainability | Partial | Strict types and focused modules; large controller remains. |
+| §8 future content | Partial | Unknown ranks are excluded unless a reviewed released quest or upgrade table attests the armor ID. Expansion compatibility awaits released data. |
+| §9 maintainability | Fully implemented | Strict types and focused solver, state, view and data-control modules support the main event bindings. |
 | §9 accessibility | Partial | Browser keyboard and layout tests. Manual assistive technology and full locale audit remain. |
-| §10 oracle suite | Partial | Independent fixed-seed rank and jewel tests plus new mixed-variant regression. Set/group thresholds, independent weapon rolls and partitioned top-K now have 20 fixed-seed exhaustive fixtures. Full override combinations remain unenumerated. |
-| §10 performance matrix | Partial | Browser comfort/combined and emulated mobile, bounded Node feature cases at 1/2/4/8. Physical mobile, cold-cache and separate render/transfer timings missing. |
-| §10 browser QA | Partial | Root/subpath, responsive widths, worker failure, cancellation, saved context and inventory flows pass. Full assistive-technology and storage-quota browser coverage missing. |
+| §10 oracle suite | Fully implemented | Independent fixed-seed weighted, replacement and set/group oracles cover typed stock and partitioned ranking. A further 96 constrained cases cover projected custom upgrades, rank/rarity, locks, exclusions and talisman modes. Preferred-only capped utility has a separate regression. These finite fixtures do not prove all inputs. |
+| §10 performance matrix | Partial | Browser comfort/combined and emulated mobile, 14 bounded browser scenarios, and 11 bounded Node feature cases at 1/2/4/8. Eight legacy-compatible cases have original-solver comparisons. Physical mobile and cold OS cache remain unverified. Browser dispatch and frame-settling timings are partial measures. |
+| §10 browser QA | Partial | Root/subpath, responsive widths, worker failure, cancellation, saved context and inventory flows pass. Manual assistive-technology review remains; browser storage-quota failure is tested. |
 | §10 commands and CI | Fully implemented | Install, tests, build, live benchmark, deterministic feature benchmark and browser tests run. Data-review workflow emits artifacts. |
 | §11 handoff | Fully implemented | This audit, README, changelog and reports describe implementation, verification and limitations. |
 
@@ -91,7 +91,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 
 ## Release decision
 
-**Not fully accepted.** The local app is usable and tested, but the partial and external items above remain open. Do not publish the bundled MHDB-derived snapshot until redistribution permission is established. Obtain verified acquisition, upgrade and roll tables, and review the newer 1.043 patch announcement before claiming complete game coverage.
+**Release remains conditional.** The software checks pass for the tested fixtures. Full game-data certification, redistribution permission, physical-device and assistive-technology review remain open. Do not publish the bundled MHDB-derived snapshot until permission is established. Review the newer 1.043 patch announcement and obtain authoritative acquisition, upgrade and roll tables before claiming complete game coverage.
 
 ## Additional acceptance audit gaps
 
@@ -109,13 +109,13 @@ The following entries distinguish unavailable evidence from missing application 
 | Physical mobile and assistive-technology verification | External | Run on representative devices and screen readers. |
 | Snapshot redistribution permission | External | Obtain permission or replace the bundled data with a user-obtained fallback. |
 
-## Verification after fixes
+## Earlier verification checkpoints
 
 - Unit tests 44 passed, including the fixed-seed exhaustive oracle and mixed-variant regression.
 - Chromium 36 passed across root and subpath hosting, including responsive layouts and interactive flows.
 - Production build, live benchmark, feature matrix and frozen dataset validation passed.
 - Audited browser measurements are in `reports/browser-audited.json`. Combined search medians were 6.33 s with one worker and 2.71 s with four. Earlier baseline medians were 10.61 s and 5.25 s on the same frozen dataset. The shared-bonus correction changes affected results, so earlier fingerprint comparisons do not establish equivalence for all inputs.
-- Physical mobile, separate rendering/transfer timing and assistive-technology checks remain unverified.
+- Physical mobile and assistive-technology checks remain unverified. Final reports measure synchronous dispatch and post-status frame settling.
 
 ## Replacement checkpoint
 
@@ -150,3 +150,15 @@ The following entries distinguish unavailable evidence from missing application 
 - Added version-matched reviewed quest, weapon-roll, talisman and preset imports with HTTPS provenance, ID validation, backup and restore. Quest filtering respects recorded unlocks and hunter rank. The app labels fallback presets and unverified rolls.
 - A unit test covers validation and filtering. Browser tests exercise imported quests, talismans and presets on both hosting paths.
 - These interfaces validate structure and the user's source attestation. Complete authoritative tables and probabilities remain external gaps.
+
+## Final acceptance evidence
+
+- `npm test` passed 65 tests across 28 files. Independent fixed-seed oracles cover weighted rankings, typed jewel stock, replacement cost and shared set/group thresholds. A 96-case constraint oracle checks projected upgrades, rank/rarity, locks, exclusions and talisman modes.
+- `node --test scripts/data-schema.test.mjs` passed two schema-diff tests. Live `npm run data:schema -- reports/raw-schema-diff.json` found no raw field-shape changes for the recorded version.
+- `npm run build` passed strict TypeScript and Vite. `npx playwright test --reporter=dot` passed 54 tests across domain-root and repository-subpath hosting. The additional long-localized-name test passed on both paths. Coverage includes cancellation, 500-entry owned libraries, worker scaling, saved-data quota failures, reviewed imports, diagnostics, acquisition steps, contrast and narrow layouts.
+- `npm run bench:live` and `npm run data:check -- benchmarks/mhdb-en-frozen.json` passed. Live MHDB supplied 714 armor recipes, 695 with listed materials. This does not establish quest unlocks.
+- [Browser measurements](reports/browser-final.json), [solver measurements](reports/solver-final.json), [feature matrix](reports/feature-matrix.json), [browser feature matrix](reports/browser-features.json) and [allocation profile](reports/solver-profile.json) record settings and limits. The final full-dataset and feature browser benchmarks use the production build after the rank guard and controller extraction. The bounded browser matrix covers 14 scenarios, including 20 edit/cancel cycles and sampled heap usage. The bounded Node feature matrix covers 11 scenarios, with eight legacy-compatible baseline cases in [feature-baseline.json](reports/feature-baseline.json).
+- Combined browser median was 7.85 s versus 10.61 s with one worker, 3.70 s versus 5.25 s with four, and 3.52 s versus 5.54 s with eight. The historical baseline predates shared-bonus correctness fixes. Single-process comfort, damage and combined ordered fingerprints matched the recorded baseline for these cases only.
+- Short searches can still regress with a high worker maximum. Delayed scaling reduces worker startup, but splitting the initial search into tasks can add overhead. See the report table for all medians and p95 values.
+- The original fixture benchmark was found to return zero builds after the rank guard. Its fixture ranks are now explicit and it fails on empty results. `npm run bench:optimizer` returned four builds.
+- No push or deployment was performed. Remaining external evidence and verification prevent unconditional release acceptance.

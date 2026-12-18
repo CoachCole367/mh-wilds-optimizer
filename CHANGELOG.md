@@ -40,3 +40,14 @@ Remaining data limitations and deferred optimizations are tracked in `IMPLEMENTA
 - Add recorded equipment replacement costs, live skill deltas, and database-listed crafting recipes with whole-set material and zenny constraints.
 
 - Add reviewed mechanics imports for quest unlocks, weapon roll pairs, talisman templates and weapon presets with provenance and backup.
+
+- Unify set and group targets with the skill picker and add selectable talisman comparison baselines.
+- Compact worker payloads, scale workers on demand and add raw schema review and allocation profiling.
+- Add verified weapon-setting diagnostic trials, reviewed acquisition suggestions and numeric comparison deltas.
+- Retain distinct armor sets in discovery mode and add a memo eviction regression.
+- Separate reviewed-data controls and extend browser feature benchmarks with repeated edit/cancel heap samples.
+
+- Require reviewed release evidence before admitting armor with unknown or future ranks.
+- Verify long localized skill names and stable selection at narrow widths.
+- Restore nonempty optimizer benchmark fixtures and compare supported feature cases with the original solver.
+- Add independent constrained-search and preferred-only ranking oracles.

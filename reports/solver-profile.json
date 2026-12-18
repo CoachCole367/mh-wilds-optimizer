@@ -1,0 +1,179 @@
+{
+  "dataset": "2026-04-15T01:28:18+00:00",
+  "sha256": "9a07af4583541ad68bea2eed8b5d6685c9531c9f8e213043ec39b6daa41c451f",
+  "node": "v20.19.6",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+  "parallelism": 16,
+  "note": "Node allocation sampling at 32 KiB. Profiling affects time. Max RSS is process lifetime high water, including prior cases.",
+  "reports": [
+    {
+      "name": "comfort",
+      "durationMs": 89.1774,
+      "before": {
+        "rss": 46821376,
+        "heapTotal": 18743296,
+        "heapUsed": 10138392,
+        "external": 2513395,
+        "arrayBuffers": 383814
+      },
+      "after": {
+        "rss": 56221696,
+        "heapTotal": 18661376,
+        "heapUsed": 8454648,
+        "external": 2476019,
+        "arrayBuffers": 310423
+      },
+      "processMaxRssKiB": 60572,
+      "stats": {
+        "branchesVisited": 3374,
+        "prunedByBound": 3144,
+        "completedArmorCombos": 157,
+        "feasibleBuilds": 29359,
+        "durationMs": 88.68789999999998,
+        "memoHits": 28995,
+        "memoMisses": 209,
+        "memoEvictions": 0
+      },
+      "retained": 25,
+      "topSampledAllocations": [
+        {
+          "function": "evaluateCompleteArmorSet",
+          "file": "bundled optimizer",
+          "bytes": 86560
+        },
+        {
+          "function": "buildDecorationData",
+          "file": "bundled optimizer",
+          "bytes": 70160
+        },
+        {
+          "function": "locatePlacements",
+          "file": "bundled optimizer",
+          "bytes": 66336
+        },
+        {
+          "function": "dfs",
+          "file": "bundled optimizer",
+          "bytes": 47616
+        },
+        {
+          "function": "assignDecorations",
+          "file": "bundled optimizer",
+          "bytes": 35712
+        },
+        {
+          "function": "buildMaxSkillByKind",
+          "file": "bundled optimizer",
+          "bytes": 34496
+        },
+        {
+          "function": "(anonymous)",
+          "file": "file:///C:/Users/Cole/Documents/Codex/2026-12-17/implement-the-entire-attached-specification-in/work/mh-wilds-optimizer/",
+          "bytes": 33968
+        },
+        {
+          "function": "add",
+          "file": "",
+          "bytes": 33320
+        },
+        {
+          "function": "join",
+          "file": "",
+          "bytes": 33264
+        },
+        {
+          "function": "(anonymous)",
+          "file": "bundled optimizer",
+          "bytes": 33232
+        },
+        {
+          "function": "dominatesCharm",
+          "file": "bundled optimizer",
+          "bytes": 32928
+        },
+        {
+          "function": "optimizeBuilds",
+          "file": "bundled optimizer",
+          "bytes": 32832
+        },
+        {
+          "function": "reduce",
+          "file": "",
+          "bytes": 32832
+        },
+        {
+          "function": "(anonymous)",
+          "file": "bundled optimizer",
+          "bytes": 32832
+        },
+        {
+          "function": "slice",
+          "file": "",
+          "bytes": 32824
+        }
+      ]
+    },
+    {
+      "name": "combined",
+      "durationMs": 16882.9548,
+      "before": {
+        "rss": 56332288,
+        "heapTotal": 18661376,
+        "heapUsed": 8482776,
+        "external": 2476019,
+        "arrayBuffers": 310423
+      },
+      "after": {
+        "rss": 85217280,
+        "heapTotal": 51167232,
+        "heapUsed": 8380328,
+        "external": 2475979,
+        "arrayBuffers": 310423
+      },
+      "processMaxRssKiB": 101772,
+      "stats": {
+        "branchesVisited": 565781,
+        "prunedByBound": 466860,
+        "completedArmorCombos": 87562,
+        "feasibleBuilds": 511813,
+        "durationMs": 16882.9257,
+        "memoHits": 16363886,
+        "memoMisses": 43953,
+        "memoEvictions": 0
+      },
+      "retained": 25,
+      "topSampledAllocations": [
+        {
+          "function": "assignDecorations",
+          "file": "bundled optimizer",
+          "bytes": 68032
+        },
+        {
+          "function": "join",
+          "file": "",
+          "bytes": 37392
+        },
+        {
+          "function": "computeSetAndGroupBonusSkills",
+          "file": "bundled optimizer",
+          "bytes": 33024
+        },
+        {
+          "function": "Number",
+          "file": "",
+          "bytes": 32832
+        },
+        {
+          "function": "next",
+          "file": "",
+          "bytes": 32832
+        },
+        {
+          "function": "slice",
+          "file": "",
+          "bytes": 32824
+        }
+      ]
+    }
+  ]
+}

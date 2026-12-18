@@ -24,7 +24,7 @@ The browser suite tests the production build at the domain root and repository s
 3. Choose craftable, owned, hypothetical or no talisman. Expand equipment restrictions and decoration controls to set locks, exclusions and owned quantities.
 4. Find builds. Results remain provisional until the search finishes. Stop retains the best discovered results with their original search context.
 5. Select a result for exact jewel placements, skills, bonuses, equipment totals and scoring. Pin builds to compare. Stage multiple locks or exclusions before applying them.
-6. Save or share the selected snapshot, or export its checklist. Use a build as current equipment to search for replacements. The replacement objective counts changed armor and talisman plus additional jewel copies, allowing compatible jewels to move. A total replacement limit requires a complete recorded loadout. Expand the result’s current-equipment comparison for skill and item changes and recorded jewel shortfalls. Weapon identity and acquisition costs are excluded. The additional skill finder checks remaining typed slots and quantities within its stated budget.
+6. Save or share the selected snapshot, or export its checklist. Use a build as current equipment to search for replacements. The replacement objective counts changed armor and talisman plus additional jewel copies, allowing compatible jewels to move. A total replacement limit requires a complete recorded loadout. Expand the result’s current-equipment comparison for skill and item changes and recorded jewel shortfalls. Weapon identity and unknown acquisition costs are excluded. Reviewed quest associations provide prioritized next acquisition steps when available. The additional skill finder checks remaining typed slots and quantities within its stated budget.
 
 Use the talisman library to edit or import owned rolls. The evaluator searches against the current targets and equipment restrictions. Unknown skill IDs remain in inventory and are excluded from searches that cannot interpret them. Edit and save presets as starting points for your weapon. When a search finds no match, inspect the diagnosis and explicitly test suggested changes.
 
@@ -40,7 +40,7 @@ Defense and resistance are equipment sums. Food and conditional effects are excl
 
 Builds, settings, inventory and cache live in browser storage. Export backups before changing devices or clearing browser data. Inventory imports support backup and restoration. Exact links contain the selected talisman and build context and leave the recipient's inventory intact.
 
-MHDB supplies equipment data. A versioned English snapshot supports offline fallback. The database revision and fetch time do not certify game-patch coverage. Complete authoritative acquisition, transcended variant and legal talisman/Gogma roll tables remain unverified. Import support is available for independently reviewed, version-matched data. Enter actual upgrade values and rolls from the game. Hypothetical rolls remain labeled. The 1.043 announcement needs a gameplay and equipment review. Future expansion equipment is excluded.
+MHDB supplies equipment data. A versioned English snapshot supports offline fallback. The database revision and fetch time do not certify game-patch coverage. Complete authoritative acquisition, transcended variant and legal talisman/Gogma roll tables remain unverified. Import support is available for independently reviewed, version-matched data. Enter actual upgrade values and rolls from the game. Hypothetical rolls remain labeled. The 1.043 announcement needs a gameplay and equipment review. Unknown armor ranks are excluded unless a reviewed released quest or upgrade table attests the armor ID. Expansion compatibility awaits released data.
 
 The bundled snapshot and benchmark fixture are derived from MHDB. Redistribution permission has not been independently established. Confirm it before public distribution. See the coverage report for hashes and provenance.
 
@@ -49,6 +49,8 @@ The bundled snapshot and benchmark fixture are derived from MHDB. Redistribution
     npm run bench:optimizer
     npm run bench:live
     npm run bench:features
+    npm run profile:solver
+    npm run data:schema -- reports/raw-schema-diff.json
     npm run data:check -- benchmarks/mhdb-en-frozen.json
 
 See [reports](reports/README.md) for before/after measurements, limitations and browser benchmark commands. Live commands require network access.

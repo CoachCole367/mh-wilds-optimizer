@@ -1,5 +1,7 @@
 # Implementation status
 
+For the current specification and evidence, see [ACCEPTANCE_AUDIT.md](ACCEPTANCE_AUDIT.md). The table below records the earlier review.
+
 Reviewed October 13, 2026. This maps the original 55 recommendations to the changes in this release. **Partial** means the implemented portion is usable, with the remaining work explicitly identified below.
 
 | #   | Status  | Outcome / remaining limitation                                                                                                                                                             |

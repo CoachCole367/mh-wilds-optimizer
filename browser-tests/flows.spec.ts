@@ -483,3 +483,26 @@ test("recorded crafting inventory constrains the entire armor set", async ({ pag
   await page.getByText("Crafting materials and zenny", { exact: true }).click();
   await expect(page.locator("#current-zenny")).toHaveValue("500");
 });
+
+test("reviewed upgrade imports enforce version and hunter rank", async ({ page }) => {
+  await ready(page);
+  await page.getByText("Equipment limits and upgrades", { exact: true }).click();
+  await page.getByText("Reviewed upgrade tables", { exact: true }).click();
+  const table = { schema: 1, datasetVersion: "browser-fixture",
+    source: { title: "Test source", url: "https://example.org/table", revision: "1", released: true },
+    variants: [{ armorId: sampleRawPayload.armor[0].id, stage: 1, state: "transcended",
+      minHunterRank: 100, defense: 999, slots: [3] }] };
+  await page.locator("#upgrade-table-file").setInputFiles({ name: "upgrades.json", mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ ...table, datasetVersion: "wrong" })) });
+  await expect(page.locator("#upgrade-table-status")).toContainText("Invalid");
+  await page.locator("#upgrade-table-file").setInputFiles({ name: "upgrades.json", mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(table)) });
+  await expect(page.locator("#upgrade-table-status")).toContainText("Test source");
+  await page.locator("#upgrade").selectOption("verified");
+  await page.locator("#hr").fill("99");
+  await search(page);
+  await expect(page.locator("#result-detail")).not.toContainText("transcended stage");
+  await page.locator("#hr").fill("100");
+  await search(page);
+  await expect(page.locator("#result-detail")).toContainText("transcended stage 1");
+});

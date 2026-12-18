@@ -35,7 +35,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | BUG-04 | Fully implemented | Multiple lock/exclude edits, conflict handling and undo are exercised in browser flows. |
 | DATA-01 | Partial | Versioned fallback, validation, cache and visible status work, including first-visit offline browser test. Normalized index and bonus references are validated. Redistribution permission for the bundled snapshot is unverified. |
 | DATA-02 | Partial | Scheduled diff compares normalized entities and emits review artifacts. New raw fields outside the API projection and gameplay changes require manual review. No automatic promotion occurs. |
-| DATA-03 | Partial | Manual actual upgrades, HR guard and independent rolls work. Database-listed crafting recipes and whole-set inventory filtering work. Quest/event unlock metadata, automatic upgrade variants and legal roll tables lack verified source tables or ingestion. Future expansion data remains excluded. |
+| DATA-03 | Partial | Manual actual upgrades, reviewed-table variants, HR guard and independent rolls work. Database-listed crafting recipes and whole-set inventory filtering work. Quest/event unlock metadata, reviewed upgrade tables can now be imported and searched with HR guards. Authoritative upgrade and legal-roll tables remain unavailable. Future expansion data remains excluded. |
 | Architecture | Partial | Solver, worker, inventory and several views are separated. `main.ts` still owns most controller state and event handling. Strict TypeScript and portable builds pass. |
 | Accessibility | Partial | Native controls, focus styles, reduced motion, responsive layouts and keyboard regression exist. Screen-reader, zoom, contrast and RTL audits remain incomplete. |
 | Validation and benchmarks | Partial | Unit, oracle, production browser and benchmark commands run. Dedicated browser tests for every specified failure mode, physical devices and complete measurement separation remain missing. |
@@ -101,7 +101,7 @@ The following entries distinguish unavailable evidence from missing application 
 | --- | --- | --- |
 | Verified acquisition and quest availability sources | External | Obtain authoritative per-item quest, event and rank data. |
 | Quest and event ingestion and filtering | Missing | Crafting recipes are sourced from MHDB. Add verified quest and event provenance when authoritative tables are available. |
-| Automatic upgrade variants | Missing | Implement variant generation when verified defense/slot tables are available. |
+| Automatic upgrade variants | Partial | User-reviewed version-matched tables generate eligible variants. An authoritative released table remains unavailable. |
 | Legal talisman and Gogma roll tables | External | Obtain verified legal combinations and probabilities. Manual actual rolls remain supported. |
 | Complete legal-roll ingestion | Missing | Add source validation and integration tests when tables exist. |
 | Weapon identity and acquisition cost | External | Current replacement counts cover armor, talismans and additional jewel copies. Weapon identity and verified acquisition data are unavailable. |
@@ -128,3 +128,8 @@ The following entries distinguish unavailable evidence from missing application 
 - Live MHDB projection supplied 714/714 armor recipes, 695 with listed materials, for database 2026-04-15. Source documentation is [MHDB ArmorCrafting](https://docs.wilds.mhdb.io/). Recipes do not establish quest unlocks.
 - Recorded material and zenny inventory filters search using the aggregate cost of all unowned armor. Independent tests cover shared-material shortages, ownership and unknown recipes. Browser tests passed on both hosting paths.
 - 49 unit tests passed. Live benchmark and production build passed. Offline snapshots without recipes retain unknown status.
+
+## Upgrade checkpoint
+
+- Version-matched user-reviewed tables generate base and eligible upgrade variants. Stable variant IDs preserve base-item ownership, locks and replacement costs. Imported tables require HTTPS provenance, revision, released status and valid IDs/stages. Import keeps a backup.
+- Unit tests cover version, source, duplicate and HR validation, variant search and ownership. Browser tests cover import and HR 99/100 on both hosting paths. No authoritative complete upgrade table was supplied.

@@ -58,3 +58,7 @@ Deploy `dist` to static hosting. Cloudflare Pages uses `npm run build` and outpu
 ### Crafting inventory
 
 Open Current equipment and owned armor, then Crafting materials and zenny. Record the materials and currency, and select the crafting availability filter under Equipment limits and upgrades. The search checks the combined recipe costs for the whole armor set. Recipes come from the loaded MHDB snapshot and do not establish quest or event unlocks. Offline snapshots may lack recipes.
+
+### Reviewed upgrade tables
+
+Under Equipment limits and upgrades, download the empty template and supply a released, independently reviewed source. Each variant requires `armorId`, `stage` (1–99, unique per armor), `state` (upgraded or transcended), `minHunterRank`, `defense` and `slots`. The source requires title, HTTPS URL, revision and `released: true`. The dataset version must match exactly. Transcended stages require HR 100 or higher. Select User-reviewed upgrade variants to search eligible stages alongside base armor. Manual overrides take precedence. The application validates structure and rank guards; source accuracy remains the reviewer’s responsibility. Replacement counts track base items and do not charge for upgrading.

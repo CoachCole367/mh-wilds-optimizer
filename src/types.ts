@@ -31,7 +31,9 @@ export type ArmorPiece = {
   isAlpha: boolean;
   isGamma: boolean;
   rank?: string;
-  upgradeState?: "database" | "base" | "custom";
+  upgradeState?: "database" | "base" | "custom" | "verified";
+  baseArmorId?: number;
+  upgradeSource?: { state: "upgraded" | "transcended"; stage: number; minHunterRank: number; title: string; url: string; revision: string };
   /** Database-listed crafting recipe. Quest unlocks are not implied. */
   crafting?: { zenny: number; materials: Array<{ id: number; name: string; quantity: number }> };
 };

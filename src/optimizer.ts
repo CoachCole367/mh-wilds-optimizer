@@ -974,8 +974,8 @@ function filterArmor(
     .filter(
       (p) =>
         armorAllowed(p, request.allowAlpha, request.allowGamma) &&
-        (!ids || ids.includes(p.id)) &&
-        (!owned || owned.has(p.id)) &&
+        (!ids || ids.includes(p.id) || (p.baseArmorId !== undefined && ids.includes(p.baseArmorId))) &&
+        (!owned || owned.has(p.baseArmorId ?? p.id)) &&
         (!request.availableArmorIds || request.availableArmorIds.includes(p.id)) &&
         (!request.maxRarity || p.rarity <= request.maxRarity) &&
         (!request.armorRank ||
@@ -2045,7 +2045,7 @@ export function optimizeBuilds(
           armorReplacements: currentReplacements,
           equipmentReplacements, talismanReplacements,
           newDecorations: request.currentLoadout ? newDecorations : undefined,
-          unownedArmor: request.ownedArmorIds ? armorPieces.filter((p) => !ownedArmor.has(p.id)).length : undefined,
+          unownedArmor: request.ownedArmorIds ? armorPieces.filter((p) => !ownedArmor.has(p.baseArmorId ?? p.id)).length : undefined,
           weaponGroupBonusId:
             Number(Object.keys(request.weaponGroupBonusPieces ?? {})[0]) ||
             undefined,
@@ -2136,8 +2136,9 @@ export function optimizeBuilds(
     for (const piece of filteredByKind[kind]) {
       if (kindIndex === 0) branchesInHead = 0;
       if (kindIndex > 0 && branchesInHead > branchLimit) break;
-      const recipe = budget && !budgetOwned.has(piece.id) ? piece.crafting : undefined;
-      if (budget && !budgetOwned.has(piece.id) && !recipe) continue;
+      const baseId = piece.baseArmorId ?? piece.id;
+      const recipe = budget && !budgetOwned.has(baseId) ? piece.crafting : undefined;
+      if (budget && !budgetOwned.has(baseId) && !recipe) continue;
       if (recipe) {
         const needed = new Map<number, number>();
         for (const m of recipe.materials) needed.set(m.id, (needed.get(m.id) ?? 0) + m.quantity);
@@ -2146,7 +2147,7 @@ export function optimizeBuilds(
         for (const [id, n] of needed) remainingMaterials[id] = (remainingMaterials[id] ?? 0) - n;
       }
       selected[kind] = piece;
-      const replacement = request.currentArmor?.[kind] !== undefined && request.currentArmor[kind] !== piece.id ? 1 : 0;
+      const replacement = request.currentArmor?.[kind] !== undefined && request.currentArmor[kind] !== baseId ? 1 : 0;
       const capacity = piece.slots.reduce((sum, size) => sum + size, 0);
       const projected = projectedArmor.get(piece.id)!;
       currentDefense += piece.defenseMax;

@@ -111,7 +111,18 @@ export function isSavedBuild(value: unknown): value is SavedBuild {
     const p = b.armorPieces?.[kind];
     return p && p.id === b.armor[kind] && p.kind === kind && typeof p.name === "string" &&
       slots(p.slots) && points(p.skills) && Number.isFinite(p.defenseBase) &&
-      Number.isFinite(p.defenseMax) && record(p.resist) &&
+      Number.isFinite(p.defenseMax) &&
+      (p.baseArmorId === undefined || (Number.isSafeInteger(p.baseArmorId) && p.baseArmorId > 0)) &&
+      (p.crafting === undefined || (record(p.crafting) && Number.isSafeInteger(p.crafting.zenny) &&
+        p.crafting.zenny >= 0 && Array.isArray(p.crafting.materials) &&
+        p.crafting.materials.every((m) => record(m) && Number.isSafeInteger(m.id) && m.id > 0 &&
+          typeof m.name === "string" && Number.isSafeInteger(m.quantity) && m.quantity > 0))) &&
+      (p.upgradeSource === undefined || (record(p.upgradeSource) &&
+        ["upgraded", "transcended"].includes(p.upgradeSource.state) &&
+        Number.isSafeInteger(p.upgradeSource.stage) && p.upgradeSource.stage >= 1 && p.upgradeSource.stage <= 99 &&
+        Number.isSafeInteger(p.upgradeSource.minHunterRank) && p.upgradeSource.minHunterRank >= 1 &&
+        typeof p.upgradeSource.title === "string" && typeof p.upgradeSource.url === "string" &&
+        typeof p.upgradeSource.revision === "string")) && record(p.resist) &&
       ["fire", "water", "ice", "thunder", "dragon"].every((k) =>
         Number.isFinite(p.resist[k as keyof typeof p.resist]));
   }))) return false;

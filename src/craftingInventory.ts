@@ -7,7 +7,7 @@ export type CraftingInventory = {
 };
 
 export function craftingAvailability(piece: ArmorPiece, inventory: CraftingInventory): "owned" | "materials-ready" | "short" | "unknown" {
-  if (inventory.ownedArmor.includes(piece.id)) return "owned";
+  if (inventory.ownedArmor.includes(piece.baseArmorId ?? piece.id)) return "owned";
   const recipe = piece.crafting;
   if (!recipe || inventory.materials === undefined || inventory.zenny === undefined) return "unknown";
   const quantities = new Map<number, number>();
@@ -21,7 +21,7 @@ export function craftingRequirements(pieces: ArmorPiece[], inventory: CraftingIn
   const materials = new Map<number, { id: number; name: string; quantity: number }>();
   let zenny = 0, unknown = 0;
   for (const piece of pieces) {
-    if (owned.has(piece.id)) continue;
+    if (owned.has(piece.baseArmorId ?? piece.id)) continue;
     if (!piece.crafting) { unknown++; continue; }
     zenny += piece.crafting.zenny;
     for (const item of piece.crafting.materials) {

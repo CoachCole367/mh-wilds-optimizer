@@ -1,3 +1,4 @@
+import { baseArmorId } from "./upgradeTables";
 import { craftingRequirements, type CraftingInventory } from "./craftingInventory";
 import type { CurrentComparison } from "./currentComparison";
 import { pieceSlots, placementAt } from "./additionalSkills";
@@ -55,7 +56,8 @@ function buildCard(b: BuildResult, index: number): string {
   const missing = b.missingRequestedPoints ?? 0;
   const gear = KINDS.map((k) => {
     const item = b.armorPieces?.[k] ?? source.armorById[b.armor[k]];
-    return `<tr><th scope="row">${k}</th><td>${esc(item?.name ?? `Unavailable #${b.armor[k]}`)}${item?.upgradeState === "custom" ? " · entered upgrade" : ""}</td><td><button data-lock-result="${index}" data-kind="${k}">${stagedLabel(b.armor[k], "lock")}</button><button data-exclude="${b.armor[k]}">${stagedLabel(b.armor[k], "exclude")}</button></td></tr>`;
+    const id = item ? baseArmorId(item) : b.armor[k];
+    return `<tr><th scope="row">${k}</th><td>${esc(item?.name ?? `Unavailable #${b.armor[k]}`)}${item?.upgradeState === "custom" ? " · entered upgrade" : item?.upgradeSource ? ` · ${esc(item.upgradeSource.state)} stage ${item.upgradeSource.stage} · HR ${item.upgradeSource.minHunterRank} · ${esc(item.upgradeSource.title)}` : ""}</td><td><button data-lock-result="${index}" data-kind="${k}">${stagedLabel(id, "lock")}</button><button data-exclude="${id}">${stagedLabel(id, "exclude")}</button></td></tr>`;
   }).join("");
   const slotRows = pieceSlots(b, source).map((slot) => {
     const placement = placementAt(b.placements, slot);
@@ -76,7 +78,7 @@ function buildCard(b: BuildResult, index: number): string {
     <p>Zenny ${crafting.zenny}${crafting.zennyShort === undefined ? " · inventory unknown" : ` · short ${crafting.zennyShort}`}</p>
     <ul>${crafting.materials.map((m) => `<li>${esc(m.name)} × ${m.quantity}${m.short === undefined ? " · inventory unknown" : ` · short ${m.short}`}</li>`).join("") || "<li>No listed materials</li>"}</ul>
     ${crafting.unknown ? `<p>${crafting.unknown} armor recipe(s) unavailable.</p>` : ""}
-    <p>Source ${KINDS.map((k) => `<a href="https://wilds.mhdb.io/${encodeURIComponent(source.locale)}/armor/${b.armor[k]}" target="_blank" rel="noopener noreferrer">${k}</a>`).join(" · ")} · data ${esc(source.version)}</p></details>` : "";
+    <p>Source ${KINDS.map((k) => `<a href="https://wilds.mhdb.io/${encodeURIComponent(source.locale)}/armor/${b.armorPieces?.[k] ? baseArmorId(b.armorPieces[k]) : b.armor[k]}" target="_blank" rel="noopener noreferrer">${k}</a>`).join(" · ")} · data ${esc(source.version)}</p></details>` : "";
   const current = view.current;
   const signed = (n: number) => n > 0 ? `+${n}` : String(n);
   const skillDelta = current ? [...new Set([...Object.keys(current.skills), ...Object.keys(b.skillTotals)])]
@@ -94,7 +96,7 @@ function buildCard(b: BuildResult, index: number): string {
     .map(([id, n]) => ({ id: Number(id), n: Math.max(0, n - (current.inventory![Number(id)] ?? 0)) })).filter((p) => p.n) : [];
   const currentChanges = current ? `<details><summary>Changes from recorded current equipment</summary>
     <p>Live comparison with your current profile. Weapon changes and acquisition costs are excluded from replacement counts. Jewel copies may be moved between sockets.</p>
-    <ul>${KINDS.filter((k) => current.armor[k] !== b.armor[k]).map((k) => `<li>${k}: ${esc(source.armorById[current.armor[k] ?? 0]?.name ?? "Unspecified")} → ${esc(b.armorPieces?.[k]?.name ?? source.armorById[b.armor[k]]?.name ?? String(b.armor[k]))}</li>`).join("")}
+    <ul>${KINDS.filter((k) => current.armor[k] !== (b.armorPieces?.[k] ? baseArmorId(b.armorPieces[k]) : b.armor[k])).map((k) => `<li>${k}: ${esc(source.armorById[current.armor[k] ?? 0]?.name ?? "Unspecified")} → ${esc(b.armorPieces?.[k]?.name ?? source.armorById[b.armor[k]]?.name ?? String(b.armor[k]))}</li>`).join("")}
     ${current.charmId !== (b.charmRankId || null) ? `<li>Talisman → ${esc(b.charmName)}</li>` : ""}
     ${jewelChanges.map((id) => `<li>${esc(resultJewelName(id))} copies ${signed((neededCounts[id] ?? 0) - (previousCounts[id] ?? 0))}</li>`).join("")}</ul>
     <h4>Skill changes</h4><ul>${skillDelta.map((s) => `<li>${esc(resultSkillName(s.id))} ${s.before} → ${s.after} (${signed(s.delta)})</li>`).join("") || "<li>No skill changes</li>"}</ul>

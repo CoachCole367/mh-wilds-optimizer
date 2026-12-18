@@ -1,3 +1,4 @@
+import { baseArmorId, readUpgradeTable, upgradeVariants, validUpgradeTable, writeUpgradeTable, type UpgradeTable } from "./upgradeTables";
 import { craftingAvailability } from "./craftingInventory";
 import { currentComparison } from "./currentComparison";
 import { interfaceMarkup } from "./interfaceMarkup";
@@ -115,6 +116,7 @@ let runState: "idle" | "running" | "complete" | "empty" | "cancelled" | "failed"
 let loadedRolls: { set: string; group: string } | undefined;
 let lastEquipmentDraft: { locks: typeof locks; exclusions: Set<number> } | undefined;
 let current = readCurrent();
+let upgradeTable = readUpgradeTable();
 let materialDraft: Record<number, number> | undefined;
 let zennyDraft: string | undefined;
 let presets = readPresets();
@@ -563,8 +565,43 @@ function renderDecos(): void {
   $("deco-summary").textContent =
     `${all.filter((d) => selected.has(d.id)).length}/${all.length} usable types selected; ${visible.length} match your search.`;
 }
+function renderUpgradeStatus(message = ""): void {
+  const valid = !!(data && upgradeTable && validUpgradeTable(upgradeTable, data));
+  $("upgrade-table-status").textContent = message || (valid
+    ? `${upgradeTable!.source.title} · ${upgradeTable!.source.revision} · ${upgradeTable!.variants.length} reviewed stages for ${upgradeTable!.datasetVersion}`
+    : upgradeTable ? "Stored table does not match the loaded database version." : "No reviewed table imported.");
+  if (valid) {
+    const link = document.createElement("a");
+    link.href = upgradeTable!.source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+    link.textContent = "View reviewed source"; $("upgrade-table-status").append(" · ", link);
+  }
+}
+$("upgrade-template").addEventListener("click", () => {
+  if (!data) { status("Load equipment data first."); return; }
+  downloadText("mh-wilds-upgrades-template.json", JSON.stringify({ schema: 1, datasetVersion: data.version,
+    source: { title: "", url: "", revision: "", released: true }, variants: [] }, null, 2));
+});
+$("upgrade-table-file").addEventListener("change", async (event) => {
+  const input = event.target as HTMLInputElement, file = input.files?.[0];
+  if (!file) return;
+  try {
+    if (!data || file.size > 5_000_000) throw new Error("Load equipment data and use a table under 5 MB.");
+    const parsed: unknown = JSON.parse(await file.text());
+    if (!validUpgradeTable(parsed, data)) throw new Error("Invalid table, source, rank guard or database version.");
+    if (!writeUpgradeTable(parsed)) throw new Error("Could not save the table. Previous data remains available.");
+    upgradeTable = parsed; renderUpgradeStatus(); changed();
+  } catch (error) { renderUpgradeStatus(error instanceof Error ? error.message : "Import failed."); }
+  finally { input.value = ""; }
+});
+$("upgrade-restore").addEventListener("click", () => {
+  const previous = readUpgradeTable(true);
+  if (!previous || !data || !validUpgradeTable(previous, data)) { renderUpgradeStatus("No compatible backup table."); return; }
+  if (!writeUpgradeTable(previous)) { renderUpgradeStatus("Could not restore the table."); return; }
+  upgradeTable = previous; renderUpgradeStatus(); changed();
+});
 function renderEquipment(): void {
   if (!data) return;
+  renderUpgradeStatus();
   const armor = Object.values(data.armorById);
   $("availability-help").textContent = `Database recipes available for ${armor.filter((p) => p.crafting).length}/${armor.length} armor pieces. Quest unlocks remain unknown. Material filtering checks the whole set against your recorded inventory.`;
   const searchKey = (name: string) => name.normalize("NFKC").toLocaleLowerCase()
@@ -650,16 +687,27 @@ function renderEquipment(): void {
     )
     .join("; ");
 }
-let equipmentCache: { source: NormalizedData; key: string; data: NormalizedData } | undefined;
+let equipmentCache: { source: NormalizedData; table?: UpgradeTable; key: string; data: NormalizedData } | undefined;
 function effectiveData(): NormalizedData {
   const key = JSON.stringify([value("upgrade"), [...exclusions], overrides, value("hr")]);
-  if (equipmentCache?.source === data && equipmentCache?.key === key) return equipmentCache.data;
+  if (equipmentCache?.source === data && equipmentCache?.table === upgradeTable && equipmentCache?.key === key) return equipmentCache.data;
+  const table = value("upgrade") === "verified" && upgradeTable && validUpgradeTable(upgradeTable, data!) ? upgradeTable : undefined;
+  const stages = new Map<number, UpgradeTable["variants"]>();
+  for (const stage of table?.variants ?? []) {
+    const list = stages.get(stage.armorId) ?? [];
+    list.push(stage); stages.set(stage.armorId, list);
+  }
   const next = { ...data!, armorByKind: { ...data!.armorByKind }, armorById: { ...data!.armorById } };
   for (const kind of KINDS)
     next.armorByKind[kind] = next.armorByKind[kind]
       .filter((p) => !exclusions.has(p.id))
-      .map((p) => {
+      .flatMap((p) => {
         const entry = overrides[p.id];
+        if (table && (!entry || (entry.state === "Transcended" && integer("hr", 1, 999) < 100))) {
+          const variants = upgradeVariants(p, table, integer("hr", 1, 999), stages.get(p.id) ?? []);
+          for (const variant of variants) next.armorById[variant.id] = variant;
+          return variants;
+        }
         const o = value("upgrade") === "base" || (entry?.state === "Transcended" && integer("hr", 1, 999) < 100)
           ? undefined : entry,
           piece = o
@@ -669,14 +717,16 @@ function effectiveData(): NormalizedData {
                 defenseMax: o.defense,
                 upgradeState: "custom" as const,
               }
-            : p;
+            : value("upgrade") === "base" ? { ...p, defenseMax: p.defenseBase, upgradeState: "base" as const } : p;
         next.armorById[p.id] = piece;
-        return piece;
+        return [piece];
       });
-  equipmentCache = { source: data!, key, data: next };
+  equipmentCache = { source: data!, table: upgradeTable, key, data: next };
   return next;
 }
 function makeRequest(): OptimizeWorkerRequest {
+  if (value("upgrade") === "verified" && (!data || !upgradeTable || !validUpgradeTable(upgradeTable, data)))
+    throw new Error("Import a reviewed upgrade table matching the loaded database version first.");
   const next = effectiveData(),
     pool = value("mode") === "owned" ? inventoryRanks(linkedCharm ? [...owned, linkedCharm] : owned) : undefined;
   if (value("mode") === "owned" && !pool?.length && !checked("allow-no-charm"))
@@ -1122,7 +1172,8 @@ function saveCurrent(build: SavedBuild): void {
     talisman: b.equippedCharm ?? data?.charmRankById[b.charmRankId],
     placements: b.placements.filter((p) => p.piece && p.slotKind && p.slotIndex !== undefined),
   };
-  updateCurrent({ ...current, loadout, build: structuredClone(build), armor: { ...b.armor } });
+  const armor = Object.fromEntries(KINDS.map((kind) => [kind, b.armorPieces?.[kind] ? baseArmorId(b.armorPieces[kind]) : b.armor[kind]]));
+  updateCurrent({ ...current, loadout, build: structuredClone(build), armor });
 }
 
 function currentSlots(loadout: CurrentLoadout): DisplaySlot[] {
@@ -1134,7 +1185,7 @@ function currentSlots(loadout: CurrentLoadout): DisplaySlot[] {
     if (!id) continue;
     const item = data!.armorById[id];
     const original = current.build?.build.armorPieces?.[kind];
-    const recorded = original?.id === id ? original : item;
+    const recorded = original && baseArmorId(original) === id ? original : item;
     if (recorded) add(kind, recorded.name, "armor", overrides[id]?.slots ?? recorded.slots);
   }
   if (loadout.talisman) {
@@ -1663,7 +1714,7 @@ $("result-detail").addEventListener("click", (event) => {
   if (!r) return;
   if (b.dataset.lockResult !== undefined || b.dataset.exclude) {
     const kind = b.dataset.kind as ArmorKind;
-    const id = b.dataset.exclude ? Number(b.dataset.exclude) : r.armor[kind];
+    const id = b.dataset.exclude ? Number(b.dataset.exclude) : r.armorPieces?.[kind] ? baseArmorId(r.armorPieces[kind]) : r.armor[kind];
     const action = b.dataset.exclude ? "exclude" : "lock";
     if (pendingGear.get(id) === action) pendingGear.delete(id);
     else {

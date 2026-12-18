@@ -1,3 +1,4 @@
+import type { CurrentComparison } from "./currentComparison";
 import { pieceSlots, placementAt } from "./additionalSkills";
 import { escapeAttr as attr, escapeText as esc } from "./html";
 import { formatTypedSlots, preferenceValue, remainingSlots } from "./objectives";
@@ -8,6 +9,7 @@ const KINDS: ArmorKind[] = ["head", "chest", "arms", "waist", "legs"];
 
 export type ResultViewState = {
   source: NormalizedData;
+  current?: CurrentComparison;
   context?: BuildContext;
   displayedSave: SavedBuild | null;
   pendingGear: Map<number, "lock" | "exclude">;
@@ -66,6 +68,28 @@ function buildCard(b: BuildResult, index: number): string {
     acc[p.decorationId] = (acc[p.decorationId] ?? 0) + 1;
     return acc;
   }, {})).map(([id, n]) => `${resultJewelName(Number(id))} × ${n}`).join(" · ");
+  const current = view.current;
+  const signed = (n: number) => n > 0 ? `+${n}` : String(n);
+  const skillDelta = current ? [...new Set([...Object.keys(current.skills), ...Object.keys(b.skillTotals)])]
+    .map(Number).map((id) => {
+      const cap = source.skillsById[id]?.maxLevel ?? Infinity;
+      const before = Math.min(cap, current.skills[id] ?? 0), after = Math.min(cap, b.skillTotals[id] ?? 0);
+      return { id, before, after, delta: after - before };
+    }).filter((s) => s.delta !== 0).sort((a, b) => resultSkillName(a.id).localeCompare(resultSkillName(b.id))) : [];
+  const jewelCounts = (ids: number[]) => ids.reduce<Record<number, number>>((a, id) => { a[id] = (a[id] ?? 0) + 1; return a; }, {});
+  const neededCounts = jewelCounts(b.placements.map((p) => p.decorationId));
+  const previousCounts = jewelCounts(current?.decorationIds ?? []);
+  const jewelChanges = [...new Set([...Object.keys(neededCounts), ...Object.keys(previousCounts)])].map(Number)
+    .filter((id) => (neededCounts[id] ?? 0) !== (previousCounts[id] ?? 0));
+  const shortfalls = current?.inventory ? Object.entries(neededCounts)
+    .map(([id, n]) => ({ id: Number(id), n: Math.max(0, n - (current.inventory![Number(id)] ?? 0)) })).filter((p) => p.n) : [];
+  const currentChanges = current ? `<details><summary>Changes from recorded current equipment</summary>
+    <p>Live comparison with your current profile. Weapon changes and acquisition costs are excluded from replacement counts. Jewel copies may be moved between sockets.</p>
+    <ul>${KINDS.filter((k) => current.armor[k] !== b.armor[k]).map((k) => `<li>${k}: ${esc(source.armorById[current.armor[k] ?? 0]?.name ?? "Unspecified")} → ${esc(b.armorPieces?.[k]?.name ?? source.armorById[b.armor[k]]?.name ?? String(b.armor[k]))}</li>`).join("")}
+    ${current.charmId !== (b.charmRankId || null) ? `<li>Talisman → ${esc(b.charmName)}</li>` : ""}
+    ${jewelChanges.map((id) => `<li>${esc(resultJewelName(id))} copies ${signed((neededCounts[id] ?? 0) - (previousCounts[id] ?? 0))}</li>`).join("")}</ul>
+    <h4>Skill changes</h4><ul>${skillDelta.map((s) => `<li>${esc(resultSkillName(s.id))} ${s.before} → ${s.after} (${signed(s.delta)})</li>`).join("") || "<li>No skill changes</li>"}</ul>
+    <h4>Jewel inventory shortfalls</h4><p>${current.inventory ? shortfalls.map((p) => `${esc(resultJewelName(p.id))} × ${p.n}`).join(" · ") || "None recorded" : "Inventory quantities not recorded"}</p></details>` : "";
   const editable = !active;
   return `<article class="result-detail"><h3>${displayedSave ? esc(displayedSave.name) : `Build ${index + 1}`} · ${missing ? `Missing ${missing} required levels` : targets.length ? "Required skills met" : "Original targets unavailable"}</h3>${state}${displayedSave?.notes ? `<p>${esc(displayedSave.notes)}</p>` : ""}
     ${b.charmName.startsWith("Unverified template:") ? '<p class="warning">Hypothetical talisman. Legal roll unverified.</p>' : ""}
@@ -85,6 +109,7 @@ function buildCard(b: BuildResult, index: number): string {
       const cap = source.skillsById[Number(id)]?.maxLevel;
       return `<li>${esc(resultSkillName(Number(id)))} ${Math.min(n, cap ?? n)}${cap && n > cap ? ` (+${n - cap} over cap)` : ""}</li>`;
     }).join("")}</ul><p>Base DEF ${b.defenseBase} · fitted DEF ${b.defenseMax}. ${Object.entries(b.resist).map(([element, n]) => `${element} ${n}`).join(" · ")}. Equipment totals exclude food and conditional skill effects.</p></details>
+    ${currentChanges}
     <details><summary>Why this build?</summary><p>${esc(b.category ?? "Ranked representative")} · ${missing} missing · ${b.optionalSkillPoints ?? 0} preference points · ${b.wastedRequestedPoints} excess required levels. Objective: ${esc(resultContext?.settings.sort ?? "unknown")}.</p>
     <p>${b.armorReplacements !== undefined ? `${b.armorReplacements} armor replacements. ` : ""}${b.unownedArmor !== undefined ? `${b.unownedArmor} armor pieces outside your ownership list. ` : ""}Acquisition and upgrade conditions require verification in-game.</p></details>
     ${!missing && resultContext && !resultContext.restrictedInventory && (!displayedSave || displayedSave.version === source.version) ? `<details data-flex="${index}"><summary>Find additional skills</summary><div class="flex-body">Open to calculate.</div></details>` : ""}

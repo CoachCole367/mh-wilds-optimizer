@@ -572,7 +572,11 @@ function assignDecorations(
   decorationIndices: Map<number, number>,
   stats: WorkerStats,
   typedSlots: boolean,
+  reusable?: number[],
+  replacementBudget?: number,
+  preferReuse = false,
 ): DecorationPlacement[] | null {
+  if (replacementBudget !== undefined && replacementBudget < 0) return null;
   const totalDeficit = sumDeficits(deficits);
   if (totalDeficit === 0 && !preferred.some((n) => n > 0)) return [];
   const stockKey = inventory?.join(",") ?? "";
@@ -583,7 +587,7 @@ function assignDecorations(
     "|" +
     stockKey +
     "|" +
-    preferred.join(",");
+    preferred.join(",") + "|" + (reusable?.join(",") ?? "") + "|" + (replacementBudget ?? "") + "|" + Number(preferReuse);
   if (memo.has(key)) {
     stats.memoHits!++;
     return memo.get(key) ?? null;
@@ -637,17 +641,30 @@ function assignDecorations(
       decorationIndices,
       stats,
       typedSlots,
+      reusable,
+      replacementBudget,
+      preferReuse,
     );
   }
   function cost(
     items: DecorationPlacement[],
-  ): [number, number, number, number, string] {
+  ): [number, number, number, number, number, string] {
     const gained = skillIds.map(() => 0);
     let used = 0;
     for (const item of items) {
       used += item.slotSizeUsed;
       const deco = decorationData.byId[item.decorationId];
       skillIds.forEach((id, i) => (gained[i] += deco.skills[id] ?? 0));
+    }
+    let newCopies = 0;
+    if (preferReuse && reusable) {
+      const usedCopies = new Map<number, number>();
+      for (const item of items) {
+        const index = decorationIndices.get(item.decorationId)!;
+        const used = (usedCopies.get(index) ?? 0) + 1;
+        usedCopies.set(index, used);
+        if (used > reusable[index]) newCopies++;
+      }
     }
     return [
       deficits.reduce((sum, n, i) => sum + Math.max(0, n - gained[i]), 0),
@@ -660,6 +677,7 @@ function assignDecorations(
         },
         0,
       ),
+      preferReuse ? newCopies : 0,
       used,
       deficits.reduce(
         (sum, n, i) =>
@@ -675,14 +693,14 @@ function assignDecorations(
   function better(a: DecorationPlacement[], b: DecorationPlacement[]): boolean {
     const x = cost(a),
       y = cost(b);
-    for (let i = 0; i < 4; i++) {
-      if (i === 2 && typedSlots) {
+    for (let i = 0; i < 5; i++) {
+      if (i === 3 && typedSlots) {
         const difference = compareTypedSlots(remainingSlots(slotCounts, a), remainingSlots(slotCounts, b));
         if (difference) return difference < 0;
       }
       if (x[i] !== y[i]) return (x[i] as number) < (y[i] as number);
     }
-    return x[4] < y[4];
+    return x[5] < y[5];
   }
   for (const deco of decorationData.bySkill[skillIds[urgent]] ?? []) {
     const index = decorationIndices.get(deco.id)!;
@@ -699,6 +717,8 @@ function assignDecorations(
     const nextSlots = slotCounts.slice();
     nextSlots[slot + offset] -= 1;
     if (inventory) inventory[index]--;
+    const reused = !!reusable && reusable[index] > 0;
+    if (reused) reusable![index]--;
     const sub = assignDecorations(
       skillIds,
       next,
@@ -716,8 +736,12 @@ function assignDecorations(
       decorationIndices,
       stats,
       typedSlots,
+      reusable,
+      replacementBudget === undefined ? undefined : replacementBudget - Number(!reused),
+      preferReuse,
     );
     if (inventory) inventory[index]++;
+    if (reused) reusable![index]++;
     if (sub !== null) {
       const candidate = [
         {
@@ -785,7 +809,7 @@ function accumulateBonusRanks(
   addSkillPoints(target, bestBySkill);
 }
 
-function computeSetAndGroupBonusSkills(
+export function computeSetAndGroupBonusSkills(
   armorPieces: ArmorPiece[],
   armorSetsById: OptimizeWorkerRequest["data"]["armorSetsById"],
   weaponSetBonusPieces: WeaponSetBonusPieces,
@@ -926,8 +950,10 @@ export function compareForMode(
   }
   if (mode === "slots" && a.leftoverSlotCapacity !== b.leftoverSlotCapacity)
     return b.leftoverSlotCapacity - a.leftoverSlotCapacity;
-  if (mode === "replacements" && a.armorReplacements !== b.armorReplacements)
-    return (a.armorReplacements ?? 0) - (b.armorReplacements ?? 0);
+  if (mode === "replacements") {
+    const difference = (a.equipmentReplacements ?? a.armorReplacements ?? 0) - (b.equipmentReplacements ?? b.armorReplacements ?? 0);
+    if (difference) return difference;
+  }
   if (mode === "ownership" && a.unownedArmor !== b.unownedArmor)
     return (a.unownedArmor ?? 0) - (b.unownedArmor ?? 0);
   if (
@@ -1098,7 +1124,7 @@ export class CandidateGroups {
     if (sort && isResistance(sort))
       this.categories.push(category(`Highest ${sort} resistance`, (a, b) => b.resist[sort] - a.resist[sort]));
     if (request.currentArmor)
-      this.categories.push(category("Fewest armor replacements", (a, b) => (a.armorReplacements ?? 0) - (b.armorReplacements ?? 0)));
+      this.categories.push(category("Fewest equipment replacements", (a, b) => (a.equipmentReplacements ?? a.armorReplacements ?? 0) - (b.equipmentReplacements ?? b.armorReplacements ?? 0)));
     if (request.ownedArmorIds)
       this.categories.push(category("Most owned armor pieces", (a, b) => (a.unownedArmor ?? 0) - (b.unownedArmor ?? 0)));
   }
@@ -1301,6 +1327,9 @@ export function optimizeBuilds(
   workerIndex = 0,
   onProgress?: (progress: OptimizeProgressPayload) => void,
 ): OptimizeWorkerResponse {
+  if (request.maxEquipmentReplacements !== undefined &&
+      (!request.currentLoadout || ARMOR_ORDER.some((kind) => request.currentArmor?.[kind] === undefined)))
+    throw new Error("Equipment replacement limits require a complete recorded loadout.");
   const startedAt = nowMs();
   const stats: WorkerStats = {
     branchesVisited: 0,
@@ -1419,7 +1448,7 @@ export function optimizeBuilds(
   }
 
   const charms = request.charmPool ?? request.data.charmRanks;
-  const prunedCharms = request.discovery && request.discovery !== "strict"
+  const prunedCharms = (request.discovery && request.discovery !== "strict") || (request.currentLoadout && (request.sortMode === "replacements" || request.maxEquipmentReplacements !== undefined))
     ? charms : pruneDominatedCharms(charms, requestedSkillIds);
   if (prunedCharms.length === 0) {
     stats.durationMs = nowMs() - startedAt;
@@ -1524,6 +1553,8 @@ export function optimizeBuilds(
 
   const decorationIndices = new Map(decorationIds.map((id, index) => [id, index]));
   const stock = request.decorationCounts && decorationIds.map((id) => request.decorationCounts![id] ?? 0);
+  const reusable = request.currentLoadout && (request.sortMode === "replacements" || request.maxEquipmentReplacements !== undefined)
+    ? decorationIds.map((id) => request.currentLoadout!.decorationIds.filter((value) => value === id).length) : undefined;
   for (const skillId of requestedSkillIds) {
     const innate = request.weaponSkills?.[skillId] ?? 0;
     const hasCoverage = (decorationData.bySkill[skillId]?.length ?? 0) > 0;
@@ -1714,6 +1745,7 @@ export function optimizeBuilds(
     const remainingPieces = ARMOR_ORDER.length - kindIndex;
     if (request.maxReplacements !== undefined && currentReplacements > request.maxReplacements)
       return false;
+    if (request.maxEquipmentReplacements !== undefined && currentReplacements > request.maxEquipmentReplacements) return false;
     const incumbent = rankCutoff();
     const missingLimit = Math.min(includeNearMissResults ? maxMissingPoints : 0,
       incumbent?.missingRequestedPoints ?? Infinity);
@@ -1872,6 +1904,9 @@ export function optimizeBuilds(
         weaponSlotCounts[3] + charmData.weaponSlotCounts[3],
         weaponSlotCounts[4] + charmData.weaponSlotCounts[4],
       ];
+      const replacementBudget = request.maxEquipmentReplacements === undefined ? undefined :
+        request.maxEquipmentReplacements - currentReplacements - Number((charmData.charm.id || null) !== request.currentLoadout?.charmId);
+      if (replacementBudget !== undefined && replacementBudget < 0) return null;
       let placement: DecorationPlacement[] | null;
       if (totalDeficit === 0 && !preferred.some((n) => n > 0)) {
         placement = [];
@@ -1891,6 +1926,9 @@ export function optimizeBuilds(
           decorationIndices,
           stats,
           request.sortMode === "slots",
+          reusable,
+          replacementBudget,
+          request.sortMode === "replacements",
         );
         if (placement === null) {
           return null;
@@ -1974,6 +2012,17 @@ export function optimizeBuilds(
             continue;
           }
         }
+        const talismanReplacements = request.currentLoadout
+          ? Number((charmData.charm.id || null) !== request.currentLoadout.charmId) : undefined;
+        const available = new Map<number, number>();
+        for (const id of request.currentLoadout?.decorationIds ?? []) available.set(id, (available.get(id) ?? 0) + 1);
+        let newDecorations = 0;
+        if (request.currentLoadout) for (const p of evaluation.placement) {
+          const count = available.get(p.decorationId) ?? 0;
+          if (count) available.set(p.decorationId, count - 1); else newDecorations++;
+        }
+        const equipmentReplacements = request.currentLoadout ? currentReplacements + talismanReplacements! + newDecorations : undefined;
+        if (request.maxEquipmentReplacements !== undefined && (equipmentReplacements ?? currentReplacements) > request.maxEquipmentReplacements) continue;
         const tieKey = buildTieKey(armorIds, charmData.charm.id, evaluation.placement);
         const candidate: BuildResult = {
           armor: armorIds,
@@ -1989,6 +2038,8 @@ export function optimizeBuilds(
             .filter(([id]) => setAndGroupBonusSkillIds.has(Number(id)))
             .map(([id, level]) => `${id}:${level}`).join(",") : undefined,
           armorReplacements: currentReplacements,
+          equipmentReplacements, talismanReplacements,
+          newDecorations: request.currentLoadout ? newDecorations : undefined,
           unownedArmor: request.ownedArmorIds ? armorPieces.filter((p) => !ownedArmor.has(p.id)).length : undefined,
           weaponGroupBonusId:
             Number(Object.keys(request.weaponGroupBonusPieces ?? {})[0]) ||

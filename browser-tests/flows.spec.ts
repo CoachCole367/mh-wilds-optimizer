@@ -285,6 +285,10 @@ test("saved criteria, staged gear edits and current equipment remain independent
   await expect(page.locator("#equipment-summary")).toContainText("0 locks");
   await page.getByRole("button", { name: "Use as current build" }).click();
   await expect(page.locator("#current-summary")).toContainText("Original targets");
+  await page.getByText("Changes from recorded current equipment", { exact: true }).click();
+  await expect(page.locator("#result-detail")).toContainText("Skill changes");
+  await expect(page.locator("#result-detail")).toContainText("No skill changes");
+
 });
 
 test("weighted preferred levels survive reload and bounded additional jewels can be applied and undone", async ({ page }) => {

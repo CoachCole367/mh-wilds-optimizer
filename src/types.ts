@@ -136,6 +136,9 @@ export type BuildResult = {
   leftoverSlotCapacity: number;
   freeSlots?: number[];
   armorReplacements?: number;
+  equipmentReplacements?: number;
+  talismanReplacements?: number;
+  newDecorations?: number;
   unownedArmor?: number;
   category?: string;
   bonusSignature?: string;
@@ -190,6 +193,8 @@ export type OptimizeWorkerRequest = {
   incumbent?: BuildResult;
   discovery?: "strict" | "diverse" | "talisman";
   currentArmor?: Partial<Record<ArmorKind, number>>;
+  currentLoadout?: { charmId: number | null; decorationIds: number[] };
+  maxEquipmentReplacements?: number;
   ownedArmorIds?: number[];
   maxReplacements?: number;
   onlyOwnedArmor?: boolean;

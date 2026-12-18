@@ -24,7 +24,7 @@ The browser suite tests the production build at the domain root and repository s
 3. Choose craftable, owned, hypothetical or no talisman. Expand equipment restrictions and decoration controls to set locks, exclusions and owned quantities.
 4. Find builds. Results remain provisional until the search finishes. Stop retains the best discovered results with their original search context.
 5. Select a result for exact jewel placements, skills, bonuses, equipment totals and scoring. Pin builds to compare. Stage multiple locks or exclusions before applying them.
-6. Save or share the selected snapshot, or export its checklist. Use a build as current equipment to search for replacements. The additional skill finder checks remaining typed slots and quantities within its stated budget.
+6. Save or share the selected snapshot, or export its checklist. Use a build as current equipment to search for replacements. The replacement objective counts changed armor and talisman plus additional jewel copies, allowing compatible jewels to move. A total replacement limit requires a complete recorded loadout. Expand the result’s current-equipment comparison for skill and item changes and recorded jewel shortfalls. Weapon identity and acquisition costs are excluded. The additional skill finder checks remaining typed slots and quantities within its stated budget.
 
 Use the talisman library to edit or import owned rolls. The evaluator searches against the current targets and equipment restrictions. Unknown skill IDs remain in inventory and are excluded from searches that cannot interpret them. Edit and save presets as starting points for your weapon. When a search finds no match, inspect the diagnosis and explicitly test suggested changes.
 

@@ -1,3 +1,4 @@
+import { currentComparison } from "./currentComparison";
 import { interfaceMarkup } from "./interfaceMarkup";
 import "./style.css";
 import { loadOptimizerData } from "./mhdbApi";
@@ -168,6 +169,7 @@ function settings(): Record<string, string> {
     nc: checked("allow-no-charm") ? "1" : "0",
     wt: value("weapon-type"),
     mr: value("max-replacements"),
+    er: value("max-equipment-replacements"),
     oo: checked("only-owned-armor") ? "1" : "0",
     decos: [...selected].join(","),
     dc: JSON.stringify(counts),
@@ -257,6 +259,7 @@ function restoreSettings(): void {
     dsMode: "discovery",
     wt: "weapon-type",
     mr: "max-replacements",
+    er: "max-equipment-replacements",
     cm: "mode",
     r: "result-limit",
     t: "workers",
@@ -679,6 +682,7 @@ function makeRequest(): OptimizeWorkerRequest {
     `${skipped} talisman(s) have unknown skills or unsupported levels. They remain in your library.`;
   if (supported && !supported.length && !checked("allow-no-charm"))
     throw new Error("None of the owned talismans can be verified against the loaded data.");
+  if (value("max-equipment-replacements") !== "" && (!current.loadout || KINDS.some((kind) => !current.armor[kind]))) throw new Error("Record all five armor pieces and a current loadout before limiting equipment replacements.");
   const request: OptimizeWorkerRequest = {
     data: next,
     desiredSkills: structuredClone(desired),
@@ -692,6 +696,8 @@ function makeRequest(): OptimizeWorkerRequest {
     charmPool: supported,
     discovery: value("discovery") === "diverse" ? "diverse" : "strict",
     currentArmor: Object.keys(current.armor).length ? { ...current.armor } : undefined,
+    currentLoadout: current.loadout ? { charmId: current.loadout.talisman?.id ?? null, decorationIds: current.loadout.placements.map((p) => p.decorationId) } : undefined,
+    maxEquipmentReplacements: value("max-equipment-replacements") !== "" ? integer("max-equipment-replacements", 0, 30) : undefined,
     ownedArmorIds: current.ownedArmor.length || checked("only-owned-armor") ? [...current.ownedArmor] : undefined,
     onlyOwnedArmor: checked("only-owned-armor"),
     maxReplacements: value("max-replacements") !== "" ? integer("max-replacements", 0, 5) : undefined,
@@ -799,7 +805,8 @@ function renderResults(): void {
   selectedBuildKey = results[index]?.tieKey;
   const content = viewResults({ source, context: resultContext, displayedSave, pendingGear,
     pins, results, stale, active: !!active, beforeAdditional: !!beforeAdditional,
-    visibleResults, runState }, index);
+    visibleResults, runState, current: data && source.version === data.version && current.loadout
+      ? currentComparison(current, data, currentSlots(current.loadout)) : undefined }, index);
   updateRegion($("results"), content.list);
   updateRegion($("result-detail"), content.detail, renderedDetailKey === selectedBuildKey);
   renderedDetailKey = selectedBuildKey;
@@ -1420,7 +1427,7 @@ $("reset-settings").addEventListener("click", () => {
   weaponSkills = {};
   loadedRolls = { set: "", group: "" };
   selected = new Set(data?.decorations.map((d) => d.id));
-  for (const [id, next] of Object.entries({ mode: "off", sort: "defense", discovery: "strict", missing: "0", "armor-rank": "all", rarity: "12", hr: "100", upgrade: "database", "weapon-slots": "", "weapon-type": "", "result-limit": "25", "flex-preset": "auto" }))
+  for (const [id, next] of Object.entries({ "max-replacements": "", "max-equipment-replacements": "", mode: "off", sort: "defense", discovery: "strict", missing: "0", "armor-rank": "all", rarity: "12", hr: "100", upgrade: "database", "weapon-slots": "", "weapon-type": "", "result-limit": "25", "flex-preset": "auto" }))
     $<HTMLInputElement>(id).value = next;
   for (const id of ["alpha", "gamma", "owned-decos", "allow-no-charm"])
     $<HTMLInputElement>(id).checked = id === "alpha" || id === "gamma";
@@ -1548,6 +1555,7 @@ for (const id of [
   "allow-no-charm",
   "only-owned-armor",
   "max-replacements",
+  "max-equipment-replacements",
   "workers",
   "result-limit",
   "missing",

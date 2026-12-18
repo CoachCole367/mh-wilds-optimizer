@@ -12,11 +12,11 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | UI-02 | Partial | Sticky actions, stop, stale state, reset and indeterminate progress exist. Keyboard focus and open details now survive progressive updates. Elapsed time updates on worker messages, so it can pause during long silent work. Full keyboard/focus audit remains. |
 | UI-03 | Partial | Shared theme and typed text symbols exist across pages. Slot symbols are text badges. Full contrast, system-theme and assistive-technology verification remains. |
 | UI-04 | Partial | Search, aliases, target editing, bonus thresholds, inventory quantities and collapsible controls work. Armor/weapon pickers still use filtered native selects. Equipment filters lack verified acquisition metadata. Long localized-name coverage is limited. |
-| UI-05 | Partial | Cards, exact placements, skills, saves, shares, checklists, comparison and staged locks work. Comparison highlights changed values, with numerical deltas mainly for defense. Full acquisition shortfalls and item/skill change deltas against an edited current loadout remain missing. |
+| UI-05 | Partial | Cards, exact placements, skills, saves, shares, checklists, comparison and staged locks work. Comparison highlights changed values, with numerical deltas mainly for defense. Recorded current loadout now shows item and capped skill changes plus jewel inventory shortfalls. Acquisition metadata remains missing. |
 | OPT-01 | Fully implemented | `objectives.ts` and `optimizer.ts` score weighted marginal utility during assignment and pruning. Fixed-seed exhaustive tests cover weighted targets and multi-skill jewels. UI persists weights and breakpoints. |
 | OPT-02 | Partial | Typed histograms and deterministic slot comparison work. Ranking uses the histogram as a flexibility proxy. It does not optimize future achievable skills against remaining stock and targets. |
 | OPT-03 | Partial | Diverse mode retains category and bonus/charm representatives during search. Its per-head 4,500-branch budget can truncate discovery. It does not guarantee all Pareto alternatives. |
-| OPT-04 | Partial | Shared `compareForMode` is used in retention and merge for the exposed objectives. Oracle tests exercise defense, slots, five resistances, ownership and replacements. Current-loadout jewel and talisman replacement costs remain missing. |
+| OPT-04 | Partial | Shared `compareForMode` is used in retention and merge for the exposed objectives. Oracle tests exercise defense, slots, five resistances, ownership and replacements. Replacement ranking now includes talisman changes and additional jewel copies, with an optional total limit and independent 80-case oracle. |
 | PERF-01 | Partial | Frozen baseline, repeated browser measurements, hashes, worker stats and feature matrix in `reports/`. Separate render/transfer measurements, peak memory and a complete browser feature matrix remain missing. Earlier baseline predates the shared-bonus correction. |
 | PERF-02 | Partial | Incremental bounds and weighted upper utility exist. Shared bonus IDs now use a conservative upper bound to prevent false pruning. Tighter shared-bonus bounds remain missing. Oracle coverage does not prove all set/group combinations. |
 | PERF-03 | Partial | Incremental skill vectors and deferred retained-result materialization reduce work. Full allocation profiling and a lightweight summary before every candidate materialization remain incomplete. |
@@ -25,7 +25,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | PERF-06 | Fully implemented | Provisional results, cancellation retention, explicit state and bounded reports are tested on both hosting paths. New rendering preserves focused cards and expanded sections. |
 | PERF-07 | Partial | One compatible preparation per dataset identity/key is reused. Search-independent compact projections and measured long-run cache memory limits remain incomplete. |
 | FEATURE-01 | Partial | Owned talisman evaluation ranks actual contextual builds and preserves unsupported entries. Best retained result supplies the baseline delta. Large-library cancellation and an explicitly chosen baseline lack dedicated browser coverage. Legal-roll verification is external. |
-| FEATURE-02 | Partial | Current equipment, inventory import/export, backups, locks and armor replacement limits work. Cost scoring covers armor, not complete talisman/jewel replacement costs. Acquisition recommendations need verified source data. |
+| FEATURE-02 | Partial | Current equipment, inventory import/export, backups, locks and armor replacement limits work. Replacement ranking and limits cover armor, talismans and additional jewel copies. Live comparison shows item and capped skill changes and recorded jewel shortfalls. Weapon identity and acquisition recommendations remain unverified. |
 | FEATURE-03 | Partial | Editable named presets for 14 classes and three styles exist. Skill IDs and caps are checked. Weapon compatibility and playstyle claims lack authoritative per-class evidence. Treat templates as suggestions. |
 | FEATURE-04 | Partial | Bounded enumeration respects typed slots, stock and existing placements. Apply/undo, prefer and require actions work. Retained outcomes are a subset of searched outcomes. Reoptimization on fixed gear is a separate action. |
 | FEATURE-05 | Partial | Bounded verified trials and undo work for missing levels, target reductions, quantities and unlocks. The first six trials are attempted within five seconds. Rarity and specific replacement trials are missing. |
@@ -60,7 +60,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | §4 diversity and ranking | Partial | Category representatives and bounded search; no global Pareto guarantee. |
 | §5 performance engineering | Partial | Bounds, memoization and dynamic tasks exist. Compact transfer and full profiling remain. |
 | §6 talisman evaluator | Partial | Contextual search and unsupported inventory handling work. Large browser-library profiling and verified roll provenance remain. |
-| §6 current build | Partial | Record/edit/import and armor replacement objective work. Full jewel/talisman cost optimization missing. |
+| §6 current build | Partial | Record/edit/import and armor replacement objective work. Armor, talisman and additional jewel-copy replacement costs are optimized; weapon identity and acquisition costs are excluded. |
 | §6 presets | Partial | Editable class templates exist. Verified compatibility evidence is incomplete. |
 | §6 additional skills | Partial | Legal typed placements and stock checks; bounded retained outcomes. |
 | §6 diagnostics | Partial | Actual bounded reruns with reversible changes. Some requested trial types are missing. |
@@ -104,7 +104,7 @@ The following entries distinguish unavailable evidence from missing application 
 | Automatic upgrade variants | Missing | Implement variant generation when verified defense/slot tables are available. |
 | Legal talisman and Gogma roll tables | External | Obtain verified legal combinations and probabilities. Manual actual rolls remain supported. |
 | Complete legal-roll ingestion | Missing | Add source validation and integration tests when tables exist. |
-| Current-build jewel/talisman replacement costs | Missing | Current objective counts armor replacements and ownership only. |
+| Weapon identity and acquisition cost | External | Current replacement counts cover armor, talismans and additional jewel copies. Weapon identity and verified acquisition data are unavailable. |
 | Explicit current-loadout skill gains/losses | Missing | Comparison currently compares pinned results. |
 | Physical mobile and assistive-technology verification | External | Run on representative devices and screen readers. |
 | Snapshot redistribution permission | External | Obtain permission or replace the bundled data with a user-obtained fallback. |
@@ -116,3 +116,9 @@ The following entries distinguish unavailable evidence from missing application 
 - Production build, live benchmark, feature matrix and frozen dataset validation passed.
 - Audited browser measurements are in `reports/browser-audited.json`. Combined search medians were 6.33 s with one worker and 2.71 s with four. Earlier baseline medians were 10.61 s and 5.25 s on the same frozen dataset. The shared-bonus correction changes affected results, so earlier fingerprint comparisons do not establish equivalence for all inputs.
 - Physical mobile, separate rendering/transfer timing and assistive-technology checks remain unverified.
+
+## Replacement checkpoint
+
+- Added replacement-aware jewel assignment, talisman retention, total equipment limits and live current-loadout comparisons. Moving an installed jewel between compatible sockets counts as reuse. Weapon changes are excluded.
+- Independent exhaustive oracle checks 80 fixed-seed scarce-stock and typed-slot cases. Current comparison tests reject invalid and duplicate placements.
+- 46 unit tests passed before adding the oracle, which passed separately. The affected saved/current browser flow passed on both hosting paths. Production build passed.

@@ -192,7 +192,7 @@ export function startSearch(
         } catch (error) {
           fail(error instanceof Error ? error.message : String(error));
         }
-      }, 75);
+      }, 180);
     } catch (error) {
       fail(error instanceof Error ? error.message : String(error));
     }

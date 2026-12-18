@@ -140,6 +140,7 @@ export type BuildResult = {
   resist: Resistances;
   leftoverSlotCapacity: number;
   freeSlots?: number[];
+  slotOpportunity?: { supportedSkills: number; compatibleTypes: number };
   armorReplacements?: number;
   equipmentReplacements?: number;
   talismanReplacements?: number;

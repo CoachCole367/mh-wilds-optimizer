@@ -32,7 +32,7 @@ Use the talisman library to edit or import owned rolls. The evaluator searches a
 
 Required feasibility comes first. Near misses require explicit selection and report missing levels. Preferred utility is the sum of priority times the marginal utilities through the achieved level, capped at the target and verified skill cap. With no breakpoints, each level has utility one. Excess levels provide no extra benefit.
 
-The selected objective then compares defense, typed slots, resistance, ownership or replacements, followed by deterministic tie breakers. Diverse and talisman discovery retain representatives by category and can reach a search budget. Dominance pruning can remove equivalent or inferior equipment variants. Results describe the retained candidate universe and do not guarantee every possible gear variant.
+The selected objective then compares defense, typed slots, resistance, ownership or replacements, followed by deterministic tie breakers. Slot ranking counts individually compatible in-stock jewel types and remaining supported targets before comparing typed socket histograms. It does not claim all options fit simultaneously. Diverse and talisman discovery retain representatives by category and can reach a search budget. Dominance pruning can remove equivalent or inferior equipment variants. Results describe the retained candidate universe and do not guarantee every possible gear variant.
 
 Defense and resistance are equipment sums. Food and conditional effects are excluded. Preset scores are preference utilities and do not measure DPS.
 

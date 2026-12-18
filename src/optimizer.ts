@@ -1,4 +1,4 @@
-import { compareTypedSlots, isResistance, preferenceValue, remainingSlots, validTarget } from "./objectives";
+import { compareSlotOpportunity, compareTypedSlots, isResistance, preferenceValue, remainingSlots, slotOpportunity, validTarget } from "./objectives";
 import type {
   ArmorKind,
   ArmorPiece,
@@ -690,11 +690,23 @@ function assignDecorations(
         .join(","),
     ];
   }
+  function opportunity(items: DecorationPlacement[]) {
+    const needed = new Set<number>();
+    for (let i = 0; i < skillIds.length; i++) {
+      const gained = items.reduce((n, p) => n + (decorationData.byId[p.decorationId].skills[skillIds[i]] ?? 0), 0);
+      if (Math.max(deficits[i], preferred[i]) > gained) needed.add(skillIds[i]);
+    }
+    if (!needed.size) return undefined;
+    return slotOpportunity(remainingSlots(slotCounts, items), needed, Object.values(decorationData.byId), items,
+      inventory ? (id) => inventory[decorationIndices.get(id)!] : undefined);
+  }
   function better(a: DecorationPlacement[], b: DecorationPlacement[]): boolean {
     const x = cost(a),
       y = cost(b);
     for (let i = 0; i < 5; i++) {
       if (i === 3 && typedSlots) {
+        const opportunityDifference = compareSlotOpportunity(opportunity(a), opportunity(b));
+        if (opportunityDifference) return opportunityDifference < 0;
         const difference = compareTypedSlots(remainingSlots(slotCounts, a), remainingSlots(slotCounts, b));
         if (difference) return difference < 0;
       }
@@ -944,6 +956,10 @@ export function compareForMode(
   if (missing) return missing;
   const preferred = (b.optionalSkillPoints ?? 0) - (a.optionalSkillPoints ?? 0);
   if (preferred) return preferred;
+  if (mode === "slots") {
+    const opportunity = compareSlotOpportunity(a.slotOpportunity, b.slotOpportunity);
+    if (opportunity) return opportunity;
+  }
   if (mode === "slots" && a.freeSlots && b.freeSlots) {
     const difference = compareTypedSlots(a.freeSlots, b.freeSlots);
     if (difference) return difference;
@@ -1118,7 +1134,7 @@ export class CandidateGroups {
     });
     this.categories = [
       category("Highest equipment defense", (a, b) => b.defenseMax - a.defenseMax),
-      category("Most flexible fitted build", (a, b) => compareTypedSlots(a.freeSlots ?? [], b.freeSlots ?? [])),
+      category("Most flexible fitted build", (a, b) => compareSlotOpportunity(a.slotOpportunity, b.slotOpportunity) || compareTypedSlots(a.freeSlots ?? [], b.freeSlots ?? [])),
       category("Best preference score", (a, b) => (b.optionalSkillPoints ?? 0) - (a.optionalSkillPoints ?? 0)),
     ];
     const sort = request.sortMode;
@@ -2029,6 +2045,19 @@ export function optimizeBuilds(
         const equipmentReplacements = request.currentLoadout ? currentReplacements + talismanReplacements! + newDecorations : undefined;
         if (request.maxEquipmentReplacements !== undefined && (equipmentReplacements ?? currentReplacements) > request.maxEquipmentReplacements) continue;
         const tieKey = buildTieKey(armorIds, charmData.charm.id, evaluation.placement);
+        const freeSlots = request.sortMode === "slots" || discovery === "diverse"
+          ? remainingSlots(evaluation.combinedSlots, evaluation.placement) : undefined;
+        let opportunities: BuildResult["slotOpportunity"];
+        if (freeSlots) {
+          const needed = new Set<number>();
+          for (let i = 0; i < requestedSkillIds.length; i++) {
+            const level = option.requestedBase[i] + charmData.requestedLevels[i] +
+              evaluation.placement.reduce((n, p) => n + jewelRequested[p.decorationId][i], 0);
+            if (Math.max(targets[i], preferenceByIndex[i]?.level ?? 0) > level) needed.add(requestedSkillIds[i]);
+          }
+          if (needed.size) opportunities = slotOpportunity(freeSlots, needed, Object.values(decorationData.byId),
+            evaluation.placement, request.decorationCounts ? (id) => request.decorationCounts![id] ?? 0 : undefined);
+        }
         const candidate: BuildResult = {
           armor: armorIds,
           armorPieces: { head, chest, arms, waist, legs },
@@ -2037,8 +2066,8 @@ export function optimizeBuilds(
           charmSlots: charmData.charm.slots,
           equippedCharm: charmData.charm,
           optionalSkillPoints: evaluation.score,
-          freeSlots: request.sortMode === "slots" || discovery === "diverse" ?
-            remainingSlots(evaluation.combinedSlots, evaluation.placement) : undefined,
+          freeSlots,
+          slotOpportunity: opportunities,
           bonusSignature: discovery === "diverse" ? Object.entries(option.baseSkills)
             .filter(([id]) => setAndGroupBonusSkillIds.has(Number(id)))
             .map(([id, level]) => `${id}:${level}`).join(",") : undefined,

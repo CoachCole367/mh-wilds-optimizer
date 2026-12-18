@@ -66,7 +66,11 @@ function buildCard(b: BuildResult, index: number): string {
   const evaluating = resultContext?.settings.dsMode === "talisman";
   const baseline = evaluating ? results[0] : undefined;
   const preferredMax = targets.reduce((sum, target) => sum + (target.optional ? preferenceValue(target, target.level) : 0), 0);
-  const slots = formatTypedSlots(b.freeSlots ?? remainingSlots(buildSlotCounts(b), b.placements));
+  const free = b.freeSlots ?? remainingSlots(buildSlotCounts(b), b.placements);
+  const slots = formatTypedSlots(free);
+  const histogram = `<div class="slot-histogram" aria-label="Free decoration sockets">${(["Armor", "Weapon"] as const).map((kind, offset) =>
+    `<div><strong>${kind}</strong> ${[4, 3, 2, 1].map((size) =>
+      `<span class="slot-symbol ${kind.toLowerCase()}" aria-label="${kind} level ${size}, ${free[size + offset * 4] ?? 0} free">${size} × ${free[size + offset * 4] ?? 0}</span>`).join(" ")}</div>`).join("")}</div>`;
   const state = resultContext?.provisional ? '<p class="warning">Provisional build from an unfinished search.</p>' : "";
   const needed = Object.entries(b.placements.reduce<Record<number, number>>((acc, p) => {
     acc[p.decorationId] = (acc[p.decorationId] ?? 0) + 1;
@@ -106,6 +110,8 @@ function buildCard(b: BuildResult, index: number): string {
     ${b.charmName.startsWith("Unverified template:") ? '<p class="warning">Hypothetical talisman. Legal roll unverified.</p>' : ""}
     <p>Equipment DEF ${b.defenseMax} · preference utility ${b.optionalSkillPoints ?? 0}${resultContext ? `/${preferredMax}` : ""}</p>
     <p>${esc(slots)} · capacity ${b.leftoverSlotCapacity}</p>
+    ${histogram}
+    ${b.slotOpportunity ? `<p>${b.slotOpportunity.supportedSkills} remaining targets supported by ${b.slotOpportunity.compatibleTypes} compatible jewel types. Options are counted individually.</p>` : ""}
     ${baseline && baseline !== b ? `<p>Compared with ${esc(baseline.charmName)}: ${b.defenseMax - baseline.defenseMax} DEF, ${(b.optionalSkillPoints ?? 0) - (baseline.optionalSkillPoints ?? 0)} preference points, ${missing - (baseline.missingRequestedPoints ?? 0)} missing levels.</p>` : ""}
     ${baseline === b ? '<p>Best ranked talisman in this evaluation.</p>' : ""}
     <table class="simple-table"><tbody>${gear}<tr><th scope="row">Talisman</th><td colspan="2">${esc(b.charmName)}</td></tr></tbody></table>

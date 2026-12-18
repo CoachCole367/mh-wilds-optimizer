@@ -14,7 +14,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | UI-04 | Partial | Search, aliases, target editing, bonus thresholds, inventory quantities and collapsible controls work. Armor/weapon pickers still use filtered native selects. Equipment filters lack verified acquisition metadata. Long localized-name coverage is limited. |
 | UI-05 | Partial | Cards, exact placements, skills, saves, shares, checklists, comparison and staged locks work. Comparison highlights changed values, with numerical deltas mainly for defense. Recorded current loadout now shows item and capped skill changes plus jewel inventory shortfalls. Database-listed recipes and material shortfalls are shown; quest unlock metadata remains unknown. |
 | OPT-01 | Fully implemented | `objectives.ts` and `optimizer.ts` score weighted marginal utility during assignment and pruning. Fixed-seed exhaustive tests cover weighted targets and multi-skill jewels. UI persists weights and breakpoints. |
-| OPT-02 | Partial | Typed histograms and deterministic slot comparison work. Ranking uses the histogram as a flexibility proxy. It does not optimize future achievable skills against remaining stock and targets. |
+| OPT-02 | Fully implemented | Typed histograms are displayed and ranking counts individually compatible, in-stock jewel types and remaining supported skills before typed slot tie-breaks. This is an opportunity measure, not a simultaneous fit guarantee. |
 | OPT-03 | Partial | Diverse mode retains category and bonus/charm representatives during search. Its per-head 4,500-branch budget can truncate discovery. It does not guarantee all Pareto alternatives. |
 | OPT-04 | Partial | Shared `compareForMode` is used in retention and merge for the exposed objectives. Oracle tests exercise defense, slots, five resistances, ownership and replacements. Replacement ranking now includes talisman changes and additional jewel copies, with an optional total limit and independent 80-case oracle. |
 | PERF-01 | Partial | Frozen baseline, repeated browser measurements, hashes, worker stats and feature matrix in `reports/`. Separate render/transfer measurements, peak memory and a complete browser feature matrix remain missing. Earlier baseline predates the shared-bonus correction. |
@@ -56,7 +56,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | §3 selection | Partial | Search aliases and filters, target editing, independent rolls and quantities exist. Equipment availability metadata missing. |
 | §3 result detail and compare | Partial | Exact placements, bonus totals, explanations and comparisons exist. Detailed current-build costs and all metric deltas remain incomplete. |
 | §4 weighted and breakpoint utility | Fully implemented | `objectives.ts`, solver oracle and browser persistence test. |
-| §4 typed flexibility | Partial | Typed slot counts compare deterministically. Future-target utility is heuristic. |
+| §4 typed flexibility | Fully implemented | Typed slot counts and individually compatible in-stock target jewels are compared and displayed. Simultaneous fit is not claimed. |
 | §4 diversity and ranking | Partial | Category representatives and bounded search; no global Pareto guarantee. |
 | §5 performance engineering | Partial | Bounds, memoization and dynamic tasks exist. Compact transfer and full profiling remain. |
 | §6 talisman evaluator | Partial | Contextual search and unsupported inventory handling work. Large browser-library profiling and verified roll provenance remain. |
@@ -75,7 +75,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | §8 future content | Partial | Unknown future content is excluded. Expansion ingestion and compatibility await released data. |
 | §9 maintainability | Partial | Strict types and focused modules; large controller remains. |
 | §9 accessibility | Partial | Browser keyboard and layout tests. Manual assistive technology and full locale audit remain. |
-| §10 oracle suite | Partial | Independent fixed-seed rank and jewel tests plus new mixed-variant regression. Full combinations of set thresholds, overrides and worker partitions remain unenumerated. |
+| §10 oracle suite | Partial | Independent fixed-seed rank and jewel tests plus new mixed-variant regression. Set/group thresholds, independent weapon rolls and partitioned top-K now have 20 fixed-seed exhaustive fixtures. Full override combinations remain unenumerated. |
 | §10 performance matrix | Partial | Browser comfort/combined and emulated mobile, bounded Node feature cases at 1/2/4/8. Physical mobile, cold-cache and separate render/transfer timings missing. |
 | §10 browser QA | Partial | Root/subpath, responsive widths, worker failure, cancellation, saved context and inventory flows pass. Full assistive-technology and storage-quota browser coverage missing. |
 | §10 commands and CI | Fully implemented | Install, tests, build, live benchmark, deterministic feature benchmark and browser tests run. Data-review workflow emits artifacts. |
@@ -133,3 +133,9 @@ The following entries distinguish unavailable evidence from missing application 
 
 - Version-matched user-reviewed tables generate base and eligible upgrade variants. Stable variant IDs preserve base-item ownership, locks and replacement costs. Imported tables require HTTPS provenance, revision, released status and valid IDs/stages. Import keeps a backup.
 - Unit tests cover version, source, duplicate and HR validation, variant search and ownership. Browser tests cover import and HR 99/100 on both hosting paths. No authoritative complete upgrade table was supplied.
+
+## Solver and slot checkpoint
+
+- Added independent exhaustive set/group and typed-jewel enumeration across 20 fixed-seed fixtures, including shared set IDs, independent weapon rolls, stock and partitioned top-K metrics.
+- Slot ranking now compares individually supported remaining targets and compatible in-stock jewel types before the typed histogram. Results display a labeled socket histogram. Opportunity counts do not assert simultaneous feasibility.
+- 53 unit tests and the production build passed.

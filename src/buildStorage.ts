@@ -128,6 +128,9 @@ export function isSavedBuild(value: unknown): value is SavedBuild {
   }))) return false;
   if (b.freeSlots !== undefined && (!Array.isArray(b.freeSlots) || b.freeSlots.length !== 9 ||
     !b.freeSlots.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 24))) return false;
+  if (b.slotOpportunity !== undefined && (!record(b.slotOpportunity) ||
+    !Number.isSafeInteger(b.slotOpportunity.supportedSkills) || b.slotOpportunity.supportedSkills < 0 ||
+    !Number.isSafeInteger(b.slotOpportunity.compatibleTypes) || b.slotOpportunity.compatibleTypes < 0)) return false;
   if ([b.optionalSkillPoints, b.missingRequestedPoints, b.armorReplacements, b.equipmentReplacements, b.talismanReplacements, b.newDecorations, b.unownedArmor]
     .some((n) => n !== undefined && (!Number.isFinite(n) || n < 0))) return false;
   const valuesAreStrings = (v: unknown) =>

@@ -444,3 +444,6 @@ input[type="file"] { display: block; max-width: 100%; }
   .action-bar button { flex: 1; padding: 6px; min-height: 44px; }
   .hero nav a { padding: 4px 8px; }
 }
+
+.slot-histogram { display: grid; gap: .4rem; margin: .6rem 0; }
+.slot-histogram .slot-symbol { margin: .1rem; white-space: nowrap; }

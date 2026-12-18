@@ -1,0 +1,36 @@
+{
+  "source": "https://wilds.mhdb.io/",
+  "checkedAt": "2026-12-18T02:18:15.135Z",
+  "previousVersion": "2026-04-15T01:28:18+00:00",
+  "version": "2026-04-15T01:28:18+00:00",
+  "previousSha256": "4870445084d1526b6295f547bf51c449ec0d4da238ef13125500a82f2509d133",
+  "sha256": "4870445084d1526b6295f547bf51c449ec0d4da238ef13125500a82f2509d133",
+  "requiresReview": false,
+  "delta": {
+    "/en/skills": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "/en/armor": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "/en/armor/sets": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "/en/decorations": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "/en/charms": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    }
+  }
+}

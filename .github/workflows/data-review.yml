@@ -16,9 +16,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run data:check -- --candidate
+      - run: node scripts/check-raw-schema.mjs --report raw-schema-diff.json
       - uses: actions/upload-artifact@v4
         with:
           name: mhdb-review
           path: |
+            raw-schema-diff.json
             data-diff.json
             mhdb-en.candidate.json

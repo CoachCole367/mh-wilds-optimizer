@@ -1,0 +1,894 @@
+{
+  "source": "https://wilds.mhdb.io/",
+  "checkedAt": "2026-12-18T02:18:14.572Z",
+  "version": "2026-04-15T01:28:18+00:00",
+  "sha256": "4870445084d1526b6295f547bf51c449ec0d4da238ef13125500a82f2509d133",
+  "schema": {
+    "/en/skills": {
+      "$": [
+        "array"
+      ],
+      "$[]": [
+        "object"
+      ],
+      "$[].description": [
+        "null",
+        "string"
+      ],
+      "$[].gameId": [
+        "number"
+      ],
+      "$[].icon": [
+        "object"
+      ],
+      "$[].icon.id": [
+        "number"
+      ],
+      "$[].icon.kind": [
+        "string"
+      ],
+      "$[].id": [
+        "number"
+      ],
+      "$[].kind": [
+        "string"
+      ],
+      "$[].name": [
+        "string"
+      ],
+      "$[].ranks": [
+        "array"
+      ],
+      "$[].ranks[]": [
+        "object"
+      ],
+      "$[].ranks[].description": [
+        "string"
+      ],
+      "$[].ranks[].id": [
+        "number"
+      ],
+      "$[].ranks[].level": [
+        "number"
+      ],
+      "$[].ranks[].name": [
+        "null",
+        "string"
+      ],
+      "$[].ranks[].setPiecesRequired": [
+        "null",
+        "number"
+      ],
+      "$[].ranks[].skill": [
+        "object"
+      ],
+      "$[].ranks[].skill.id": [
+        "number"
+      ]
+    },
+    "/en/armor": {
+      "$": [
+        "array"
+      ],
+      "$[]": [
+        "object"
+      ],
+      "$[].armorSet": [
+        "object"
+      ],
+      "$[].armorSet.id": [
+        "number"
+      ],
+      "$[].armorSet.name": [
+        "string"
+      ],
+      "$[].crafting": [
+        "object"
+      ],
+      "$[].crafting.armor": [
+        "object"
+      ],
+      "$[].crafting.armor.id": [
+        "number"
+      ],
+      "$[].crafting.id": [
+        "number"
+      ],
+      "$[].crafting.materials": [
+        "array"
+      ],
+      "$[].crafting.materials[]": [
+        "object"
+      ],
+      "$[].crafting.materials[].id": [
+        "number"
+      ],
+      "$[].crafting.materials[].item": [
+        "object"
+      ],
+      "$[].crafting.materials[].item.carryLimit": [
+        "number"
+      ],
+      "$[].crafting.materials[].item.description": [
+        "string"
+      ],
+      "$[].crafting.materials[].item.gameId": [
+        "number"
+      ],
+      "$[].crafting.materials[].item.icon": [
+        "object"
+      ],
+      "$[].crafting.materials[].item.icon.color": [
+        "string"
+      ],
+      "$[].crafting.materials[].item.icon.colorId": [
+        "number"
+      ],
+      "$[].crafting.materials[].item.icon.id": [
+        "number"
+      ],
+      "$[].crafting.materials[].item.icon.kind": [
+        "string"
+      ],
+      "$[].crafting.materials[].item.id": [
+        "number"
+      ],
+      "$[].crafting.materials[].item.name": [
+        "string"
+      ],
+      "$[].crafting.materials[].item.rarity": [
+        "number"
+      ],
+      "$[].crafting.materials[].item.recipes": [
+        "array"
+      ],
+      "$[].crafting.materials[].item.value": [
+        "number"
+      ],
+      "$[].crafting.materials[].quantity": [
+        "number"
+      ],
+      "$[].crafting.zennyCost": [
+        "number"
+      ],
+      "$[].defense": [
+        "object"
+      ],
+      "$[].defense.base": [
+        "number"
+      ],
+      "$[].defense.max": [
+        "number"
+      ],
+      "$[].description": [
+        "string"
+      ],
+      "$[].id": [
+        "number"
+      ],
+      "$[].kind": [
+        "string"
+      ],
+      "$[].name": [
+        "string"
+      ],
+      "$[].rank": [
+        "string"
+      ],
+      "$[].rarity": [
+        "number"
+      ],
+      "$[].resistances": [
+        "object"
+      ],
+      "$[].resistances.dragon": [
+        "number"
+      ],
+      "$[].resistances.fire": [
+        "number"
+      ],
+      "$[].resistances.ice": [
+        "number"
+      ],
+      "$[].resistances.thunder": [
+        "number"
+      ],
+      "$[].resistances.water": [
+        "number"
+      ],
+      "$[].skills": [
+        "array"
+      ],
+      "$[].skills[]": [
+        "object"
+      ],
+      "$[].skills[].description": [
+        "string"
+      ],
+      "$[].skills[].id": [
+        "number"
+      ],
+      "$[].skills[].level": [
+        "number"
+      ],
+      "$[].skills[].name": [
+        "null",
+        "string"
+      ],
+      "$[].skills[].setPiecesRequired": [
+        "null",
+        "number"
+      ],
+      "$[].skills[].skill": [
+        "object"
+      ],
+      "$[].skills[].skill.gameId": [
+        "number"
+      ],
+      "$[].skills[].skill.icon": [
+        "object"
+      ],
+      "$[].skills[].skill.icon.id": [
+        "number"
+      ],
+      "$[].skills[].skill.icon.kind": [
+        "string"
+      ],
+      "$[].skills[].skill.id": [
+        "number"
+      ],
+      "$[].skills[].skill.kind": [
+        "string"
+      ],
+      "$[].skills[].skill.name": [
+        "string"
+      ],
+      "$[].slots": [
+        "array"
+      ],
+      "$[].slots[]": [
+        "number"
+      ]
+    },
+    "/en/armor/sets": {
+      "$": [
+        "array"
+      ],
+      "$[]": [
+        "object"
+      ],
+      "$[].bonus": [
+        "null",
+        "object"
+      ],
+      "$[].bonus.id": [
+        "number"
+      ],
+      "$[].bonus.ranks": [
+        "array"
+      ],
+      "$[].bonus.ranks[]": [
+        "object"
+      ],
+      "$[].bonus.ranks[].bonus": [
+        "object"
+      ],
+      "$[].bonus.ranks[].bonus.id": [
+        "number"
+      ],
+      "$[].bonus.ranks[].id": [
+        "number"
+      ],
+      "$[].bonus.ranks[].pieces": [
+        "number"
+      ],
+      "$[].bonus.ranks[].skill": [
+        "object"
+      ],
+      "$[].bonus.ranks[].skill.description": [
+        "string"
+      ],
+      "$[].bonus.ranks[].skill.id": [
+        "number"
+      ],
+      "$[].bonus.ranks[].skill.level": [
+        "number"
+      ],
+      "$[].bonus.ranks[].skill.name": [
+        "string"
+      ],
+      "$[].bonus.ranks[].skill.setPiecesRequired": [
+        "number"
+      ],
+      "$[].bonus.ranks[].skill.skill": [
+        "object"
+      ],
+      "$[].bonus.ranks[].skill.skill.id": [
+        "number"
+      ],
+      "$[].bonus.skill": [
+        "object"
+      ],
+      "$[].bonus.skill.id": [
+        "number"
+      ],
+      "$[].bonus.skill.name": [
+        "string"
+      ],
+      "$[].gameId": [
+        "number"
+      ],
+      "$[].groupBonus": [
+        "null",
+        "object"
+      ],
+      "$[].groupBonus.id": [
+        "number"
+      ],
+      "$[].groupBonus.ranks": [
+        "array"
+      ],
+      "$[].groupBonus.ranks[]": [
+        "object"
+      ],
+      "$[].groupBonus.ranks[].bonus": [
+        "object"
+      ],
+      "$[].groupBonus.ranks[].bonus.id": [
+        "number"
+      ],
+      "$[].groupBonus.ranks[].id": [
+        "number"
+      ],
+      "$[].groupBonus.ranks[].pieces": [
+        "number"
+      ],
+      "$[].groupBonus.ranks[].skill": [
+        "object"
+      ],
+      "$[].groupBonus.ranks[].skill.description": [
+        "string"
+      ],
+      "$[].groupBonus.ranks[].skill.id": [
+        "number"
+      ],
+      "$[].groupBonus.ranks[].skill.level": [
+        "number"
+      ],
+      "$[].groupBonus.ranks[].skill.name": [
+        "string"
+      ],
+      "$[].groupBonus.ranks[].skill.setPiecesRequired": [
+        "number"
+      ],
+      "$[].groupBonus.ranks[].skill.skill": [
+        "object"
+      ],
+      "$[].groupBonus.ranks[].skill.skill.id": [
+        "number"
+      ],
+      "$[].groupBonus.skill": [
+        "object"
+      ],
+      "$[].groupBonus.skill.id": [
+        "number"
+      ],
+      "$[].groupBonus.skill.name": [
+        "string"
+      ],
+      "$[].groupBonusSkill": [
+        "null",
+        "object"
+      ],
+      "$[].groupBonusSkill.description": [
+        "null"
+      ],
+      "$[].groupBonusSkill.gameId": [
+        "number"
+      ],
+      "$[].groupBonusSkill.icon": [
+        "object"
+      ],
+      "$[].groupBonusSkill.icon.id": [
+        "number"
+      ],
+      "$[].groupBonusSkill.icon.kind": [
+        "string"
+      ],
+      "$[].groupBonusSkill.id": [
+        "number"
+      ],
+      "$[].groupBonusSkill.kind": [
+        "string"
+      ],
+      "$[].groupBonusSkill.name": [
+        "string"
+      ],
+      "$[].groupBonusSkill.ranks": [
+        "array"
+      ],
+      "$[].groupBonusSkill.ranks[]": [
+        "object"
+      ],
+      "$[].groupBonusSkill.ranks[].description": [
+        "string"
+      ],
+      "$[].groupBonusSkill.ranks[].id": [
+        "number"
+      ],
+      "$[].groupBonusSkill.ranks[].level": [
+        "number"
+      ],
+      "$[].groupBonusSkill.ranks[].name": [
+        "string"
+      ],
+      "$[].groupBonusSkill.ranks[].setPiecesRequired": [
+        "number"
+      ],
+      "$[].groupBonusSkill.ranks[].skill": [
+        "object"
+      ],
+      "$[].groupBonusSkill.ranks[].skill.id": [
+        "number"
+      ],
+      "$[].id": [
+        "number"
+      ],
+      "$[].name": [
+        "string"
+      ],
+      "$[].pieces": [
+        "array"
+      ],
+      "$[].pieces[]": [
+        "object"
+      ],
+      "$[].pieces[].armorSet": [
+        "object"
+      ],
+      "$[].pieces[].armorSet.id": [
+        "number"
+      ],
+      "$[].pieces[].crafting": [
+        "object"
+      ],
+      "$[].pieces[].crafting.armor": [
+        "object"
+      ],
+      "$[].pieces[].crafting.armor.id": [
+        "number"
+      ],
+      "$[].pieces[].crafting.id": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials": [
+        "array"
+      ],
+      "$[].pieces[].crafting.materials[]": [
+        "object"
+      ],
+      "$[].pieces[].crafting.materials[].id": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].item": [
+        "object"
+      ],
+      "$[].pieces[].crafting.materials[].item.carryLimit": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].item.description": [
+        "string"
+      ],
+      "$[].pieces[].crafting.materials[].item.gameId": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].item.icon": [
+        "object"
+      ],
+      "$[].pieces[].crafting.materials[].item.icon.color": [
+        "string"
+      ],
+      "$[].pieces[].crafting.materials[].item.icon.colorId": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].item.icon.id": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].item.icon.kind": [
+        "string"
+      ],
+      "$[].pieces[].crafting.materials[].item.id": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].item.name": [
+        "string"
+      ],
+      "$[].pieces[].crafting.materials[].item.rarity": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].item.recipes": [
+        "array"
+      ],
+      "$[].pieces[].crafting.materials[].item.value": [
+        "number"
+      ],
+      "$[].pieces[].crafting.materials[].quantity": [
+        "number"
+      ],
+      "$[].pieces[].crafting.zennyCost": [
+        "number"
+      ],
+      "$[].pieces[].defense": [
+        "object"
+      ],
+      "$[].pieces[].defense.base": [
+        "number"
+      ],
+      "$[].pieces[].defense.max": [
+        "number"
+      ],
+      "$[].pieces[].description": [
+        "string"
+      ],
+      "$[].pieces[].id": [
+        "number"
+      ],
+      "$[].pieces[].kind": [
+        "string"
+      ],
+      "$[].pieces[].name": [
+        "string"
+      ],
+      "$[].pieces[].rank": [
+        "string"
+      ],
+      "$[].pieces[].rarity": [
+        "number"
+      ],
+      "$[].pieces[].resistances": [
+        "object"
+      ],
+      "$[].pieces[].resistances.dragon": [
+        "number"
+      ],
+      "$[].pieces[].resistances.fire": [
+        "number"
+      ],
+      "$[].pieces[].resistances.ice": [
+        "number"
+      ],
+      "$[].pieces[].resistances.thunder": [
+        "number"
+      ],
+      "$[].pieces[].resistances.water": [
+        "number"
+      ],
+      "$[].pieces[].skills": [
+        "array"
+      ],
+      "$[].pieces[].skills[]": [
+        "object"
+      ],
+      "$[].pieces[].skills[].description": [
+        "string"
+      ],
+      "$[].pieces[].skills[].id": [
+        "number"
+      ],
+      "$[].pieces[].skills[].level": [
+        "number"
+      ],
+      "$[].pieces[].skills[].name": [
+        "null",
+        "string"
+      ],
+      "$[].pieces[].skills[].setPiecesRequired": [
+        "null",
+        "number"
+      ],
+      "$[].pieces[].skills[].skill": [
+        "object"
+      ],
+      "$[].pieces[].skills[].skill.description": [
+        "null",
+        "string"
+      ],
+      "$[].pieces[].skills[].skill.gameId": [
+        "number"
+      ],
+      "$[].pieces[].skills[].skill.icon": [
+        "object"
+      ],
+      "$[].pieces[].skills[].skill.icon.id": [
+        "number"
+      ],
+      "$[].pieces[].skills[].skill.icon.kind": [
+        "string"
+      ],
+      "$[].pieces[].skills[].skill.id": [
+        "number"
+      ],
+      "$[].pieces[].skills[].skill.kind": [
+        "string"
+      ],
+      "$[].pieces[].skills[].skill.name": [
+        "string"
+      ],
+      "$[].pieces[].slots": [
+        "array"
+      ],
+      "$[].pieces[].slots[]": [
+        "number"
+      ],
+      "$[].setBonusSkill": [
+        "null",
+        "object"
+      ],
+      "$[].setBonusSkill.description": [
+        "null"
+      ],
+      "$[].setBonusSkill.gameId": [
+        "number"
+      ],
+      "$[].setBonusSkill.icon": [
+        "object"
+      ],
+      "$[].setBonusSkill.icon.id": [
+        "number"
+      ],
+      "$[].setBonusSkill.icon.kind": [
+        "string"
+      ],
+      "$[].setBonusSkill.id": [
+        "number"
+      ],
+      "$[].setBonusSkill.kind": [
+        "string"
+      ],
+      "$[].setBonusSkill.name": [
+        "string"
+      ],
+      "$[].setBonusSkill.ranks": [
+        "array"
+      ],
+      "$[].setBonusSkill.ranks[]": [
+        "object"
+      ],
+      "$[].setBonusSkill.ranks[].description": [
+        "string"
+      ],
+      "$[].setBonusSkill.ranks[].id": [
+        "number"
+      ],
+      "$[].setBonusSkill.ranks[].level": [
+        "number"
+      ],
+      "$[].setBonusSkill.ranks[].name": [
+        "string"
+      ],
+      "$[].setBonusSkill.ranks[].setPiecesRequired": [
+        "number"
+      ],
+      "$[].setBonusSkill.ranks[].skill": [
+        "object"
+      ],
+      "$[].setBonusSkill.ranks[].skill.id": [
+        "number"
+      ]
+    },
+    "/en/decorations": {
+      "$": [
+        "array"
+      ],
+      "$[]": [
+        "object"
+      ],
+      "$[].description": [
+        "string"
+      ],
+      "$[].gameId": [
+        "number"
+      ],
+      "$[].icon": [
+        "object"
+      ],
+      "$[].icon.color": [
+        "string"
+      ],
+      "$[].icon.colorId": [
+        "number"
+      ],
+      "$[].id": [
+        "number"
+      ],
+      "$[].kind": [
+        "string"
+      ],
+      "$[].name": [
+        "string"
+      ],
+      "$[].rarity": [
+        "number"
+      ],
+      "$[].skills": [
+        "array"
+      ],
+      "$[].skills[]": [
+        "object"
+      ],
+      "$[].skills[].description": [
+        "string"
+      ],
+      "$[].skills[].id": [
+        "number"
+      ],
+      "$[].skills[].level": [
+        "number"
+      ],
+      "$[].skills[].setPiecesRequired": [
+        "null"
+      ],
+      "$[].skills[].skill": [
+        "object"
+      ],
+      "$[].skills[].skill.id": [
+        "number"
+      ],
+      "$[].skills[].skill.name": [
+        "string"
+      ],
+      "$[].slot": [
+        "number"
+      ],
+      "$[].value": [
+        "number"
+      ]
+    },
+    "/en/charms": {
+      "$": [
+        "array"
+      ],
+      "$[]": [
+        "object"
+      ],
+      "$[].gameId": [
+        "number"
+      ],
+      "$[].id": [
+        "number"
+      ],
+      "$[].random": [
+        "boolean"
+      ],
+      "$[].ranks": [
+        "array"
+      ],
+      "$[].ranks[]": [
+        "object"
+      ],
+      "$[].ranks[].charm": [
+        "object"
+      ],
+      "$[].ranks[].charm.id": [
+        "number"
+      ],
+      "$[].ranks[].crafting": [
+        "object"
+      ],
+      "$[].ranks[].crafting.charmRank": [
+        "object"
+      ],
+      "$[].ranks[].crafting.charmRank.id": [
+        "number"
+      ],
+      "$[].ranks[].crafting.craftable": [
+        "boolean"
+      ],
+      "$[].ranks[].crafting.id": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials": [
+        "array"
+      ],
+      "$[].ranks[].crafting.materials[]": [
+        "object"
+      ],
+      "$[].ranks[].crafting.materials[].id": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].item": [
+        "object"
+      ],
+      "$[].ranks[].crafting.materials[].item.carryLimit": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].item.description": [
+        "string"
+      ],
+      "$[].ranks[].crafting.materials[].item.gameId": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].item.icon": [
+        "object"
+      ],
+      "$[].ranks[].crafting.materials[].item.icon.color": [
+        "string"
+      ],
+      "$[].ranks[].crafting.materials[].item.icon.colorId": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].item.icon.id": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].item.icon.kind": [
+        "string"
+      ],
+      "$[].ranks[].crafting.materials[].item.id": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].item.name": [
+        "string"
+      ],
+      "$[].ranks[].crafting.materials[].item.rarity": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].item.recipes": [
+        "array"
+      ],
+      "$[].ranks[].crafting.materials[].item.value": [
+        "number"
+      ],
+      "$[].ranks[].crafting.materials[].quantity": [
+        "number"
+      ],
+      "$[].ranks[].crafting.zennyCost": [
+        "number"
+      ],
+      "$[].ranks[].description": [
+        "string"
+      ],
+      "$[].ranks[].id": [
+        "number"
+      ],
+      "$[].ranks[].level": [
+        "number"
+      ],
+      "$[].ranks[].name": [
+        "string"
+      ],
+      "$[].ranks[].rarity": [
+        "number"
+      ],
+      "$[].ranks[].skills": [
+        "array"
+      ],
+      "$[].ranks[].skills[]": [
+        "object"
+      ],
+      "$[].ranks[].skills[].description": [
+        "string"
+      ],
+      "$[].ranks[].skills[].id": [
+        "number"
+      ],
+      "$[].ranks[].skills[].level": [
+        "number"
+      ],
+      "$[].ranks[].skills[].name": [
+        "null"
+      ],
+      "$[].ranks[].skills[].setPiecesRequired": [
+        "null"
+      ],
+      "$[].ranks[].skills[].skill": [
+        "object"
+      ],
+      "$[].ranks[].skills[].skill.id": [
+        "number"
+      ],
+      "$[].ranks[].skills[].skill.name": [
+        "string"
+      ]
+    }
+  }
+}

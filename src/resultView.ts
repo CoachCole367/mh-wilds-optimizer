@@ -17,6 +17,7 @@ export type ResultViewState = {
   craftingInventory?: CraftingInventory;
   mechanics?: ReviewedMechanics;
   unlockedQuests?: string[];
+  talismanBaseline?: number;
   context?: BuildContext;
   displayedSave: SavedBuild | null;
   pendingGear: Map<number, "lock" | "exclude">;
@@ -68,7 +69,7 @@ function buildCard(b: BuildResult, index: number): string {
     return `<li><strong>${esc(slot.piece)} #${slot.index + 1}</strong> <span class="slot-symbol ${slot.kind}">${slot.kind} [${slot.size}]</span> ${placement ? esc(resultJewelName(placement.decorationId)) : "Empty"}</li>`;
   }).join("");
   const evaluating = resultContext?.settings.dsMode === "talisman";
-  const baseline = evaluating ? results[0] : undefined;
+  const baseline = evaluating ? results.find((r) => r.charmRankId === view.talismanBaseline) ?? results[0] : undefined;
   const preferredMax = targets.reduce((sum, target) => sum + (target.optional ? preferenceValue(target, target.level) : 0), 0);
   const free = b.freeSlots ?? remainingSlots(buildSlotCounts(b), b.placements);
   const slots = formatTypedSlots(free);
@@ -123,7 +124,7 @@ function buildCard(b: BuildResult, index: number): string {
     ${histogram}
     ${b.slotOpportunity ? `<p>${b.slotOpportunity.supportedSkills} remaining targets supported by ${b.slotOpportunity.compatibleTypes} compatible jewel types. Options are counted individually.</p>` : ""}
     ${baseline && baseline !== b ? `<p>Compared with ${esc(baseline.charmName)}: ${b.defenseMax - baseline.defenseMax} DEF, ${(b.optionalSkillPoints ?? 0) - (baseline.optionalSkillPoints ?? 0)} preference points, ${missing - (baseline.missingRequestedPoints ?? 0)} missing levels.</p>` : ""}
-    ${baseline === b ? '<p>Best ranked talisman in this evaluation.</p>' : ""}
+    ${baseline === b ? '<p>Comparison baseline talisman.</p>' : ""}
     <table class="simple-table"><tbody>${gear}<tr><th scope="row">Talisman</th><td colspan="2">${esc(b.charmName)}</td></tr></tbody></table>
     <div class="button-row" ${pendingGear.size && editable ? "" : "hidden"}><button id="apply-gear">Apply ${pendingGear.size} gear edits</button><button id="clear-gear">Discard draft</button></div>
     <p>Weapon: ${esc(resultContext?.settings.wt || "No/custom weapon")}${b.weaponGroupBonusId ? ` · group roll #${b.weaponGroupBonusId}` : ""}${resultContext?.settings.ws ? ` · set roll #${esc(resultContext.settings.ws)}` : ""}. ${esc(bonusText(b) || "No active set/group bonus.")}</p>

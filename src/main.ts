@@ -1,3 +1,4 @@
+import { skillChoices, desiredTargets } from "./skillTargetView";
 import { readMechanics, writeMechanics, validMechanics, reviewedTalismans, reviewedRollAllowed, questArmorIds, type ReviewedMechanics } from "./reviewedMechanics";
 import { charmIdentity } from "./charmIdentity";
 import { baseArmorId, readUpgradeTable, upgradeVariants, validUpgradeTable, writeUpgradeTable, type UpgradeTable } from "./upgradeTables";
@@ -65,16 +66,6 @@ const LOCALES = [
   "ar",
 ];
 const SETTINGS_KEY = "mh-wilds-optimizer:settings:v3";
-const ALIASES: Record<number, string> = {
-  57: "wex weakness exploit",
-  102: "ee evade extender",
-  22: "cb critical boost",
-  3: "ce critical eye",
-  144: "agi agitator",
-  14: "con constitution",
-  105: "sr stun resistance",
-  122: "db divine blessing",
-};
 const root = document.querySelector<HTMLDivElement>("#app")!;
 root.innerHTML = interfaceMarkup(LOCALES);
 document.querySelector("#weapon-type")!.innerHTML = '<option value="">No/custom weapon</option>' +
@@ -112,6 +103,7 @@ let dataLoadId = 0;
 let linkedCharm: Charm | undefined;
 let displayedSave: SavedBuild | null = null;
 let resultContext: BuildContext | undefined;
+let talismanBaseline: number | undefined;
 let selectedBuildKey: string | undefined;
 let manuallySelectedBuild = false;
 let runState: "idle" | "running" | "complete" | "empty" | "cancelled" | "failed" = "idle";
@@ -405,7 +397,6 @@ function setBusy(busy: boolean): void {
         e.disabled = desired.some((target) => target.skillId === Number(e.dataset.addSkill));
     });
   $("inventory").toggleAttribute("inert", busy);
-  renderSetLevels();
   updateButtons();
 }
 function renderMode(): void {
@@ -431,69 +422,10 @@ function renderMode(): void {
 }
 function renderSkills(): void {
   if (!data) return;
-  const q = value("skill-search").normalize("NFKC").toLocaleLowerCase(),
-    kind = value("skill-type");
-  const matching = data.skills.filter(
-    (s) =>
-      (kind === "all" ||
-        kind === s.kind ||
-        (kind === "favorites" && favorites.has(s.id))) &&
-      `${s.name.toLocaleLowerCase()} ${ALIASES[s.id] ?? ""}`.includes(q),
-  );
-  $("skill-options").innerHTML =
-    matching
-      .slice(0, visibleSkills)
-      .map(
-        (s) =>
-          `<div class="skill-choice"><button data-add-skill="${s.id}" ${desired.some((d) => d.skillId === s.id) ? "disabled" : ""}>${esc(s.name)} <small>${esc(s.kind)} · max ${s.maxLevel}</small></button><button data-favorite="${s.id}" aria-label="${favorites.has(s.id) ? "Unfavorite" : "Favorite"} ${attr(s.name)}" aria-pressed="${favorites.has(s.id)}">${favorites.has(s.id) ? "★" : "☆"}</button></div>`,
-      )
-      .join("") || "<p>No matching skills.</p>";
-  $("more-skills").hidden = matching.length <= visibleSkills;
-}
-function renderSetTargets(): void {
-  if (!data) return;
-  const select = $<HTMLSelectElement>("set-target");
-  const previous = select.value;
-  select.innerHTML = data.skills
-    .filter((s) => s.kind === "set" || s.kind === "group")
-    .map(
-      (s) =>
-        `<option value="${s.id}">${esc(s.name)} (${s.kind} bonus)</option>`,
-    )
-    .join("");
-  if (data.skillsById[Number(previous)]) select.value = previous;
-  renderSetLevels();
-}
-function renderSetLevels(): void {
-  if (!data) return;
-  const id = Number(value("set-target")),
-    skill = data.skillsById[id];
-  const level = $<HTMLSelectElement>("set-level");
-  const previous = level.value;
-  level.innerHTML = skill
-    ? Array.from(
-        { length: skill.maxLevel },
-        (_, i) => `<option value="${i + 1}">Level ${i + 1}</option>`,
-      ).join("")
-    : "";
-  if ([...level.options].some((o) => o.value === previous))
-    level.value = previous;
-  const selectedRoll = skill?.kind === "group" ? value("weapon-group") : value("weapon-set");
-  const selectedSet = data.armorSetsById[Number(selectedRoll)];
-  const contributesTo = (set: NormalizedData["armorSetsById"][number]) => !!selectedRoll &&
-    (skill?.kind === "group" ? String(set.groupBonusId) === selectedRoll :
-      !!selectedSet && (set.bonusId !== null ? set.bonusId === selectedSet.bonusId : set.id === selectedSet.id));
-  const sets = Object.values(data.armorSetsById);
-  const ranks = sets.flatMap((set) =>
-    (skill?.kind === "group" ? set.groupBonusRanks : set.bonusRanks)
-      .filter((rank) => rank.skills[id])
-      .map((rank) => `${rank.pieces} pieces → level ${rank.skills[id]}`));
-  const contributes = sets.some((set) => contributesTo(set) &&
-    (skill?.kind === "group" ? set.groupBonusRanks : set.bonusRanks).some((rank) => rank.skills[id]));
-  $("set-thresholds").textContent =
-    ([...new Set(ranks)].join(" · ") || "No bonus thresholds available in this dataset.") +
-    (contributes ? " · chosen weapon roll contributes one piece." : "");
-  $<HTMLButtonElement>("set-add").disabled = !skill || !!active;
+  const choices = skillChoices(data, desired, favorites, value("skill-search"), value("skill-type"),
+    visibleSkills, { set: value("weapon-set"), group: value("weapon-group") });
+  $("skill-options").innerHTML = choices.html;
+  $("more-skills").hidden = !choices.more;
 }
 function addRequiredTarget(id: number, level = 1): void {
   if (active || !data?.skillsById[id]) return;
@@ -509,19 +441,7 @@ function addRequiredTarget(id: number, level = 1): void {
 }
 function renderDesired(): void {
   if (!data) return;
-  $("desired-list").innerHTML =
-    desired
-      .map((d) => {
-        const s = data!.skillsById[d.skillId];
-        if (!s) return `<article class="target-row">Unavailable skill #${d.skillId} <button data-remove-skill="${d.skillId}">Remove</button></article>`;
-        return `<article class="target-row"><strong>${esc(s.name)}</strong><div class="level-picker">${Array.from({ length: s.maxLevel }, (_, i) => `<button data-skill-level="${d.skillId}" data-level="${i + 1}" aria-label="${attr(s.name)} level ${i + 1}" aria-pressed="${d.level === i + 1}" class="level-btn ${d.level === i + 1 ? "active" : ""}">${i + 1}</button>`).join("")}</div><label><input type="checkbox" data-optional="${d.skillId}" ${d.optional ? "checked" : ""}/>Preferred</label>${d.optional ? `<label class="field">Priority for ${esc(s.name)}<input type="number" min="1" max="10" data-weight="${d.skillId}" value="${d.weight ?? 1}"/></label><label class="field">Utility awarded at each level<input data-breakpoints="${d.skillId}" placeholder="e.g. 0,0,4" value="${attr(d.breakpoints?.join(",") ?? "")}"/></label>` : ""}<button data-remove-skill="${d.skillId}" aria-label="Remove ${attr(s.name)}">Remove</button><details><summary>Effects and activation</summary><p>${esc(s.description)}</p>${Object.entries(
-          s.rankDescriptions,
-        )
-          .map(([lv, text]) => `<p>Level ${lv}: ${esc(text)}</p>`)
-          .join("")}</details></article>`;
-      })
-      .join("") ||
-    "<p>No targets yet. Add a skill or try the comfort example.</p>";
+  $("desired-list").innerHTML = desiredTargets(data, desired, { set: value("weapon-set"), group: value("weapon-group") });
   updateButtons();
 }
 function usableDecorations() {
@@ -951,7 +871,17 @@ function renderResults(): void {
   if (!source) return;
   const index = manuallySelectedBuild ? Math.max(0, results.findIndex((build) => build.tieKey === selectedBuildKey)) : 0;
   selectedBuildKey = results[index]?.tieKey;
-  const content = viewResults({ source, context: resultContext, displayedSave, pendingGear,
+  const baselineField = $("talisman-baseline-field");
+  baselineField.hidden = resultContext?.settings.dsMode !== "talisman" || !results.length;
+  if (!baselineField.hidden) {
+    const select = $<HTMLSelectElement>("talisman-baseline");
+    const options = '<option value="">Best ranked talisman</option>' + results.map((r) =>
+      `<option value="${r.charmRankId}">${esc(r.charmName)}</option>`).join("");
+    if (select.innerHTML !== options) select.innerHTML = options;
+    if (!results.some((r) => r.charmRankId === talismanBaseline)) talismanBaseline = undefined;
+    select.value = talismanBaseline === undefined ? "" : String(talismanBaseline);
+  }
+  const content = viewResults({ source, context: resultContext, displayedSave, pendingGear, talismanBaseline,
     pins, results, stale, active: !!active, beforeAdditional: !!beforeAdditional,
     visibleResults, runState, mechanics: currentMechanics(), unlockedQuests: current.unlockedQuests, craftingInventory: { ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)], materials: current.materials, zenny: current.zenny }, current: data && source.version === data.version && current.loadout
       ? currentComparison(current, data, currentSlots(current.loadout)) : undefined }, index);
@@ -1043,7 +973,6 @@ async function load(force = false): Promise<void> {
       `${data.locale} equipment text · ${data.skills.length} skills, ${Object.keys(data.armorById).length} pieces, ${data.decorations.length} decorations. Equipment counts do not certify complete patch coverage.`;
     renderEquipment();
     renderMode();
-    renderSetTargets();
     renderSkills();
     renderDesired();
     renderDecos();
@@ -1093,6 +1022,7 @@ async function search(evaluateTalismans = false, fixed?: BuildResult): Promise<v
     status(e instanceof Error ? e.message : String(e));
     return;
   }
+  talismanBaseline = undefined;
   const id = ++runId;
   resultData = request.data;
   displayedSave = null;
@@ -1520,10 +1450,6 @@ $("skill-search").addEventListener("input", () => {
   visibleSkills = 20;
   renderSkills();
 });
-$("set-target").addEventListener("change", renderSetLevels);
-$("set-add").addEventListener("click", () =>
-  addRequiredTarget(Number(value("set-target")), Number(value("set-level"))),
-);
 $("skill-type").addEventListener("change", () => {
   visibleSkills = 20;
   renderSkills();
@@ -1769,7 +1695,7 @@ for (const id of [
   $(id).addEventListener("change", () => {
     if (id === "weapon-slots") renderDecos();
     if (id === "weapon-type") renderEquipment();
-    if (id === "weapon-set" || id === "weapon-group") renderSetLevels();
+    if (id === "weapon-set" || id === "weapon-group") { renderSkills(); renderDesired(); }
     changed();
   });
 $("locale").addEventListener("change", () => {
@@ -1788,6 +1714,11 @@ $("copy-link").addEventListener("click", () => {
   } catch (e) {
     status(String(e));
   }
+});
+$("talisman-baseline").addEventListener("change", () => {
+  const selected = value("talisman-baseline");
+  talismanBaseline = selected === "" ? undefined : Number(selected);
+  renderResults();
 });
 $("more-results").addEventListener("click", () => {
   visibleResults += 10;

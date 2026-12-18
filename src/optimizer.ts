@@ -1031,6 +1031,18 @@ export function prepareSearchData(
   }
   return { ...request.data, armorByKind, armorById };
 }
+/** Keep only searchable armor and solver-relevant skill metadata in worker messages.
+ * The full display dataset remains on the main thread.
+ */
+export function projectWorkerData(data: NormalizedSearchData): NormalizedSearchData {
+  const armorById = Object.fromEntries(ARMOR_ORDER.flatMap((kind) =>
+    data.armorByKind[kind].map((piece) => [piece.id, piece])));
+  const skills = data.skills.map((skill) => ({ ...skill, description: "", rankDescriptions: {} }));
+  const skillsById = Object.fromEntries(Object.entries(data.skillsById).map(([id, skill]) =>
+    [id, { ...skill, description: "", rankDescriptions: {} }]));
+  return { ...data, armorById, skills, skillsById };
+}
+
 function preserveArmorVariants(request: OptimizeWorkerRequest): boolean {
   return !!request.currentArmor || !!request.ownedArmorIds || !!request.craftingBudget ||
     request.maxReplacements !== undefined || request.discovery === "diverse";

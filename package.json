@@ -14,6 +14,7 @@
     "test:browser": "npm run build && playwright test",
     "bench:matrix": "node scripts/benchmark-matrix.mjs",
     "bench:browser": "node scripts/benchmark-browser.mjs",
+    "data:schema": "node scripts/check-raw-schema.mjs",
     "data:check": "node scripts/check-data.mjs",
     "bench:features": "node scripts/benchmark-features.mjs"
   },

@@ -12,6 +12,7 @@ if (!dir || !fixtureFile || !reportFile)
 const frozen = await readFile(fixtureFile, "utf8");
 const data = JSON.parse(frozen);
 const dist = resolve(dir);
+const buildSha256 = createHash("sha256").update(await readFile(resolve(dist, "index.html"))).digest("hex");
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
@@ -51,7 +52,13 @@ try {
       window.Worker = class extends NativeWorker {
         constructor(...args) {
           super(...args);
-          const entry = { constructed: performance.now(), firstMessage: null, activeMs: null };
+          const entry = { constructed: performance.now(), firstMessage: null, activeMs: null, postMessageMs: 0 };
+          const post = this.postMessage.bind(this);
+          this.postMessage = (...args) => {
+            const started = performance.now();
+            try { return post(...args); }
+            finally { entry.postMessageMs += performance.now() - started; }
+          };
           window.benchmarkWorkers.push(entry);
           this.addEventListener("message", () => { entry.firstMessage = performance.now() - entry.constructed; }, { once: true });
           this.addEventListener("message", ({ data }) => { if (data.stats) (entry.stats ??= []).push(data.stats); });
@@ -76,13 +83,17 @@ try {
             if (!/builds found|No builds|failed/i.test(status.textContent)) return;
             observer.disconnect();
             clearTimeout(timer);
-            requestAnimationFrame(() => requestAnimationFrame(() => done(performance.now() - window.benchmarkStarted)));
+            const statusObserved = performance.now();
+            requestAnimationFrame(() => requestAnimationFrame(() => done({
+              wallMs: performance.now() - window.benchmarkStarted,
+              renderSettleMs: performance.now() - statusObserved,
+            })));
           });
           observer.observe(status, { subtree: true, childList: true, characterData: true });
         });
         document.querySelector("#optimize").click();
-        const wallMs = await rendered;
-        return { wallMs, status: status.textContent, workerCount: window.benchmarkWorkers.length,
+        const timing = await rendered;
+        return { ...timing, status: status.textContent, workerCount: window.benchmarkWorkers.length,
           workers: window.benchmarkWorkers, heapBytes: performance.memory?.usedJSHeapSize ?? null,
           longTasks: window.longTasks.filter((t) => t.start >= window.benchmarkStarted),
           retainedRendered: document.querySelectorAll(".result-card").length, hardwareConcurrency: navigator.hardwareConcurrency };
@@ -95,10 +106,12 @@ try {
     measure.push(entry);
     console.log(entry.name, requested, Math.round(entry.medianMs), "ms");
     await writeFile(reportFile, JSON.stringify({
-      dataset: data.version, datasetSha256: createHash("sha256").update(frozen).digest("hex"),
+      buildSha256, dataset: data.version, datasetSha256: createHash("sha256").update(frozen).digest("hex"),
       browser: browser.version(), node: process.version, platform: process.platform,
       cpu: cpus()[0]?.model, availableParallelism: availableParallelism(),
-      renderTime: null, combinedStartupTransfer: "First message minus Worker construction",
+      renderTime: "renderSettleMs measures two animation frames after status mutation; earlier DOM work is included in wall time",
+      workerTransfer: "postMessageMs measures synchronous serialization and dispatch, not worker receipt",
+      combinedStartupTransfer: "First message minus Worker construction",
       mobileEmulation: "390x844, touch, CPU throttle 4×, same desktop Chromium host", measure,
     }, null, 2) + "\n");
     await context.close();

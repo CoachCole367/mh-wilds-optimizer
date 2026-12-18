@@ -1,4 +1,4 @@
-import { CandidateGroups, compareForMode, prepareSearchData } from "./optimizer";
+import { CandidateGroups, compareForMode, prepareSearchData, projectWorkerData } from "./optimizer";
 import type {
   BuildResult,
   OptimizeWorkerMessage,
@@ -26,7 +26,7 @@ function prepared(input: OptimizeWorkerRequest): Pools {
   ]);
   const previous = preparations.get(input.data);
   if (previous?.key === key) return previous.data;
-  const result = prepareSearchData(input);
+  const result = projectWorkerData(prepareSearchData(input));
   preparations.set(input.data, { key, data: result });
   return result;
 }

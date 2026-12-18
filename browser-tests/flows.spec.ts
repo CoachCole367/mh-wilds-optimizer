@@ -56,21 +56,15 @@ test.beforeEach(async ({ context }) => {
   await mockData(context);
 });
 
-test("visible set bonus optimizer supports a set-only target and project navigation", async ({
+test("unified skill picker supports a set-only target and project navigation", async ({
   page,
 }) => {
   await page.goto("./");
   await expect(page.locator("#data-status")).toContainText("browser-fixture");
-  await expect(
-    page.getByRole("heading", { name: "Set bonus optimizer", exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Set or group bonus", exact: true })
-    .selectOption("3");
-  await expect(page.locator("#set-thresholds")).toContainText("2 pieces");
-  await page
-    .getByRole("button", { name: "Require this bonus", exact: true })
-    .click();
+  await page.locator("#skill-type").selectOption("set");
+  await page.locator('#skill-options button[data-add-skill="3"]').click();
+  await expect(page.locator("#desired-list")).toContainText("Set Synergy");
+  await expect(page.locator("#skill-options")).toContainText("2 pieces");
   await search(page);
   await expect(page.locator("#result-detail")).toContainText(
     "Set Synergy: 1/1 met",
@@ -82,9 +76,7 @@ test("visible set bonus optimizer supports a set-only target and project navigat
   await expect(page.locator("#add-charm")).toBeVisible();
   await expect(page.locator(".skill-select option").first()).toBeAttached();
   await page.getByRole("link", { name: "Optimizer", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Set bonus optimizer", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator("#skill-options")).toBeVisible();
   await page.getByRole("link", { name: "FAQ", exact: true }).first().click();
   await expect(
     page.getByRole("heading", {
@@ -381,6 +373,11 @@ test("owned talisman evaluation ranks feasible rolls and preserves unsupported e
   await expect(page.locator("#results")).toContainText("First roll");
   await expect(page.locator("#results")).toContainText("Second roll");
   await expect(page.locator("#results")).not.toContainText("Unknown roll");
+  const baseline = page.locator("#talisman-baseline");
+  const option = await baseline.locator("option").filter({ hasText: "Second roll" }).getAttribute("value");
+  await baseline.selectOption(option!);
+  await page.locator("#results button[data-select-build]").filter({ hasText: "First roll" }).click();
+  await expect(page.locator("#result-detail")).toContainText("Compared with Second roll");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("mh-wilds-optimizer:owned-charms:v1")!).length)).toBe(3);
 });
 
@@ -550,4 +547,68 @@ test("reviewed quests, talismans and presets use imported data", async ({ page }
   await page.locator("#preset-style").selectOption("comfort");
   await page.locator("#load-weapon-preset").click();
   await expect(page.locator("#preset-help")).toContainText("User-reviewed weapon preset");
+});
+
+test("storage failures preserve saved builds and report the failure", async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = "mh-wilds-optimizer:saved-builds:v1";
+    localStorage.setItem(key, "[]");
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key) throw new DOMException("Storage full", "QuotaExceededError");
+      return original.call(this, name, value);
+    };
+  });
+  await ready(page);
+  await search(page);
+  await page.getByText("Save a copy", { exact: true }).click();
+  await page.getByRole("button", { name: "Save build", exact: true }).click();
+  await expect(page.locator("#run-status")).toContainText("Could not save");
+  expect(await page.evaluate(() => localStorage.getItem("mh-wilds-optimizer:saved-builds:v1"))).toBe("[]");
+});
+
+test("themes retain readable controls and narrow zoom-equivalent layouts", async ({ page }) => {
+  await ready(page);
+  const contrast = () => page.locator("#optimize").evaluate((element) => {
+    const style = getComputedStyle(element);
+    const rgb = (color: string) => (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+    const luminance = (color: number[]) => color.map((v) => {
+      const x = v / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const a = luminance(rgb(style.color)), b = luminance(rgb(style.backgroundColor));
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(await contrast()).toBeGreaterThanOrEqual(4.5);
+  await page.getByRole("button", { name: "Change theme" }).click();
+  expect(await contrast()).toBeGreaterThanOrEqual(4.5);
+  for (const width of [640, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.locator("#optimize")).toBeVisible();
+  }
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("large owned talisman evaluation can be stopped without changing inventory", async ({ page, context }) => {
+  await page.addInitScript(() => {
+    const inventory = Array.from({ length: 500 }, (_, i) => ({
+      id: "roll-" + i, name: "Roll " + i, skills: { 1: 1 }, slots: [1, 0, 0],
+    }));
+    localStorage.setItem("mh-wilds-optimizer:owned-charms:v1", JSON.stringify(inventory));
+  });
+  await context.route("**/assets/optimizerWorker-*.js", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({ response, body:
+      'const send = self.postMessage.bind(self); self.postMessage = (m) => m.type === "done" ? setTimeout(() => send(m), 1800) : send(m);\n' + source });
+  });
+  await ready(page);
+  await page.locator("#mode").selectOption("owned");
+  await page.locator("#evaluate-talismans").click();
+  await expect(page.locator(".result-card").first()).toBeVisible();
+  await page.locator("#stop").click();
+  await expect(page.locator("#run-status")).toContainText(/cancelled/i);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("mh-wilds-optimizer:owned-charms:v1")!).length)).toBe(500);
 });

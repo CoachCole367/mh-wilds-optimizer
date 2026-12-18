@@ -56,6 +56,7 @@ export function startSearch(
   let cancel = () => {};
   let lastReport = -Infinity;
   let reportedBuilds = false;
+  let scaleTimer: number | undefined;
 
   function merge(existing: BuildResult[], additional: BuildResult[]): BuildResult[] {
     const unique = new Map([...existing, ...additional].map((build) => [build.tieKey, build]));
@@ -63,6 +64,7 @@ export function startSearch(
   }
 
   function close(): void {
+    window.clearTimeout(scaleTimer);
     for (const [worker, state] of workers) {
       window.clearTimeout(state.timer);
       worker.terminate();
@@ -141,8 +143,7 @@ export function startSearch(
       succeed();
       return;
     }
-    try {
-      for (let index = 0; index < workerCount; index++) {
+    function startWorker(index: number): void {
         const worker = new Worker(new URL("./optimizerWorker.ts", import.meta.url), { type: "module" });
         const state: NonNullable<ReturnType<typeof workers.get>> = {};
         workers.set(worker, state);
@@ -180,7 +181,18 @@ export function startSearch(
         const setup: SearchWorkerTask = { protocol: 1, type: "initialize", request, workerIndex: index };
         worker.postMessage(setup);
         assign(worker);
-      }
+    }
+    try {
+      startWorker(0);
+      // Short searches often finish before additional workers can repay startup and clone costs.
+      if (workerCount > 1) scaleTimer = window.setTimeout(() => {
+        if (settled || nextTask >= queue.length) return;
+        try {
+          for (let index = 1; index < workerCount && nextTask < queue.length; index++) startWorker(index);
+        } catch (error) {
+          fail(error instanceof Error ? error.message : String(error));
+        }
+      }, 75);
     } catch (error) {
       fail(error instanceof Error ? error.message : String(error));
     }

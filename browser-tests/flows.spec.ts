@@ -183,14 +183,14 @@ test("one owned talisman is equipped and worker counts preserve the best result"
     .getByRole("button", { name: "Clear selection", exact: true })
     .click();
   await page.getByText("Search options", { exact: true }).click();
-  await page.getByLabel("Search workers", { exact: true }).fill("1");
+  await page.getByLabel("Maximum search workers", { exact: true }).fill("1");
   await search(page);
   const first = await page
     .locator("#result-detail table")
     .innerText();
   expect(first).toContain("My Constitution talisman");
   expect(first).not.toContain("Rush Charm");
-  await page.getByLabel("Search workers", { exact: true }).fill("4");
+  await page.getByLabel("Maximum search workers", { exact: true }).fill("4");
   await search(page);
   expect(
     await page.locator("#result-detail table").innerText(),
@@ -412,7 +412,7 @@ test("progressive updates preserve keyboard focus and expanded detail sections",
   });
   await ready(page);
   await page.getByText("Search options", { exact: true }).click();
-  await page.getByLabel("Search workers", { exact: true }).fill("1");
+  await page.getByLabel("Maximum search workers", { exact: true }).fill("1");
   await page.locator("#optimize").click();
   const first = page.locator(".result-select").first();
   await expect(first).toBeVisible();
@@ -611,4 +611,29 @@ test("large owned talisman evaluation can be stopped without changing inventory"
   await page.locator("#stop").click();
   await expect(page.locator("#run-status")).toContainText(/cancelled/i);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("mh-wilds-optimizer:owned-charms:v1")!).length)).toBe(500);
+});
+
+test("long searches scale workers up to the selected maximum", async ({ page, context }) => {
+  await page.addInitScript(() => {
+    const NativeWorker = Worker;
+    const state = window as unknown as { workerStarts: number };
+    state.workerStarts = 0;
+    window.Worker = class extends NativeWorker {
+      constructor(...args: ConstructorParameters<typeof Worker>) {
+        super(...args);
+        state.workerStarts++;
+      }
+    };
+  });
+  await context.route("**/assets/optimizerWorker-*.js", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({ response, body:
+      'const send = self.postMessage.bind(self); self.postMessage = (m) => m.type === "done" ? setTimeout(() => send(m), 350) : send(m);\n' + source });
+  });
+  await ready(page);
+  await page.getByText("Search options", { exact: true }).click();
+  await page.getByLabel("Maximum search workers", { exact: true }).fill("4");
+  await search(page);
+  expect(await page.evaluate(() => (window as unknown as { workerStarts: number }).workerStarts)).toBeGreaterThan(1);
 });

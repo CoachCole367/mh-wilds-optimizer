@@ -11,6 +11,7 @@ import { diagnose, type DiagnosticTrial } from "./diagnostics";
 import { weaponTypes, weaponPreset } from "./presets";
 import { readCurrent, readCurrentBackup, readPresets, validCurrent, writeCurrent, writePresets, type CurrentEquipment, type CurrentLoadout } from "./playerEquipment";
 import { startSearch } from "./searchCoordinator";
+import { buildTieKey } from "./optimizer";
 import {
   readInventory,
   saveInventory,
@@ -350,6 +351,7 @@ function changed(): void {
   if (active) {
     const obsolete = active;
     active = null;
+    runState = results.length ? "cancelled" : "idle";
     runId++;
     obsolete.cancel();
     $("progress").hidden = true;
@@ -460,15 +462,18 @@ function renderSetLevels(): void {
     : "";
   if ([...level.options].some((o) => o.value === previous))
     level.value = previous;
-  const ranks = Object.values(data.armorSetsById).flatMap((set) =>
+  const selectedRoll = skill?.kind === "group" ? value("weapon-group") : value("weapon-set");
+  const selectedSet = data.armorSetsById[Number(selectedRoll)];
+  const contributesTo = (set: NormalizedData["armorSetsById"][number]) => !!selectedRoll &&
+    (skill?.kind === "group" ? String(set.groupBonusId) === selectedRoll :
+      !!selectedSet && (set.bonusId !== null ? set.bonusId === selectedSet.bonusId : set.id === selectedSet.id));
+  const sets = Object.values(data.armorSetsById);
+  const ranks = sets.flatMap((set) =>
     (skill?.kind === "group" ? set.groupBonusRanks : set.bonusRanks)
       .filter((rank) => rank.skills[id])
-      .map((rank) => `${rank.pieces} pieces → level ${rank.skills[id]}`),
-  );
-  const selectedRoll = skill?.kind === "group" ? value("weapon-group") : value("weapon-set");
-  const contributes = selectedRoll && Object.values(data.armorSetsById).some((set) =>
-    skill?.kind === "group" ? String(set.groupBonusId) === selectedRoll && set.groupBonusRanks.some((r) => r.skills[id]) :
-      String(set.id) === selectedRoll && set.bonusRanks.some((r) => r.skills[id]));
+      .map((rank) => `${rank.pieces} pieces → level ${rank.skills[id]}`));
+  const contributes = sets.some((set) => contributesTo(set) &&
+    (skill?.kind === "group" ? set.groupBonusRanks : set.bonusRanks).some((rank) => rank.skills[id]));
   $("set-thresholds").textContent =
     ([...new Set(ranks)].join(" · ") || "No bonus thresholds available in this dataset.") +
     (contributes ? " · chosen weapon roll contributes one piece." : "");
@@ -757,6 +762,36 @@ const resultSkillName = (id: number) => skillName(id, resultData ?? data, result
 const resultJewelName = (id: number) => jewelName(id, resultData ?? data, resultContext);
 let additional: AdditionalOutcome[] = [];
 let beforeAdditional: BuildResult | undefined;
+const jewelUndo = new Map<string, BuildResult>();
+const renderedHtml = new WeakMap<HTMLElement, string>();
+let renderedDetailKey: string | undefined;
+
+// Keep keyboard focus and expanded sections stable while workers publish updates.
+function updateRegion(element: HTMLElement, html: string, preserveDetails = false): void {
+  if (renderedHtml.get(element) === html) return;
+  const focused = document.activeElement as HTMLElement | null;
+  const inside = focused && element.contains(focused);
+  const focusId = inside ? focused.id : "";
+  const focusKey = inside ? focused.dataset.resultKey : undefined;
+  const summaryText = (d: HTMLDetailsElement) => d.querySelector("summary")?.textContent ?? "";
+  const open = new Set(preserveDetails ? Array.from(element.querySelectorAll<HTMLDetailsElement>("details[open]"), summaryText) : []);
+  const focusedSummary = inside && focused.tagName === "SUMMARY" ? focused.textContent : null;
+  const draft = preserveDetails ? ["save-name", "save-notes"].flatMap(id => {
+    const field = element.querySelector<HTMLInputElement | HTMLTextAreaElement>("#" + id);
+    return field ? [[id, field.value]] : [];
+  }) : [];
+  element.innerHTML = html;
+  renderedHtml.set(element, html);
+  if (preserveDetails) element.querySelectorAll("details").forEach(d => { if (open.has(summaryText(d))) d.open = true; });
+  for (const [id, value] of draft) {
+    const field = element.querySelector<HTMLInputElement | HTMLTextAreaElement>("#" + id);
+    if (field) field.value = value;
+  }
+  const replacement = focusId ? element.querySelector<HTMLElement>(`#${CSS.escape(focusId)}`) :
+    focusKey ? Array.from(element.querySelectorAll<HTMLElement>("[data-result-key]")).find(e => e.dataset.resultKey === focusKey) :
+    focusedSummary ? Array.from(element.querySelectorAll<HTMLElement>("summary")).find(e => e.textContent === focusedSummary) : undefined;
+  replacement?.focus({ preventScroll: true });
+}
 function renderResults(): void {
   const source = resultData ?? data;
   if (!source) return;
@@ -765,8 +800,9 @@ function renderResults(): void {
   const content = viewResults({ source, context: resultContext, displayedSave, pendingGear,
     pins, results, stale, active: !!active, beforeAdditional: !!beforeAdditional,
     visibleResults, runState }, index);
-  $("results").innerHTML = content.list;
-  $("result-detail").innerHTML = content.detail;
+  updateRegion($("results"), content.list);
+  updateRegion($("result-detail"), content.detail, renderedDetailKey === selectedBuildKey);
+  renderedDetailKey = selectedBuildKey;
   $("more-results").hidden = visibleResults >= results.length;
   $("comparison").hidden = !pins.length;
   $("comparison").innerHTML = content.comparison;
@@ -815,6 +851,7 @@ function showSaved(build: SavedBuild): void {
   resultContext = build.context;
   results = [build.build];
   selectedBuildKey = build.build.tieKey;
+  jewelUndo.clear();
   pendingGear.clear();
   beforeAdditional = undefined;
   stale = false;
@@ -921,6 +958,7 @@ async function search(evaluateTalismans = false, fixed?: BuildResult): Promise<v
   selectedBuildKey = undefined;
   manuallySelectedBuild = false;
   beforeAdditional = undefined;
+  jewelUndo.clear();
   visibleResults = 10;
   results = [];
   $("diagnostics").replaceChildren();
@@ -1554,7 +1592,7 @@ $("results").addEventListener("click", (event) => {
   if (!button) return;
   manuallySelectedBuild = true;
   selectedBuildKey = results[Number(button.dataset.selectBuild)]?.tieKey;
-  beforeAdditional = undefined;
+  beforeAdditional = jewelUndo.get(selectedBuildKey ?? "");
   renderResults();
   $("selected-build").focus({ preventScroll: true });
   if (matchMedia("(max-width: 800px)").matches) $("selected-build").scrollIntoView({ block: "start" });
@@ -1647,6 +1685,20 @@ $("result-detail").addEventListener("click", (event) => {
   if (b.dataset.share !== undefined) {
     try { void copy(share(r)); } catch (e) { status(String(e)); }
   }
+  if (b.dataset.testRequired) {
+    const id = Number(b.dataset.testRequired);
+    const level = Number(b.dataset.testLevel);
+    const target = desired.find((d) => d.skillId === id);
+    if (target) {
+      target.level = Math.max(target.level, level);
+      target.optional = false;
+      delete target.weight;
+      delete target.breakpoints;
+    } else desired.push({ skillId: id, level });
+    renderDesired(); renderSkills(); changed();
+    status("Required target updated. Find builds to reoptimize.");
+    return;
+  }
   if (b.dataset.testSkill) {
     const id = Number(b.dataset.testSkill);
     const level = Number(b.dataset.testLevel);
@@ -1666,18 +1718,24 @@ $("result-detail").addEventListener("click", (event) => {
       for (const [id, n] of Object.entries(resultData!.decorationsById[placement.decorationId].skills))
         skillTotals[Number(id)] = (skillTotals[Number(id)] ?? 0) + n;
     const placements = [...r.placements, ...suggestion.placements];
-    results[index] = { ...r, placements, skillTotals, category: "Edited jewel loadout",
+    const editedKey = buildTieKey(r.armor, r.charmRankId, placements);
+    results[index] = { ...r, tieKey: editedKey, placements, skillTotals, category: "Edited jewel loadout",
       wastedRequestedPoints: resultTargets().filter((d) => !d.optional)
         .reduce((sum, d) => sum + Math.max(0, (skillTotals[d.skillId] ?? 0) - d.level), 0),
       optionalSkillPoints: resultTargets().filter((d) => d.optional).reduce((sum, d) => sum + preferenceValue(d, skillTotals[d.skillId] ?? 0), 0),
       leftoverSlotCapacity: r.leftoverSlotCapacity - suggestion.placements.reduce((n, p) => n + p.slotSizeUsed, 0),
       freeSlots: remainingSlots(buildSlotCounts(r), placements) };
+    jewelUndo.set(editedKey, beforeAdditional);
+    selectedBuildKey = editedKey;
+    manuallySelectedBuild = true;
     pins = pins.map((p) => p.tieKey === r.tieKey ? results[index] : p);
     renderResults();
     status("Additional jewels applied to the selected build.");
   }
   if (b.id === "undo-additional" && beforeAdditional) {
     results[index] = beforeAdditional;
+    jewelUndo.delete(r.tieKey);
+    selectedBuildKey = beforeAdditional.tieKey;
     pins = pins.map((p) => p.tieKey === r.tieKey ? results[index] : p);
     beforeAdditional = undefined;
     renderResults();
@@ -1685,7 +1743,8 @@ $("result-detail").addEventListener("click", (event) => {
 });
 $("result-detail").addEventListener("toggle", (event) => {
   const details = event.target as HTMLDetailsElement;
-  if (!details.open || details.dataset.flex === undefined || !resultContext || !resultData) return;
+  if (!details.open || details.dataset.flex === undefined || details.dataset.calculated || !resultContext || !resultData) return;
+  details.dataset.calculated = "1";
   const r = results[Number(details.dataset.flex)];
   if (!r) return;
   const original = resultContext.settings;
@@ -1704,7 +1763,7 @@ $("result-detail").addEventListener("toggle", (event) => {
     huntFocus: null, allowedDecorationIds: allowed, decorationCounts: remaining });
   body.innerHTML = `<p>${finding.exhaustive ? "Enumeration complete for these empty slots." : "Bounded enumeration. Every shown placement fits, and more may exist."}</p>` +
     (additional.map((outcome, i) => `<article class="additional-option"><strong>${esc(Object.entries(outcome.gains).map(([id, n]) => `${resultSkillName(Number(id))} +${n}`).join(" · "))}</strong><ul>${outcome.placements.map((p) => `<li>${esc(p.piece ?? "slot")} #${(p.slotIndex ?? 0) + 1} · ${p.slotKind} [${p.slotSizeUsed}] · ${esc(resultJewelName(p.decorationId))}</li>`).join("")}</ul>
-      ${active ? "" : `<button data-use-additional="${i}">Apply to build</button> ${Object.entries(outcome.gains).map(([id, n]) => `<button data-test-skill="${id}" data-test-level="${Math.min(resultData!.skillsById[Number(id)].maxLevel, (r.skillTotals[Number(id)] ?? 0) + n)}">Prefer ${esc(resultSkillName(Number(id)))}</button>`).join(" ")}`}
+      ${active ? "" : `<button data-use-additional="${i}">Apply to build</button> ${Object.entries(outcome.gains).map(([id, n]) => `<button data-test-skill="${id}" data-test-level="${Math.min(resultData!.skillsById[Number(id)].maxLevel, (r.skillTotals[Number(id)] ?? 0) + n)}">Prefer ${esc(resultSkillName(Number(id)))}</button><button data-test-required="${id}" data-test-level="${Math.min(resultData!.skillsById[Number(id)].maxLevel, (r.skillTotals[Number(id)] ?? 0) + n)}">Require ${esc(resultSkillName(Number(id)))}</button>`).join(" ")}`}
       </article>`).join("") || "<p>No useful placements from the original search inventory.</p>");
   if (heuristic.length) body.insertAdjacentHTML("beforeend",
     `<details><summary>Playstyle suggestions (armor slots)</summary>${heuristic.map((suggestion) =>

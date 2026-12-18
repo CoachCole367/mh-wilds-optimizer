@@ -761,13 +761,6 @@ function mergeArmorAndWeaponSetPieceCounts(
   return merged;
 }
 
-function toSingleWeaponSetBonusPieces(setId: string): WeaponSetBonusPieces {
-  if (!setId) {
-    return {};
-  }
-  return { [setId]: 1 };
-}
-
 function accumulateBonusRanks(
   target: SkillPoints,
   ranks: ArmorSetBonusRank[],
@@ -805,10 +798,8 @@ function computeSetAndGroupBonusSkills(
   const groupCounts: Record<number, number> = {};
   const groupRanksById: Record<number, ArmorSetBonusRank[]> = {};
 
-  const groupSourceCounts =
-    weaponGroups === undefined
-      ? setCounts
-      : buildArmorSetPieceCounts(armorPieces);
+  // A weapon set roll never contributes to its associated group roll.
+  const groupSourceCounts = buildArmorSetPieceCounts(armorPieces);
   for (const key in groupSourceCounts) {
     const setId = Number(key);
     const armorSet = armorSetsById[setId];
@@ -838,15 +829,18 @@ function computeSetAndGroupBonusSkills(
     }
   }
   const bonusSkills: SkillPoints = {};
-
+  const bonusCounts = new Map<string, number>();
+  const bonusRanks = new Map<string, ArmorSetBonusRank[]>();
   for (const key in setCounts) {
-    const setId = Number(key);
-    const armorSet = armorSetsById[setId];
-    if (!armorSet) {
-      continue;
-    }
-    accumulateBonusRanks(bonusSkills, armorSet.bonusRanks, setCounts[key]);
+    const armorSet = armorSetsById[Number(key)];
+    if (!armorSet || !armorSet.bonusRanks.length) continue;
+    // Alpha, beta and gamma variants can share the same set bonus ID.
+    const id = armorSet.bonusId === null ? `set:${key}` : `bonus:${armorSet.bonusId}`;
+    bonusCounts.set(id, (bonusCounts.get(id) ?? 0) + setCounts[key]);
+    bonusRanks.set(id, [...(bonusRanks.get(id) ?? []), ...armorSet.bonusRanks]);
   }
+  for (const [id, count] of bonusCounts)
+    accumulateBonusRanks(bonusSkills, bonusRanks.get(id) ?? [], count);
 
   for (const key in groupCounts) {
     const groupId = Number(key);
@@ -881,7 +875,7 @@ function computeRequestedSetBonusUpperBound(
   });
 }
 
-function buildTieKey(
+export function buildTieKey(
   armor: Record<ArmorKind, number>,
   charmRankId: number,
   placements: DecorationPlacement[],
@@ -1356,21 +1350,18 @@ export function optimizeBuilds(
   ).filter((setId) => !!setId);
   const weaponSetBonusCandidateSetIdSet = new Set<string>(weaponSetBonusSetIds);
   const hasWeaponSetBonusPieces = weaponSetBonusSetIds.length > 0;
-  const weaponSetBonusOptions: Array<{
-    setId: string;
-    pieces: WeaponSetBonusPieces;
-  }> = [
-    { setId: "", pieces: {} },
-    ...weaponSetBonusSetIds.map((setId) => ({
-      setId,
-      pieces: toSingleWeaponSetBonusPieces(setId),
-    })),
-  ];
-  if (
-    request.weaponGroupBonusPieces !== undefined &&
-    weaponSetBonusSetIds.length === 1
-  )
-    weaponSetBonusOptions.shift();
+  const groupRolls = Object.entries(request.weaponGroupBonusPieces ?? {}).filter(([, n]) => n > 0);
+  if (weaponSetBonusSetIds.length > 1 || Object.values(requestedWeaponSetBonusPieces).some(n => n !== 1) ||
+      groupRolls.length > 1 || groupRolls.some(([, n]) => n !== 1) ||
+      weaponSetBonusSetIds.some(id => !request.data.armorSetsById[Number(id)]) ||
+      groupRolls.some(([id]) => !Object.values(request.data.armorSetsById).some(set => set.groupBonusId === Number(id)))) {
+    stats.durationMs = nowMs() - startedAt;
+    return { workerIndex, results: [], stats, error: "Choose at most one valid set roll and one valid group roll." };
+  }
+  const weaponSetBonusOptions = [{
+    setId: weaponSetBonusSetIds[0] ?? "",
+    pieces: requestedWeaponSetBonusPieces,
+  }];
 
   const allowedHeadSet = new Set<number>(request.allowedHeadIds);
   const setAndGroupBonusSkillIds = collectSetAndGroupBonusSkillIds(
@@ -1505,6 +1496,16 @@ export function optimizeBuilds(
     request.data.armorSetsById,
     requestedSkillIds,
   );
+  const sharedBonusSkills = new Set<number>();
+  const seenBonusIds = new Map<number, number>();
+  for (const set of Object.values(request.data.armorSetsById)) {
+    if (set.bonusId === null || !set.bonusRanks.length) continue;
+    if (seenBonusIds.has(set.bonusId)) {
+      for (const rank of set.bonusRanks) for (const id of Object.keys(rank.skills)) sharedBonusSkills.add(Number(id));
+      const first = request.data.armorSetsById[seenBonusIds.get(set.bonusId)!];
+      for (const rank of first.bonusRanks) for (const id of Object.keys(rank.skills)) sharedBonusSkills.add(Number(id));
+    } else seenBonusIds.set(set.bonusId, set.id);
+  }
   const remainingUpperBounds = buildRemainingSkillUpperBounds(
     maxByKind,
     requestedSkillIds,
@@ -1722,7 +1723,7 @@ export function optimizeBuilds(
     for (let i = 0; i < requestedSkillIds.length; i++) {
       const skillId = requestedSkillIds[i];
       const setBonusUpper =
-        !groupSkillIds.has(skillId) && (setBonusProvidersBySkill[skillId]?.length ?? 0) > 0
+        !groupSkillIds.has(skillId) && !sharedBonusSkills.has(skillId) && (setBonusProvidersBySkill[skillId]?.length ?? 0) > 0
           ? maxSetBonusFromCurrentCounts(skillId, remainingPieces)
           : maxSetBonus[i];
       const innateUpper =
@@ -1819,8 +1820,14 @@ export function optimizeBuilds(
         requestedBase: mapRequestedSkillLevels(requestedSkillIds, baseSkills),
       };
     });
-    const noWeaponBaseOption =
-      baseSkillOptions.find((option) => option.setId === "") ?? null;
+    const noWeaponSkills = cloneSkillPoints(armorOnlySkills);
+    addSkillPoints(noWeaponSkills, request.weaponSkills ?? {});
+    addSkillPoints(noWeaponSkills, computeSetAndGroupBonusSkills(
+      armorPieces, request.data.armorSetsById, {}, request.weaponGroupBonusPieces));
+    const noWeaponBaseOption = {
+      setId: "", baseSkills: noWeaponSkills,
+      requestedBase: mapRequestedSkillLevels(requestedSkillIds, noWeaponSkills),
+    };
 
     const evaluateCharmAgainstBase = (
       requestedBaseForEval: number[],

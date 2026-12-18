@@ -100,3 +100,14 @@ describe("mhdbApi payload validation handling", () => {
     expect(result.data.locale).toBe("en");
   });
 });
+
+it("rejects inconsistent normalized indexes and missing bonus provenance", async () => {
+  const { isNormalizedCache } = await import("../mhdbApi");
+  expect(isNormalizedCache(sampleNormalizedData)).toBe(true);
+  const indexMismatch = structuredClone(sampleNormalizedData);
+  indexMismatch.skillsById[1] = { ...indexMismatch.skillsById[1], name: "Different" };
+  expect(isNormalizedCache(indexMismatch)).toBe(false);
+  const missingBonus = structuredClone(sampleNormalizedData);
+  missingBonus.armorSetsById[100].bonusId = undefined as never;
+  expect(isNormalizedCache(missingBonus)).toBe(false);
+});

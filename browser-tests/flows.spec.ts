@@ -313,6 +313,7 @@ test("responsive workspace has three desktop regions, two tablet regions and no 
   await search(page);
   for (const [width, height, columns] of [[1920, 1080, 3], [3440, 1440, 3], [1024, 900, 2], [390, 844, 1], [320, 740, 1]]) {
     await page.setViewportSize({ width, height });
+    if (process.env.AUDIT_SCREENSHOTS) await page.screenshot({ path: info.outputPath(`workspace-${width}.png`), fullPage: true });
     const layout = await page.evaluate(() => ({
       columns: getComputedStyle(document.querySelector(".workspace")!).gridTemplateColumns.split(" ").length,
       width: document.querySelector(".workspace")!.getBoundingClientRect().width,
@@ -391,4 +392,69 @@ test("no-match diagnostics test explicit trials without changing the original co
   await expect(page.locator("#missing")).toHaveValue("1");
   await page.getByRole("button", { name: "Undo diagnostic change" }).click();
   await expect(page.locator("#missing")).toHaveValue("0");
+});
+
+test("progressive updates preserve keyboard focus and expanded detail sections", async ({ page, context }) => {
+  await context.route("**/assets/optimizerWorker-*.js", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const wrapper = `const send = self.postMessage.bind(self);
+      self.postMessage = (message) => {
+        if (message.type === "progress" && message.results?.length > 1) {
+          send({...message, results: message.results.slice(0, 1)});
+          setTimeout(() => send(message), 500);
+        } else if (message.type === "done") setTimeout(() => send(message), 1100);
+        else send(message);
+      };\n`;
+    await route.fulfill({ response, body: wrapper + source });
+  });
+  await ready(page);
+  await page.getByText("Search options", { exact: true }).click();
+  await page.getByLabel("Search workers", { exact: true }).fill("1");
+  await page.locator("#optimize").click();
+  const first = page.locator(".result-select").first();
+  await expect(first).toBeVisible();
+  await page.getByText("Skills, defense and resistances", { exact: true }).click();
+  await first.focus();
+  await expect(page.locator(".result-select")).toHaveCount(2);
+  await expect(first).toBeFocused();
+  await expect(page.locator("#result-detail details").filter({ has: page.getByText("Skills, defense and resistances", { exact: true }) }).first()).toHaveAttribute("open", "");
+  await expect(page.locator("#run-status")).toContainText(/builds found/i);
+});
+
+test("jewel edits can be undone after selecting another result", async ({ page }) => {
+  await ready(page);
+  await search(page);
+  const cards = page.locator(".result-select");
+  await expect(cards).toHaveCount(2);
+  await page.getByText("Find additional skills", { exact: true }).click();
+  await page.getByRole("button", { name: "Apply to build", exact: true }).first().click();
+  await cards.nth(1).click();
+  await cards.first().click();
+  await page.getByRole("button", { name: "Undo jewel additions", exact: true }).click();
+  await expect(page.locator("#results")).not.toContainText("Edited jewel loadout");
+});
+
+test("additional skills can become explicit required targets", async ({ page }) => {
+  await ready(page);
+  await search(page);
+  await page.getByText("Find additional skills", { exact: true }).click();
+  const require = page.locator("#result-detail").getByRole("button", { name: /^Require / }).first();
+  await expect(require).toBeVisible();
+  await require.click();
+  await expect(page.locator("#run-status")).toContainText("Required target updated");
+  await search(page);
+  await expect(page.locator("#result-detail")).toContainText("Required skills met");
+});
+
+test("saving drafts survive result updates for the same selected build", async ({ page }) => {
+  await ready(page);
+  await search(page);
+  await page.getByText("Save a copy", { exact: true }).click();
+  await page.locator("#save-name").fill("My draft");
+  await page.locator("#save-notes").fill("Keep these notes");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.locator("#save-name")).toHaveValue("My draft");
+  await expect(page.locator("#save-notes")).toHaveValue("Keep these notes");
+  await expect(page.locator("#save-notes")).toBeVisible();
 });

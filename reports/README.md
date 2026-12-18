@@ -1,5 +1,7 @@
 # Benchmark and data reports
 
+The table below is historical and predates the shared-bonus correctness fix. See [audited browser measurements](browser-audited.json) and [acceptance audit](../ACCEPTANCE_AUDIT.md) for current results and comparison limits.
+
 ## Browser comparison
 
 Milliseconds, median of three runs. The last column is the after p95. The frozen dataset hash and machine details are in the JSON reports. These measurements precede the final selection and progress-display fixes.

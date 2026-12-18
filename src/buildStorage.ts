@@ -106,14 +106,19 @@ export function isSavedBuild(value: unknown): value is SavedBuild {
         !slots(b.equippedCharm.weaponSlots)))
   )
     return false;
-  if (
-    b.armorPieces &&
-    (!record(b.armorPieces) ||
-      !Object.values(b.armorPieces).every(
-        (p) => p && typeof p.name === "string" && slots(p.slots),
-      ))
-  )
-    return false;
+  const kinds = ["head", "chest", "arms", "waist", "legs"] as const;
+  if (b.armorPieces && (!record(b.armorPieces) || !kinds.every((kind) => {
+    const p = b.armorPieces?.[kind];
+    return p && p.id === b.armor[kind] && p.kind === kind && typeof p.name === "string" &&
+      slots(p.slots) && points(p.skills) && Number.isFinite(p.defenseBase) &&
+      Number.isFinite(p.defenseMax) && record(p.resist) &&
+      ["fire", "water", "ice", "thunder", "dragon"].every((k) =>
+        Number.isFinite(p.resist[k as keyof typeof p.resist]));
+  }))) return false;
+  if (b.freeSlots !== undefined && (!Array.isArray(b.freeSlots) || b.freeSlots.length !== 9 ||
+    !b.freeSlots.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 24))) return false;
+  if ([b.optionalSkillPoints, b.missingRequestedPoints, b.armorReplacements, b.unownedArmor]
+    .some((n) => n !== undefined && (!Number.isFinite(n) || n < 0))) return false;
   const valuesAreStrings = (v: unknown) =>
     record(v) && Object.values(v as object).every((entry) => typeof entry === "string");
   const context = saved.context;

@@ -2,7 +2,7 @@
 
 A private, browser-based gear planner with a responsive search workspace. Built with Vite, TypeScript, vanilla UI and dedicated Web Workers. No account or backend is required.
 
-[Live site](https://mh-wilds-optimizer.pages.dev/) · [Acceptance status](IMPLEMENTATION_STATUS.md) · [Benchmarks and coverage](reports/README.md) · [Changes](CHANGELOG.md)
+[Live site](https://mh-wilds-optimizer.pages.dev/) · [Critical acceptance audit](ACCEPTANCE_AUDIT.md) · [Implementation history](IMPLEMENTATION_STATUS.md) · [Benchmarks and coverage](reports/README.md) · [Changes](CHANGELOG.md)
 
 ## Run locally
 

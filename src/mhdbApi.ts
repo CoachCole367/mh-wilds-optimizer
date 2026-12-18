@@ -174,7 +174,7 @@ function isCacheEnvelope(
 }
 
 const kinds = ["head", "chest", "arms", "waist", "legs"] as const;
-function isNormalizedCache(data: unknown): data is NormalizedData {
+export function isNormalizedCache(data: unknown): data is NormalizedData {
   const record = (object: unknown) => !!object && typeof object === "object" && !Array.isArray(object);
   const positiveId = (n: unknown) => Number.isSafeInteger(n) && Number(n) > 0;
   const slots = (sizes: unknown) => Array.isArray(sizes) &&
@@ -185,11 +185,16 @@ function isNormalizedCache(data: unknown): data is NormalizedData {
       .every(([id, level]) => d.skillsById[Number(id)] && Number.isInteger(level) && level > 0);
     const named = (v: { id: number; name: string }) => positiveId(v.id) && typeof v.name === "string";
     const unique = (entries: { id: number }[]) => new Set(entries.map((entry) => entry.id)).size === entries.length;
+    const sameIndex = <T extends { id: number }>(entries: T[], index: Record<number, T>) =>
+      Object.keys(index).length === entries.length &&
+      entries.every(entry => JSON.stringify(entry) === JSON.stringify(index[entry.id]));
+
     if (!Number.isFinite(d.fetchedAt) || !Array.isArray(d.skills) || !d.skills.length ||
         !Array.isArray(d.decorations) || !Array.isArray(d.charmRanks) ||
         ![d.skillsById, d.armorById, d.armorSetsById, d.decorationsById, d.charmRankById].every(record))
       return false;
-    if (!unique(d.skills) || !d.skills.every((s) => named(s) && Number.isInteger(s.maxLevel) &&
+    if (typeof d.locale !== "string" || typeof d.version !== "string" || !sameIndex(d.skills, d.skillsById) ||
+      !unique(d.skills) || !d.skills.every((s) => named(s) && Number.isInteger(s.maxLevel) &&
       s.maxLevel > 0 && s.maxLevel <= 99 && typeof s.kind === "string" && d.skillsById[s.id]?.id === s.id &&
       typeof s.description === "string" && record(s.rankDescriptions)))
       return false;
@@ -201,10 +206,15 @@ function isNormalizedCache(data: unknown): data is NormalizedData {
         (p.armorSetId === null || positiveId(p.armorSetId)) &&
         ["fire", "water", "ice", "thunder", "dragon"].every((key) =>
           Number.isFinite(p.resist[key as keyof typeof p.resist])))) return false;
-    if (!Object.values(d.armorSetsById).every((set) => named(set) && [set.bonusRanks, set.groupBonusRanks]
+    if (!sameIndex(armor, d.armorById) || armor.some(p => p.armorSetId !== null && !d.armorSetsById[p.armorSetId]))
+      return false;
+    if (!Object.entries(d.armorSetsById).every(([id, set]) => String(set.id) === id && named(set) &&
+        (set.bonusId === null || positiveId(set.bonusId)) &&
+        (set.groupBonusId === null || positiveId(set.groupBonusId)) && [set.bonusRanks, set.groupBonusRanks]
         .every((ranks) => Array.isArray(ranks) && ranks.every((r) =>
           Number.isInteger(r.pieces) && r.pieces > 0 && points(r.skills))))) return false;
-    return unique(d.decorations) && d.decorations.every((j) => named(j) &&
+    return sameIndex(d.decorations, d.decorationsById) && sameIndex(d.charmRanks, d.charmRankById) &&
+      unique(d.decorations) && d.decorations.every((j) => named(j) &&
       ["weapon", "armor"].includes(j.kind) && slots([j.slotReq]) && points(j.skills) &&
       d.decorationsById[j.id]?.id === j.id) &&
       unique(d.charmRanks) && d.charmRanks.every((c) => named(c) && slots(c.slots) && points(c.skills) &&

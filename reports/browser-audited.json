@@ -1,0 +1,3057 @@
+{
+  "dataset": "2026-04-15T01:28:18+00:00",
+  "datasetSha256": "9a07af4583541ad68bea2eed8b5d6685c9531c9f8e213043ec39b6daa41c451f",
+  "browser": "156.0.8078.4",
+  "node": "v20.19.6",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+  "availableParallelism": 16,
+  "renderTime": null,
+  "combinedStartupTransfer": "First message minus Worker construction",
+  "mobileEmulation": "390x844, touch, CPU throttle 4×, same desktop Chromium host",
+  "measure": [
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 1,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 249.29999999981374,
+          "status": "25 builds found in 0.22s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 199.6000000005588,
+              "firstMessage": 190.8999999994412,
+              "activeMs": 215,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 205,
+                  "memoHits": 29151,
+                  "memoMisses": 209,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 59.5,
+          "status": "25 builds found in 0.04s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 109.70000000018626,
+              "firstMessage": 16.59999999962747,
+              "activeMs": 39.5,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 28,
+                  "memoHits": 29151,
+                  "memoMisses": 209,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 55.200000000186265,
+          "status": "25 builds found in 0.04s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 96,
+              "firstMessage": 16.59999999962747,
+              "activeMs": 39.89999999944121,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 28.600000000558794,
+                  "memoHits": 29151,
+                  "memoMisses": 209,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 59.5,
+      "p95Ms": 249.29999999981374
+    },
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 2,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 69.70000000018626,
+          "status": "25 builds found in 0.05s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 194,
+              "firstMessage": 18.59999999962747,
+              "activeMs": 46.200000000186265,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 24.699999999254942,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 14,
+                  "prunedByBound": 13,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.699999999254942,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 195.5,
+              "firstMessage": 18.59999999962747,
+              "activeMs": 44.59999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 24.100000000558794,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 256,
+                  "prunedByBound": 244,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 5.5,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 67.29999999981374,
+          "status": "25 builds found in 0.04s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 101.40000000037253,
+              "firstMessage": 17.299999999813735,
+              "activeMs": 39.59999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 25.90000000037253,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 14,
+                  "prunedByBound": 13,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.2000000001862645,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 103.40000000037253,
+              "firstMessage": 14.099999999627471,
+              "activeMs": 37.19999999925494,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 23.299999999813735,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 256,
+                  "prunedByBound": 244,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 4.6000000005587935,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 70.79999999981374,
+          "status": "25 builds found in 0.05s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 99,
+              "firstMessage": 18,
+              "activeMs": 42.200000000186265,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 22.700000000186265,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 256,
+                  "prunedByBound": 244,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 4,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 101,
+              "firstMessage": 16.200000000186265,
+              "activeMs": 43.799999999813735,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 23.5,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 14,
+                  "prunedByBound": 13,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.599999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 69.70000000018626,
+      "p95Ms": 70.79999999981374
+    },
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 4,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 88.20000000018626,
+          "status": "25 builds found in 0.06s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 194.20000000018626,
+              "firstMessage": 21.299999999813735,
+              "activeMs": 58,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1601,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 28.899999999441206,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.400000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 195.79999999981374,
+              "firstMessage": 21.90000000037253,
+              "activeMs": 56.59999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 31.299999999813735,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.3999999994412065,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 197,
+              "firstMessage": 20.399999999441206,
+              "activeMs": 51.09999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 27.200000000186265,
+                  "memoHits": 17932,
+                  "memoMisses": 174,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 249,
+                  "prunedByBound": 237,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 5.099999999627471,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 198.3999999994412,
+              "firstMessage": 19.200000000186265,
+              "activeMs": 53.80000000074506,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 30.5,
+                  "memoHits": 17930,
+                  "memoMisses": 176,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.599999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 85.09999999962747,
+          "status": "25 builds found in 0.06s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 99.70000000018626,
+              "firstMessage": 22.299999999813735,
+              "activeMs": 54.799999999813735,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1601,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 28.899999999441206,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.8999999994412065,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 101.70000000018626,
+              "firstMessage": 21.200000000186265,
+              "activeMs": 49.200000000186265,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 26.40000000037253,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.199999999254942,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 104,
+              "firstMessage": 18.90000000037253,
+              "activeMs": 50.5,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 26.799999999813735,
+                  "memoHits": 17932,
+                  "memoMisses": 174,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.2999999998137355,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 105.5,
+              "firstMessage": 20,
+              "activeMs": 49.90000000037253,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 29.09999999962747,
+                  "memoHits": 17930,
+                  "memoMisses": 176,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.400000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 87,
+          "status": "25 builds found in 0.06s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 97.79999999981374,
+              "firstMessage": 22.799999999813735,
+              "activeMs": 51.299999999813735,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1601,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 26.5,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.2999999998137355,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 99.59999999962747,
+              "firstMessage": 19.700000000186265,
+              "activeMs": 53.90000000037253,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 29.200000000186265,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.800000000745058,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 101.09999999962747,
+              "firstMessage": 19,
+              "activeMs": 47.90000000037253,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 25.59999999962747,
+                  "memoHits": 17932,
+                  "memoMisses": 174,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 249,
+                  "prunedByBound": 237,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 5.2999999998137355,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 102.70000000018626,
+              "firstMessage": 17.59999999962747,
+              "activeMs": 51.5,
+              "stats": [
+                {
+                  "branchesVisited": 1737,
+                  "prunedByBound": 1600,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 29.100000000558794,
+                  "memoHits": 17930,
+                  "memoMisses": 176,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 7,
+                  "prunedByBound": 6,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.099999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 87,
+      "p95Ms": 88.20000000018626
+    },
+    {
+      "name": "comfort",
+      "targets": "105:3,102:1",
+      "requested": 8,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 108.79999999981374,
+          "status": "25 builds found in 0.09s.",
+          "workerCount": 8,
+          "workers": [
+            {
+              "constructed": 191.6000000005588,
+              "firstMessage": 31.200000000186265,
+              "activeMs": 81.5,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1598,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 47.59999999962747,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 7.2000000001862645,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 193.1000000005588,
+              "firstMessage": 31.200000000186265,
+              "activeMs": 79.8999999994412,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 45.299999999813735,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 7.599999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 194.30000000074506,
+              "firstMessage": 31,
+              "activeMs": 78.69999999925494,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 45.5,
+                  "memoHits": 17932,
+                  "memoMisses": 174,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 4,
+                  "prunedByBound": 3,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 9.5,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 195.40000000037253,
+              "firstMessage": 29.90000000037253,
+              "activeMs": 77.70000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 44.700000000186265,
+                  "memoHits": 17930,
+                  "memoMisses": 176,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 8.799999999813735,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 196.6000000005588,
+              "firstMessage": 29.299999999813735,
+              "activeMs": 76.59999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 47,
+                  "memoHits": 17932,
+                  "memoMisses": 178,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.7999999998137355,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 197.70000000018626,
+              "firstMessage": 27.700000000186265,
+              "activeMs": 75.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 42.60000000055879,
+                  "memoHits": 17932,
+                  "memoMisses": 178,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 4,
+                  "prunedByBound": 3,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 8.299999999813735,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 199.1000000005588,
+              "firstMessage": 25.200000000186265,
+              "activeMs": 81.3999999994412,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1596,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 39.40000000037253,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1354,
+                  "prunedByBound": 1270,
+                  "completedArmorCombos": 54,
+                  "feasibleBuilds": 10152,
+                  "durationMs": 23.09999999962747,
+                  "memoHits": 10069,
+                  "memoMisses": 101,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 200.40000000037253,
+              "firstMessage": 26.799999999813735,
+              "activeMs": 72.79999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 43.700000000186265,
+                  "memoHits": 17927,
+                  "memoMisses": 184,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 7.900000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 115.5,
+          "status": "25 builds found in 0.09s.",
+          "workerCount": 8,
+          "workers": [
+            {
+              "constructed": 101.90000000037253,
+              "firstMessage": 33.09999999962747,
+              "activeMs": 75.09999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1598,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 41.90000000037253,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 8.200000000186265,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 104.30000000074506,
+              "firstMessage": 30.5,
+              "activeMs": 74.09999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 42.700000000186265,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 8.900000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 105.80000000074506,
+              "firstMessage": 28.59999999962747,
+              "activeMs": 72.59999999962747,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 43.90000000037253,
+                  "memoHits": 17932,
+                  "memoMisses": 174,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 8.099999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 107.40000000037253,
+              "firstMessage": 25.90000000037253,
+              "activeMs": 68.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 37.5,
+                  "memoHits": 17930,
+                  "memoMisses": 176,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 246,
+                  "prunedByBound": 234,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 9.099999999627471,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 108.90000000037253,
+              "firstMessage": 27.09999999962747,
+              "activeMs": 70.70000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 41.700000000186265,
+                  "memoHits": 17932,
+                  "memoMisses": 178,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 10.200000000186265,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 110.30000000074506,
+              "firstMessage": 25.399999999441206,
+              "activeMs": 77.69999999925494,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 47.39999999944121,
+                  "memoHits": 17932,
+                  "memoMisses": 178,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.400000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 111.90000000037253,
+              "firstMessage": 23.40000000037253,
+              "activeMs": 62.799999999813735,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1596,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 39.89999999944121,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 4,
+                  "prunedByBound": 3,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.699999999254942,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 113.6000000005588,
+              "firstMessage": 23.200000000186265,
+              "activeMs": 73.70000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 45.200000000186265,
+                  "memoHits": 17927,
+                  "memoMisses": 184,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.7000000001862645,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 99.40000000037253,
+          "status": "25 builds found in 0.08s.",
+          "workerCount": 8,
+          "workers": [
+            {
+              "constructed": 100.1000000005588,
+              "firstMessage": 31.700000000186265,
+              "activeMs": 78.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1598,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 40.90000000037253,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.2999999998137355,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 102.1000000005588,
+              "firstMessage": 30.399999999441206,
+              "activeMs": 76.20000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 40.19999999925494,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.8999999994412065,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 103.6000000005588,
+              "firstMessage": 28.09999999962747,
+              "activeMs": 74.70000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 41.60000000055879,
+                  "memoHits": 17932,
+                  "memoMisses": 174,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.800000000745058,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 105.1000000005588,
+              "firstMessage": 29.399999999441206,
+              "activeMs": 68.70000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1734,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 46.299999999813735,
+                  "memoHits": 17930,
+                  "memoMisses": 176,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 106.70000000018626,
+              "firstMessage": 23.600000000558794,
+              "activeMs": 71.6000000005588,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 35.39999999944121,
+                  "memoHits": 17932,
+                  "memoMisses": 178,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 246,
+                  "prunedByBound": 234,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 8.200000000186265,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.599999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 108.1000000005588,
+              "firstMessage": 25.5,
+              "activeMs": 69.5,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 41,
+                  "memoHits": 17932,
+                  "memoMisses": 178,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.900000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 109.6000000005588,
+              "firstMessage": 24.59999999962747,
+              "activeMs": 69.5,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1596,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 42.5,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.8999999994412065,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 111.1000000005588,
+              "firstMessage": 22.799999999813735,
+              "activeMs": 69.3999999994412,
+              "stats": [
+                {
+                  "branchesVisited": 1733,
+                  "prunedByBound": 1597,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 42.90000000037253,
+                  "memoHits": 17927,
+                  "memoMisses": 184,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.599999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 108.79999999981374,
+      "p95Ms": 115.5
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 1,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 5964.800000000745,
+          "status": "25 builds found in 5.93s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 199.20000000018626,
+              "firstMessage": 14.799999999813735,
+              "activeMs": 5927.200000000186,
+              "stats": [
+                {
+                  "branchesVisited": 565781,
+                  "prunedByBound": 466860,
+                  "completedArmorCombos": 87562,
+                  "feasibleBuilds": 514105,
+                  "durationMs": 5918.200000000186,
+                  "memoHits": 16451448,
+                  "memoMisses": 43953,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 6346.600000000559,
+          "status": "25 builds found in 6.33s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 107,
+              "firstMessage": 19.5,
+              "activeMs": 6322.4000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 565781,
+                  "prunedByBound": 466860,
+                  "completedArmorCombos": 87562,
+                  "feasibleBuilds": 514105,
+                  "durationMs": 6310.399999999441,
+                  "memoHits": 16451448,
+                  "memoMisses": 43953,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 6327.4000000003725,
+          "status": "25 builds found in 6.31s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 108.70000000018626,
+              "firstMessage": 20.799999999813735,
+              "activeMs": 6303.200000000186,
+              "stats": [
+                {
+                  "branchesVisited": 565781,
+                  "prunedByBound": 466860,
+                  "completedArmorCombos": 87562,
+                  "feasibleBuilds": 514105,
+                  "durationMs": 6290.899999999441,
+                  "memoHits": 16451448,
+                  "memoMisses": 43953,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 12700000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 6327.4000000003725,
+      "p95Ms": 6346.600000000559
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 2,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 3316.9000000003725,
+          "status": "25 builds found in 3.29s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 180.3999999994412,
+              "firstMessage": 20.300000000745058,
+              "activeMs": 3285.5,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130374,
+                  "completedArmorCombos": 25810,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 1801.4000000003725,
+                  "memoHits": 4846598,
+                  "memoMisses": 30016,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 141192,
+                  "prunedByBound": 117851,
+                  "completedArmorCombos": 20509,
+                  "feasibleBuilds": 127270,
+                  "durationMs": 1470.300000000745,
+                  "memoHits": 3849975,
+                  "memoMisses": 23079,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 182.09999999962747,
+              "firstMessage": 17.600000000558794,
+              "activeMs": 2837.5,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 133635,
+                  "completedArmorCombos": 27252,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 1833.9000000003725,
+                  "memoHits": 5114749,
+                  "memoMisses": 29257,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 102881,
+                  "prunedByBound": 86326,
+                  "completedArmorCombos": 14489,
+                  "feasibleBuilds": 4772,
+                  "durationMs": 992.2999999998137,
+                  "memoHits": 2718085,
+                  "memoMisses": 25203,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10600000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 4467.299999999814,
+          "status": "25 builds found in 4.46s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 104.20000000018626,
+              "firstMessage": 22.40000000037253,
+              "activeMs": 4455.5,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130374,
+                  "completedArmorCombos": 25810,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 2618.7000000001863,
+                  "memoHits": 4846598,
+                  "memoMisses": 30016,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 141192,
+                  "prunedByBound": 117851,
+                  "completedArmorCombos": 20509,
+                  "feasibleBuilds": 127270,
+                  "durationMs": 1822.5999999996275,
+                  "memoHits": 3849975,
+                  "memoMisses": 23079,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 106.70000000018626,
+              "firstMessage": 20,
+              "activeMs": 4112.700000000186,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 133635,
+                  "completedArmorCombos": 27252,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 2729,
+                  "memoHits": 5114749,
+                  "memoMisses": 29257,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 102881,
+                  "prunedByBound": 86326,
+                  "completedArmorCombos": 14489,
+                  "feasibleBuilds": 4772,
+                  "durationMs": 1371.5999999996275,
+                  "memoHits": 2718085,
+                  "memoMisses": 25203,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10600000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 4962.5999999996275,
+          "status": "25 builds found in 4.95s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 105.79999999981374,
+              "firstMessage": 28.5,
+              "activeMs": 4949.700000000186,
+              "stats": [
+                {
+                  "branchesVisited": 159386,
+                  "prunedByBound": 130374,
+                  "completedArmorCombos": 25810,
+                  "feasibleBuilds": 296112,
+                  "durationMs": 2740.7000000001863,
+                  "memoHits": 4846598,
+                  "memoMisses": 30016,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 141192,
+                  "prunedByBound": 117851,
+                  "completedArmorCombos": 20509,
+                  "feasibleBuilds": 127270,
+                  "durationMs": 2188.7000000001863,
+                  "memoHits": 3849975,
+                  "memoMisses": 23079,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 108.3999999994412,
+              "firstMessage": 26.90000000037253,
+              "activeMs": 4465,
+              "stats": [
+                {
+                  "branchesVisited": 164187,
+                  "prunedByBound": 133635,
+                  "completedArmorCombos": 27252,
+                  "feasibleBuilds": 80489,
+                  "durationMs": 2913.2999999998137,
+                  "memoHits": 5114749,
+                  "memoMisses": 29257,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 102881,
+                  "prunedByBound": 86326,
+                  "completedArmorCombos": 14489,
+                  "feasibleBuilds": 4772,
+                  "durationMs": 1532.0999999996275,
+                  "memoHits": 2718085,
+                  "memoMisses": 25203,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10600000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 4467.299999999814,
+      "p95Ms": 4962.5999999996275
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 4,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 1873.7000000001863,
+          "status": "25 builds found in 1.86s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 552.2999999998137,
+              "firstMessage": 26.700000000186265,
+              "activeMs": 1390.2000000001863,
+              "stats": [
+                {
+                  "branchesVisited": 105618,
+                  "prunedByBound": 86444,
+                  "completedArmorCombos": 17052,
+                  "feasibleBuilds": 281210,
+                  "durationMs": 1373.2000000001863,
+                  "memoHits": 3202096,
+                  "memoMisses": 24822,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 554,
+              "firstMessage": 25,
+              "activeMs": 1827.4000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 109048,
+                  "prunedByBound": 89066,
+                  "completedArmorCombos": 17790,
+                  "feasibleBuilds": 64756,
+                  "durationMs": 1331.5,
+                  "memoHits": 3336555,
+                  "memoMisses": 27351,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50485,
+                  "prunedByBound": 42505,
+                  "completedArmorCombos": 6966,
+                  "feasibleBuilds": 2132,
+                  "durationMs": 479.40000000037253,
+                  "memoHits": 1306716,
+                  "memoMisses": 15206,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 555.2999999998137,
+              "firstMessage": 23.700000000186265,
+              "activeMs": 1830.2000000001863,
+              "stats": [
+                {
+                  "branchesVisited": 102433,
+                  "prunedByBound": 84556,
+                  "completedArmorCombos": 15820,
+                  "feasibleBuilds": 82012,
+                  "durationMs": 1230.7999999998137,
+                  "memoHits": 2967492,
+                  "memoMisses": 22603,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 52396,
+                  "prunedByBound": 43181,
+                  "completedArmorCombos": 8162,
+                  "feasibleBuilds": 13725,
+                  "durationMs": 584.8999999994412,
+                  "memoHits": 1530534,
+                  "memoMisses": 16673,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 556.5,
+              "firstMessage": 20,
+              "activeMs": 1847.2999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55288,
+                  "prunedByBound": 45796,
+                  "completedArmorCombos": 8380,
+                  "feasibleBuilds": 3032,
+                  "durationMs": 674.2000000001863,
+                  "memoHits": 1570206,
+                  "memoMisses": 16011,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 53769,
+                  "prunedByBound": 43930,
+                  "completedArmorCombos": 8758,
+                  "feasibleBuilds": 14902,
+                  "durationMs": 655.7000000001863,
+                  "memoHits": 1642079,
+                  "memoMisses": 17465,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50485,
+                  "prunedByBound": 42040,
+                  "completedArmorCombos": 7431,
+                  "feasibleBuilds": 50346,
+                  "durationMs": 503.29999999981374,
+                  "memoHits": 1393959,
+                  "memoMisses": 13625,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 2708.4000000003725,
+          "status": "25 builds found in 2.70s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 98,
+              "firstMessage": 25.5,
+              "activeMs": 1935.4000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 105618,
+                  "prunedByBound": 86444,
+                  "completedArmorCombos": 17052,
+                  "feasibleBuilds": 281210,
+                  "durationMs": 1918.300000000745,
+                  "memoHits": 3202096,
+                  "memoMisses": 24822,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 99.90000000037253,
+              "firstMessage": 21,
+              "activeMs": 2695.5,
+              "stats": [
+                {
+                  "branchesVisited": 109048,
+                  "prunedByBound": 89066,
+                  "completedArmorCombos": 17790,
+                  "feasibleBuilds": 64756,
+                  "durationMs": 1885.9000000003725,
+                  "memoHits": 3336555,
+                  "memoMisses": 27351,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50485,
+                  "prunedByBound": 42040,
+                  "completedArmorCombos": 7431,
+                  "feasibleBuilds": 50346,
+                  "durationMs": 794.2999999998137,
+                  "memoHits": 1393959,
+                  "memoMisses": 13625,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 101.40000000037253,
+              "firstMessage": 21.699999999254942,
+              "activeMs": 2438.7999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 102433,
+                  "prunedByBound": 84556,
+                  "completedArmorCombos": 15820,
+                  "feasibleBuilds": 82012,
+                  "durationMs": 1764.9000000003725,
+                  "memoHits": 2967492,
+                  "memoMisses": 22603,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 52396,
+                  "prunedByBound": 43181,
+                  "completedArmorCombos": 8162,
+                  "feasibleBuilds": 13725,
+                  "durationMs": 660.0999999996275,
+                  "memoHits": 1530534,
+                  "memoMisses": 16673,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 102.79999999981374,
+              "firstMessage": 19.5,
+              "activeMs": 2668,
+              "stats": [
+                {
+                  "branchesVisited": 55288,
+                  "prunedByBound": 45796,
+                  "completedArmorCombos": 8380,
+                  "feasibleBuilds": 3032,
+                  "durationMs": 903.2999999998137,
+                  "memoHits": 1570206,
+                  "memoMisses": 16011,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 53769,
+                  "prunedByBound": 43930,
+                  "completedArmorCombos": 8758,
+                  "feasibleBuilds": 14902,
+                  "durationMs": 994.9000000003725,
+                  "memoHits": 1642079,
+                  "memoMisses": 17465,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50485,
+                  "prunedByBound": 42505,
+                  "completedArmorCombos": 6966,
+                  "feasibleBuilds": 2132,
+                  "durationMs": 757.2999999998137,
+                  "memoHits": 1306716,
+                  "memoMisses": 15206,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 2858.2999999998137,
+          "status": "25 builds found in 2.83s.",
+          "workerCount": 4,
+          "workers": [
+            {
+              "constructed": 105.3999999994412,
+              "firstMessage": 31.200000000186265,
+              "activeMs": 2796.5,
+              "stats": [
+                {
+                  "branchesVisited": 105618,
+                  "prunedByBound": 86444,
+                  "completedArmorCombos": 17052,
+                  "feasibleBuilds": 281210,
+                  "durationMs": 1966.5999999996275,
+                  "memoHits": 3202096,
+                  "memoMisses": 24822,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50485,
+                  "prunedByBound": 42040,
+                  "completedArmorCombos": 7431,
+                  "feasibleBuilds": 50346,
+                  "durationMs": 808.5999999996275,
+                  "memoHits": 1393959,
+                  "memoMisses": 13625,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 107.70000000018626,
+              "firstMessage": 29.59999999962747,
+              "activeMs": 2087.5,
+              "stats": [
+                {
+                  "branchesVisited": 109048,
+                  "prunedByBound": 89066,
+                  "completedArmorCombos": 17790,
+                  "feasibleBuilds": 64756,
+                  "durationMs": 2068.100000000559,
+                  "memoHits": 3336555,
+                  "memoMisses": 27351,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 109.70000000018626,
+              "firstMessage": 26.59999999962747,
+              "activeMs": 2825.7999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 102433,
+                  "prunedByBound": 84556,
+                  "completedArmorCombos": 15820,
+                  "feasibleBuilds": 82012,
+                  "durationMs": 1779.5,
+                  "memoHits": 2967492,
+                  "memoMisses": 22603,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 52396,
+                  "prunedByBound": 43181,
+                  "completedArmorCombos": 8162,
+                  "feasibleBuilds": 13725,
+                  "durationMs": 1028.6000000005588,
+                  "memoHits": 1530534,
+                  "memoMisses": 16673,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 111.70000000018626,
+              "firstMessage": 24.899999999441206,
+              "activeMs": 2566.5,
+              "stats": [
+                {
+                  "branchesVisited": 55288,
+                  "prunedByBound": 45796,
+                  "completedArmorCombos": 8380,
+                  "feasibleBuilds": 3032,
+                  "durationMs": 1027.5,
+                  "memoHits": 1570206,
+                  "memoMisses": 16011,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 53769,
+                  "prunedByBound": 43930,
+                  "completedArmorCombos": 8758,
+                  "feasibleBuilds": 14902,
+                  "durationMs": 994.7999999998137,
+                  "memoHits": 1642079,
+                  "memoMisses": 17465,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50485,
+                  "prunedByBound": 42505,
+                  "completedArmorCombos": 6966,
+                  "feasibleBuilds": 2132,
+                  "durationMs": 527.5,
+                  "memoHits": 1306716,
+                  "memoMisses": 15206,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 11900000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 2708.4000000003725,
+      "p95Ms": 2858.2999999998137
+    },
+    {
+      "name": "combined",
+      "targets": "105:3,102:1,57:5,144:5",
+      "requested": 8,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "runs": [
+        {
+          "wallMs": 1608.1000000005588,
+          "status": "25 builds found in 1.60s.",
+          "workerCount": 8,
+          "workers": [
+            {
+              "constructed": 204.79999999981374,
+              "firstMessage": 34.200000000186265,
+              "activeMs": 1084.7000000001863,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44524,
+                  "completedArmorCombos": 9504,
+                  "feasibleBuilds": 64647,
+                  "durationMs": 1062.1000000005588,
+                  "memoHits": 1783633,
+                  "memoMisses": 19817,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 206.6000000005588,
+              "firstMessage": 32.5,
+              "activeMs": 1139.7999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44277,
+                  "completedArmorCombos": 9895,
+                  "feasibleBuilds": 62277,
+                  "durationMs": 1119.7000000001863,
+                  "memoHits": 1854523,
+                  "memoMisses": 20178,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 208,
+              "firstMessage": 31.100000000558794,
+              "activeMs": 1118.5,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44462,
+                  "completedArmorCombos": 9566,
+                  "feasibleBuilds": 80782,
+                  "durationMs": 1098.2000000001863,
+                  "memoHits": 1794634,
+                  "memoMisses": 17816,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 209.1000000005588,
+              "firstMessage": 30,
+              "activeMs": 1468.3999999994412,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 45792,
+                  "completedArmorCombos": 8380,
+                  "feasibleBuilds": 3032,
+                  "durationMs": 936.7999999998137,
+                  "memoHits": 1570206,
+                  "memoMisses": 16011,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50482,
+                  "prunedByBound": 42502,
+                  "completedArmorCombos": 6966,
+                  "feasibleBuilds": 2097,
+                  "durationMs": 511.59999999962747,
+                  "memoHits": 1306012,
+                  "memoMisses": 14047,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 210.29999999981374,
+              "firstMessage": 26.100000000558794,
+              "activeMs": 1085.5,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44485,
+                  "completedArmorCombos": 9687,
+                  "feasibleBuilds": 16151,
+                  "durationMs": 1067.7999999998137,
+                  "memoHits": 1815353,
+                  "memoMisses": 19232,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 211.5,
+              "firstMessage": 29.200000000186265,
+              "activeMs": 1416.2999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44485,
+                  "completedArmorCombos": 9687,
+                  "feasibleBuilds": 16151,
+                  "durationMs": 1036.5999999996275,
+                  "memoHits": 1815353,
+                  "memoMisses": 19232,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 42719,
+                  "prunedByBound": 36540,
+                  "completedArmorCombos": 5323,
+                  "feasibleBuilds": 1047,
+                  "durationMs": 361.29999999981374,
+                  "memoHits": 996704,
+                  "memoMisses": 8912,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 212.6000000005588,
+              "firstMessage": 27.799999999813735,
+              "activeMs": 1072.3999999994412,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44462,
+                  "completedArmorCombos": 9566,
+                  "feasibleBuilds": 60956,
+                  "durationMs": 1037.5,
+                  "memoHits": 1793434,
+                  "memoMisses": 16532,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.400000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 213.79999999981374,
+              "firstMessage": 27.300000000745058,
+              "activeMs": 1583.6000000005588,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 45799,
+                  "completedArmorCombos": 8373,
+                  "feasibleBuilds": 2798,
+                  "durationMs": 927.8999999994412,
+                  "memoHits": 1569848,
+                  "memoMisses": 17539,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50482,
+                  "prunedByBound": 41920,
+                  "completedArmorCombos": 7548,
+                  "feasibleBuilds": 216563,
+                  "durationMs": 638.7999999998137,
+                  "memoHits": 1417620,
+                  "memoMisses": 12095,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 1808.2999999998137,
+          "status": "25 builds found in 1.78s.",
+          "workerCount": 8,
+          "workers": [
+            {
+              "constructed": 108.1000000005588,
+              "firstMessage": 32.89999999944121,
+              "activeMs": 1073.0999999996275,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44524,
+                  "completedArmorCombos": 9504,
+                  "feasibleBuilds": 64647,
+                  "durationMs": 1048.0999999996275,
+                  "memoHits": 1783633,
+                  "memoMisses": 19817,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 110.20000000018626,
+              "firstMessage": 33,
+              "activeMs": 1146.7999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44277,
+                  "completedArmorCombos": 9895,
+                  "feasibleBuilds": 62277,
+                  "durationMs": 1123.5999999996275,
+                  "memoHits": 1854523,
+                  "memoMisses": 20178,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 111.80000000074506,
+              "firstMessage": 30.399999999441206,
+              "activeMs": 1093.5,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44462,
+                  "completedArmorCombos": 9566,
+                  "feasibleBuilds": 80782,
+                  "durationMs": 1072.9000000003725,
+                  "memoHits": 1794634,
+                  "memoMisses": 17816,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 113.5,
+              "firstMessage": 29.300000000745058,
+              "activeMs": 1710.4000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 45792,
+                  "completedArmorCombos": 8380,
+                  "feasibleBuilds": 3032,
+                  "durationMs": 910.2999999998137,
+                  "memoHits": 1570206,
+                  "memoMisses": 16011,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50482,
+                  "prunedByBound": 42502,
+                  "completedArmorCombos": 6966,
+                  "feasibleBuilds": 2097,
+                  "durationMs": 780.7999999998137,
+                  "memoHits": 1306012,
+                  "memoMisses": 14047,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 114.90000000037253,
+              "firstMessage": 27.299999999813735,
+              "activeMs": 1061.9000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44485,
+                  "completedArmorCombos": 9687,
+                  "feasibleBuilds": 16151,
+                  "durationMs": 1043.4000000003725,
+                  "memoHits": 1815353,
+                  "memoMisses": 19232,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 116.40000000037253,
+              "firstMessage": 25.799999999813735,
+              "activeMs": 1489,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44485,
+                  "completedArmorCombos": 9687,
+                  "feasibleBuilds": 16151,
+                  "durationMs": 1018.5999999996275,
+                  "memoHits": 1815353,
+                  "memoMisses": 19232,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 42719,
+                  "prunedByBound": 36540,
+                  "completedArmorCombos": 5323,
+                  "feasibleBuilds": 1047,
+                  "durationMs": 452.3999999994412,
+                  "memoHits": 996704,
+                  "memoMisses": 8912,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 117.90000000037253,
+              "firstMessage": 24.700000000186265,
+              "activeMs": 1061.2999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44462,
+                  "completedArmorCombos": 9566,
+                  "feasibleBuilds": 60956,
+                  "durationMs": 1018.7999999998137,
+                  "memoHits": 1793434,
+                  "memoMisses": 16532,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.900000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.2000000001862645,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.699999999254942,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.2000000001862645,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 4.6000000005587935,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 120.1000000005588,
+              "firstMessage": 24.700000000186265,
+              "activeMs": 1761,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 45799,
+                  "completedArmorCombos": 8373,
+                  "feasibleBuilds": 2798,
+                  "durationMs": 879.5,
+                  "memoHits": 1569848,
+                  "memoMisses": 17539,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50482,
+                  "prunedByBound": 41920,
+                  "completedArmorCombos": 7548,
+                  "feasibleBuilds": 216563,
+                  "durationMs": 866.2999999998137,
+                  "memoHits": 1417620,
+                  "memoMisses": 12095,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 2090.9000000003725,
+          "status": "25 builds found in 2.06s.",
+          "workerCount": 8,
+          "workers": [
+            {
+              "constructed": 110.79999999981374,
+              "firstMessage": 41.40000000037253,
+              "activeMs": 1269.300000000745,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44524,
+                  "completedArmorCombos": 9504,
+                  "feasibleBuilds": 64647,
+                  "durationMs": 1238.5,
+                  "memoHits": 1783633,
+                  "memoMisses": 19817,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 113.40000000037253,
+              "firstMessage": 38.799999999813735,
+              "activeMs": 1261.7999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44277,
+                  "completedArmorCombos": 9895,
+                  "feasibleBuilds": 62277,
+                  "durationMs": 1227.5,
+                  "memoHits": 1854523,
+                  "memoMisses": 20178,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.900000000372529,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 115.70000000018626,
+              "firstMessage": 36.5,
+              "activeMs": 1281.2999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44462,
+                  "completedArmorCombos": 9566,
+                  "feasibleBuilds": 80782,
+                  "durationMs": 1254.9000000003725,
+                  "memoHits": 1794634,
+                  "memoMisses": 17816,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 118,
+              "firstMessage": 34.200000000186265,
+              "activeMs": 1959.2999999998137,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 45792,
+                  "completedArmorCombos": 8380,
+                  "feasibleBuilds": 3032,
+                  "durationMs": 1103,
+                  "memoHits": 1570206,
+                  "memoMisses": 16011,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50482,
+                  "prunedByBound": 42502,
+                  "completedArmorCombos": 6966,
+                  "feasibleBuilds": 2097,
+                  "durationMs": 832.7000000001863,
+                  "memoHits": 1306012,
+                  "memoMisses": 14047,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 120.20000000018626,
+              "firstMessage": 30.40000000037253,
+              "activeMs": 1253.9000000003725,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44485,
+                  "completedArmorCombos": 9687,
+                  "feasibleBuilds": 16151,
+                  "durationMs": 1213.9000000003725,
+                  "memoHits": 1815353,
+                  "memoMisses": 19232,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.300000000745058,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.7000000001862645,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 5.800000000745058,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 123.20000000018626,
+              "firstMessage": 30.200000000186265,
+              "activeMs": 1253.5,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 44485,
+                  "completedArmorCombos": 9687,
+                  "feasibleBuilds": 16151,
+                  "durationMs": 1227.2000000001863,
+                  "memoHits": 1815353,
+                  "memoMisses": 19232,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 1,
+                  "prunedByBound": 1,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 6.099999999627471,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 125.29999999981374,
+              "firstMessage": 29.100000000558794,
+              "activeMs": 1674.7000000001863,
+              "stats": [
+                {
+                  "branchesVisited": 55137,
+                  "prunedByBound": 44462,
+                  "completedArmorCombos": 9566,
+                  "feasibleBuilds": 60956,
+                  "durationMs": 1211.0999999996275,
+                  "memoHits": 1793434,
+                  "memoMisses": 16532,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 42719,
+                  "prunedByBound": 36540,
+                  "completedArmorCombos": 5323,
+                  "feasibleBuilds": 1047,
+                  "durationMs": 445.20000000018626,
+                  "memoHits": 996704,
+                  "memoMisses": 8912,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 127.29999999981374,
+              "firstMessage": 25.200000000186265,
+              "activeMs": 2043.6000000005588,
+              "stats": [
+                {
+                  "branchesVisited": 55284,
+                  "prunedByBound": 45799,
+                  "completedArmorCombos": 8373,
+                  "feasibleBuilds": 2798,
+                  "durationMs": 1054.5999999996275,
+                  "memoHits": 1569848,
+                  "memoMisses": 17539,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 50482,
+                  "prunedByBound": 41920,
+                  "completedArmorCombos": 7548,
+                  "feasibleBuilds": 216563,
+                  "durationMs": 971.7000000001863,
+                  "memoHits": 1417620,
+                  "memoMisses": 12095,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 16100000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 1808.2999999998137,
+      "p95Ms": 2090.9000000003725
+    },
+    {
+      "name": "comfort-mobile-emulation",
+      "targets": "105:3,102:1",
+      "requested": 1,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "runs": [
+        {
+          "wallMs": 142.3999999994412,
+          "status": "25 builds found in 0.09s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 559.1999999992549,
+              "firstMessage": 39.5,
+              "activeMs": 68.80000000074506,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 29,
+                  "memoHits": 29151,
+                  "memoMisses": 209,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 121.5,
+          "status": "25 builds found in 0.08s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 283.70000000018626,
+              "firstMessage": 38.19999999925494,
+              "activeMs": 62.799999999813735,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 27.700000000186265,
+                  "memoHits": 29151,
+                  "memoMisses": 209,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 122,
+          "status": "25 builds found in 0.08s.",
+          "workerCount": 1,
+          "workers": [
+            {
+              "constructed": 295.29999999981374,
+              "firstMessage": 37.799999999813735,
+              "activeMs": 65,
+              "stats": [
+                {
+                  "branchesVisited": 3374,
+                  "prunedByBound": 3144,
+                  "completedArmorCombos": 157,
+                  "feasibleBuilds": 29516,
+                  "durationMs": 29.399999999441206,
+                  "memoHits": 29151,
+                  "memoMisses": 209,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 122,
+      "p95Ms": 142.3999999994412
+    },
+    {
+      "name": "comfort-mobile-emulation",
+      "targets": "105:3,102:1",
+      "requested": 2,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "runs": [
+        {
+          "wallMs": 155.40000000037253,
+          "status": "25 builds found in 0.12s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 567.5,
+              "firstMessage": 51.80000000074506,
+              "activeMs": 103.70000000018626,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 24.09999999962747,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 256,
+                  "prunedByBound": 244,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 4.7999999998137355,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 574.4000000003725,
+              "firstMessage": 39.200000000186265,
+              "activeMs": 97.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 24.5,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 14,
+                  "prunedByBound": 13,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.5,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 146.40000000037253,
+          "status": "25 builds found in 0.11s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 299.5,
+              "firstMessage": 49.60000000055879,
+              "activeMs": 100,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 24.700000000186265,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 256,
+                  "prunedByBound": 244,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 4.6000000005587935,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 308.40000000037253,
+              "firstMessage": 39.799999999813735,
+              "activeMs": 90.29999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 25.799999999813735,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 14,
+                  "prunedByBound": 13,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.2999999998137355,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        },
+        {
+          "wallMs": 152.40000000037253,
+          "status": "25 builds found in 0.11s.",
+          "workerCount": 2,
+          "workers": [
+            {
+              "constructed": 289.20000000018626,
+              "firstMessage": 47.59999999962747,
+              "activeMs": 99.79999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1607,
+                  "completedArmorCombos": 97,
+                  "feasibleBuilds": 18236,
+                  "durationMs": 23.700000000186265,
+                  "memoHits": 17925,
+                  "memoMisses": 185,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 14,
+                  "prunedByBound": 13,
+                  "completedArmorCombos": 0,
+                  "feasibleBuilds": 0,
+                  "durationMs": 3.2000000001862645,
+                  "memoHits": 0,
+                  "memoMisses": 0,
+                  "memoEvictions": 0
+                }
+              ]
+            },
+            {
+              "constructed": 298.70000000018626,
+              "firstMessage": 37.5,
+              "activeMs": 89.79999999981374,
+              "stats": [
+                {
+                  "branchesVisited": 1743,
+                  "prunedByBound": 1606,
+                  "completedArmorCombos": 98,
+                  "feasibleBuilds": 18424,
+                  "durationMs": 22.40000000037253,
+                  "memoHits": 17938,
+                  "memoMisses": 166,
+                  "memoEvictions": 0
+                },
+                {
+                  "branchesVisited": 256,
+                  "prunedByBound": 244,
+                  "completedArmorCombos": 6,
+                  "feasibleBuilds": 1128,
+                  "durationMs": 4.2999999998137355,
+                  "memoHits": 1113,
+                  "memoMisses": 18,
+                  "memoEvictions": 0
+                }
+              ]
+            }
+          ],
+          "heapBytes": 10000000,
+          "longTasks": [],
+          "retainedRendered": 10,
+          "hardwareConcurrency": 16
+        }
+      ],
+      "medianMs": 152.40000000037253,
+      "p95Ms": 155.40000000037253
+    }
+  ]
+}

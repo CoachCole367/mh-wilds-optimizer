@@ -217,3 +217,36 @@ describe("build correctness regressions", () => {
     expect(data.armorById[raw.armor[0].id].skills[4]).toBeUndefined();
   });
 });
+
+describe("shared set bonus variants", () => {
+  it("counts different armor variants toward the same bonus and keeps group rolls independent", () => {
+    const req = fixture();
+    req.data.decorations = [];
+    req.data.skillsById[3].maxLevel = 2;
+    req.data.armorByKind.head[0].armorSetId = 100;
+    req.data.armorByKind.chest[0].armorSetId = 101;
+    const ranks = [{ pieces: 2, skills: { 3: 1 } }, { pieces: 3, skills: { 3: 2 } }];
+    req.data.armorSetsById = {
+      100: { id: 100, name: "Alpha", bonusId: 70, groupBonusId: 80, bonusRanks: ranks,
+        groupBonusRanks: [{ pieces: 3, skills: { 4: 1 } }] },
+      101: { id: 101, name: "Beta", bonusId: 70, groupBonusId: 80, bonusRanks: ranks,
+        groupBonusRanks: [{ pieces: 3, skills: { 4: 1 } }] },
+    };
+    req.desiredSkills = [{ skillId: 3, level: 1 }];
+    req.weaponSetBonusPieces = {};
+    const mixed = optimizeBuilds(req).results[0];
+    expect(mixed.skillTotals[3]).toBe(1);
+    expect(mixed.skillTotals[4] ?? 0).toBe(0);
+    req.desiredSkills = [{ skillId: 3, level: 2 }, { skillId: 4, level: 1 }];
+    req.weaponSetBonusPieces = { 100: 1 };
+    expect(optimizeBuilds(req).results).toHaveLength(0);
+    req.weaponGroupBonusPieces = { 80: 1 };
+    expect(optimizeBuilds(req).results[0].skillTotals).toMatchObject({ 3: 2, 4: 1 });
+  });
+
+  it("rejects multiple actual weapon set or group rolls", () => {
+    const req = fixture();
+    req.weaponSetBonusPieces = { 100: 1, 101: 1 };
+    expect(optimizeBuilds(req).error).toMatch(/at most one/i);
+  });
+});

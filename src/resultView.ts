@@ -120,7 +120,7 @@ function comparisonMarkup(builds: BuildResult[]): string {
       const summary = previous
         ? [...changes, ...(previous.charmRankId !== build.charmRankId ? ["talisman"] : [])].join(", ")
         : "";
-      return `<article class="result-card"><button class="result-select" data-select-build="${i}" aria-pressed="${index === i}">
+      return `<article class="result-card"><button class="result-select" data-select-build="${i}" data-result-key="${attr(build.tieKey)}" aria-pressed="${index === i}">
         <strong>Build ${i + 1}${build.category ? ` · ${esc(build.category)}` : ""}</strong>
         <span>${missing ? `Missing ${missing} required levels` : resultContext ? "Required skills met" : "Original targets unavailable"} · ${build.defenseMax} DEF · ${build.optionalSkillPoints ?? 0} preference pts</span>
         <span>${esc(build.charmName)}${summary ? ` · changed ${summary}` : ""}</span>

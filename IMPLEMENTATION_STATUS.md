@@ -68,9 +68,9 @@ The source dataset inspected included 714 armor records and 179 skills, dated Ap
 
 Official references: [TU4 Gogma and Transcendence](https://blog.playstation.com/?p=412869), [February update / Timeworn Charms](https://store.steampowered.com/news/app/2246340/view/521990850610201449?l=english), [August quest/effect fixes](https://steamcommunity.com/games/2246340/announcements/detail/712282517277772137), [official update feed](https://steamcommunity.com/app/2246340/allnews/?l=english), [future Ascendance](https://blog.playstation.com/2026/09/03/monster-hunter-wilds-ascendance-reveals-new-monsters-story-details-and-gameplay/).
 
-## Specification acceptance review — 2026-12-17
+## Historical specification acceptance review — 2026-12-17
 
-The numbered review above records the earlier application audit. The following maps the new specification. Partial entries identify remaining validation or external data work.
+The numbered review above records the earlier application audit. The following maps the new specification. This earlier review overstated completion. Use [ACCEPTANCE_AUDIT.md](ACCEPTANCE_AUDIT.md) for the current critical verdict and remaining work.
 
 | ID | Status | Implementation and evidence |
 | --- | --- | --- |

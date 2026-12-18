@@ -29,3 +29,10 @@ Remaining data limitations and deferred optimizations are tracked in `IMPLEMENTA
 - Preserve saved search context, cleared weapon rolls and owned inventory. Stage multiple gear restrictions before applying.
 - Add current equipment, talisman evaluation, editable presets, bounded additional skill fitting and no-match diagnostics.
 - Add English offline fallback, data review workflow, benchmark reports and expanded regression tests.
+
+## Acceptance audit fixes
+
+- Count shared set bonuses across armor variants and keep weapon set/group rolls independent.
+- Preserve focus, expanded sections and save drafts during result updates.
+- Keep edited jewel identities and undo state consistent. Add required-target actions and strengthen saved snapshot validation.
+- Record remaining gaps in `ACCEPTANCE_AUDIT.md`.

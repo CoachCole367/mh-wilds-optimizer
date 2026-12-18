@@ -637,3 +637,20 @@ test("long searches scale workers up to the selected maximum", async ({ page, co
   await search(page);
   expect(await page.evaluate(() => (window as unknown as { workerStarts: number }).workerStarts)).toBeGreaterThan(1);
 });
+
+test("diagnostics verify actual weapon slots before applying and undoing", async ({ page, context }) => {
+  await context.route("https://wilds.mhdb.io/en/skills*", (route) =>
+    route.fulfill({ json: sampleRawPayload.skills.map((s) => s.id === 1 ? { ...s, kind: "weapon" } : s) }));
+  await context.route("https://wilds.mhdb.io/en/decorations*", (route) =>
+    route.fulfill({ json: [{ id: 999, name: "Test weapon jewel", slot: 1, kind: "weapon",
+      skills: [{ skill: { id: 1 }, level: 1 }] }] }));
+  await ready(page);
+  await search(page);
+  await page.getByText("Test actual weapon settings", { exact: true }).click();
+  await page.getByLabel("Actual weapon slots").fill("1");
+  await page.getByRole("button", { name: "Verify actual settings" }).click();
+  await page.getByRole("button", { name: "Apply verified weapon settings" }).click();
+  await expect(page.locator("#weapon-slots")).toHaveValue("1");
+  await page.getByRole("button", { name: "Undo diagnostic change" }).click();
+  await expect(page.locator("#weapon-slots")).toHaveValue("");
+});

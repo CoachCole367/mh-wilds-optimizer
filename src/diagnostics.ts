@@ -1,5 +1,5 @@
 import { prepareSearchData } from "./optimizer";
-import type { ArmorKind, OptimizeWorkerRequest } from "./types";
+import type { ArmorKind, OptimizeWorkerRequest, Slots } from "./types";
 
 export type DiagnosticTrial = {
   label: string;
@@ -11,6 +11,7 @@ export type DiagnosticTrial = {
     { kind: "include"; id: number } |
     { kind: "rarity"; value: number } |
     { kind: "rank"; value: string } |
+    { kind: "weapon"; slots: Slots; set: string; group: string } |
     { kind: "missing"; points: number };
 };
 

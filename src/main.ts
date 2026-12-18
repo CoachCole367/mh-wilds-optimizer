@@ -1092,7 +1092,56 @@ function renderDiagnostics(request: OptimizeWorkerRequest): void {
   root.innerHTML = `<details open><summary>Why no build?</summary>${facts.length
     ? `<ul>${facts.map((fact) => `<li>${esc(fact)}</li>`).join("")}</ul>`
     : "<p>The current equipment, targets and jewels are incompatible in combination.</p>"}
-    <button id="check-relaxations">Test small changes</button><div id="trial-results" role="status"></div></details>`;
+    <button id="check-relaxations">Test small changes</button><div id="trial-results" role="status"></div>
+    <details><summary>Test actual weapon settings</summary><p>Enter values from a weapon you have. The trial checks the search with those values.</p>
+    <label class="field">Actual weapon slots<input id="trial-weapon-slots" /></label>
+    <label class="field">Actual set roll<select id="trial-weapon-set"></select></label>
+    <label class="field">Actual group roll<select id="trial-weapon-group"></select></label>
+    <button id="test-weapon-settings">Verify actual settings</button><p id="weapon-trial-status" role="status"></p></details></details>`;
+  for (const kind of ["set", "group"] as const) {
+    const select = $<HTMLSelectElement>(`trial-weapon-${kind}`);
+    select.innerHTML = $<HTMLSelectElement>(`weapon-${kind}`).innerHTML;
+    select.value = value(`weapon-${kind}`);
+  }
+  $<HTMLInputElement>("trial-weapon-slots").value = value("weapon-slots");
+  $("test-weapon-settings").addEventListener("click", async () => {
+    diagnosticCancel?.();
+    const output = $("weapon-trial-status");
+    try {
+      const slotText = value("trial-weapon-slots");
+      const actualSlots = slots(slotText);
+      const set = value("trial-weapon-set"), group = value("trial-weapon-group");
+      if (!actualSlots.length && !set && !group) throw new Error("Enter actual slots or a weapon roll to test.");
+      const mechanics = currentMechanics();
+      if (mechanics && reviewedRollAllowed(mechanics, value("weapon-type"), set ? Number(set) : null, group ? Number(group) : null) === false)
+        throw new Error("This combination is absent from the reviewed weapon table.");
+      const trialRequest = { ...request, discovery: "strict" as const, maxResults: 1,
+        includeNearMissResults: false, maxMissingPoints: 0, weaponSlots: actualSlots,
+        weaponSetBonusPieces: set ? { [set]: 1 } : {}, weaponGroupBonusPieces: group ? { [group]: 1 } : {} };
+      output.textContent = "Testing actual weapon settings…";
+      const run = startSearch(trialRequest, 1, () => {});
+      let cancelled = false;
+      const cancel = () => { cancelled = true; run.cancel(); };
+      diagnosticCancel = cancel;
+      const timeout = window.setTimeout(cancel, 5000);
+      try {
+        const found = (await run.promise).results.length > 0;
+        if (cancelled) return;
+        output.textContent = found ? "A matching build was found with these entered values. " : "No matching build found in this trial.";
+        if (found) {
+          const apply = document.createElement("button");
+          apply.textContent = "Apply verified weapon settings";
+          apply.addEventListener("click", () => applyTrial({ kind: "weapon", slots: actualSlots, set, group }));
+          output.append(apply);
+        }
+      } finally {
+        window.clearTimeout(timeout);
+        if (diagnosticCancel === cancel) diagnosticCancel = undefined;
+      }
+    } catch (error) {
+      output.textContent = error instanceof Error ? error.message : "Trial stopped or timed out.";
+    }
+  });
   $("check-relaxations").addEventListener("click", async () => {
     diagnosticCancel?.();
     if (active) return;
@@ -1116,7 +1165,8 @@ function renderDiagnostics(request: OptimizeWorkerRequest): void {
       if (cancelled || performance.now() >= deadline) break;
       attempted++;
       detail.textContent = `Testing ${trial.label}…`;
-      run = startSearch({ ...trial.request, discovery: "strict", maxResults: 1 }, 1, () => {});
+      run = startSearch({ ...trial.request, discovery: "strict", maxResults: 1,
+        ...(trial.change.kind === "missing" ? {} : { includeNearMissResults: false, maxMissingPoints: 0 }) }, 1, () => {});
       const watchdog = window.setTimeout(() => run?.cancel(), Math.max(0, deadline - performance.now()));
       try {
         const { results: found } = await run.promise;
@@ -1138,7 +1188,8 @@ function renderDiagnostics(request: OptimizeWorkerRequest): void {
 let undoDiagnostic: (() => void) | undefined;
 function applyTrial(change: DiagnosticTrial["change"]): void {
   const previous = { desired: structuredClone(desired), counts: { ...counts }, locks: { ...locks }, missing: value("missing"),
-    rarity: value("rarity"), rank: value("armor-rank"), exclusions: new Set(exclusions) };
+    rarity: value("rarity"), rank: value("armor-rank"), exclusions: new Set(exclusions),
+    weaponSlots: value("weapon-slots"), weaponSet: value("weapon-set"), weaponGroup: value("weapon-group") };
   if (change.kind === "target") desired = change.level === 0
     ? desired.filter((d) => d.skillId !== change.id)
     : desired.map((d) => d.skillId === change.id ? { ...d, level: change.level } : d);
@@ -1149,6 +1200,10 @@ function applyTrial(change: DiagnosticTrial["change"]): void {
   if (change.kind === "quantity") counts[change.id] = change.copies;
   if (change.kind === "unlock") delete locks[change.slot];
   if (change.kind === "missing") $<HTMLInputElement>("missing").value = String(change.points);
+  if (change.kind === "weapon") {
+    $<HTMLInputElement>("weapon-slots").value = change.slots.join(",");
+    loadedRolls = { set: change.set, group: change.group };
+  }
   renderDesired();
   renderDecos();
   renderEquipment();
@@ -1158,6 +1213,8 @@ function applyTrial(change: DiagnosticTrial["change"]): void {
     counts = previous.counts;
     locks = previous.locks;
     exclusions = previous.exclusions;
+    $<HTMLInputElement>("weapon-slots").value = previous.weaponSlots;
+    loadedRolls = { set: previous.weaponSet, group: previous.weaponGroup };
     $<HTMLInputElement>("missing").value = previous.missing;
     $<HTMLInputElement>("rarity").value = previous.rarity;
     $<HTMLSelectElement>("armor-rank").value = previous.rank;

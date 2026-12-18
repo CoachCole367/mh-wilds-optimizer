@@ -555,7 +555,7 @@ function renderEquipment(): void {
     ? "Reviewed weapon table available. Selected combinations are checked when searching."
     : "No reviewed roll table for this weapon. Entered rolls remain unverified.";
   const armor = Object.values(data.armorById);
-  $("availability-help").textContent = `Database recipes available for ${armor.filter((p) => p.crafting).length}/${armor.length} armor pieces. Quest unlocks remain unknown. Material filtering checks the whole set against your recorded inventory.`;
+  $("availability-help").textContent = `Database recipes available for ${armor.filter((p) => p.crafting).length}/${armor.length} armor pieces. Material filtering checks the whole set. Search includes low/high rank and other ranks explicitly released in reviewed tables.`;
   const searchKey = (name: string) => name.normalize("NFKC").toLocaleLowerCase()
     .replace(/α/g, "alpha").replace(/β/g, "beta").replace(/γ/g, "gamma");
   const matches = (name: string, query: string) => searchKey(name).includes(searchKey(query.trim()));
@@ -724,6 +724,10 @@ function makeRequest(): OptimizeWorkerRequest {
     craftingBudget: value("armor-availability") === "craftable" ? {
       ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)], materials: { ...current.materials }, zenny: current.zenny!,
     } : undefined,
+    releasedArmorIds: [...new Set([
+      ...(mechanics?.quests.flatMap((q) => q.armorIds) ?? []),
+      ...Object.values(next.armorById).filter((p) => p.upgradeSource).map((p) => p.baseArmorId ?? p.id),
+    ])],
     availableArmorIds: ["unlocked", "permanent", "event", "limited"].includes(availability)
       ? questArmorIds(mechanics!, availability, integer("hr", 1, 999), current.unlockedQuests ?? [],
           [...current.ownedArmor, ...Object.values(current.armor)])

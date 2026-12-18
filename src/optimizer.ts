@@ -990,6 +990,7 @@ function filterArmor(
   return request.data.armorByKind[kind]
     .filter(
       (p) =>
+        (p.rank === "low" || p.rank === "high" || request.releasedArmorIds?.includes(p.baseArmorId ?? p.id)) &&
         armorAllowed(p, request.allowAlpha, request.allowGamma) &&
         (!ids || ids.includes(p.id) || (p.baseArmorId !== undefined && ids.includes(p.baseArmorId))) &&
         (!owned || owned.has(p.baseArmorId ?? p.id)) &&

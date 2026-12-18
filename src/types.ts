@@ -206,6 +206,8 @@ export type OptimizeWorkerRequest = {
   maxReplacements?: number;
   onlyOwnedArmor?: boolean;
   availableArmorIds?: number[];
+  /** Base IDs explicitly attested as released in a reviewed source. */
+  releasedArmorIds?: number[];
   craftingBudget?: { ownedArmor: number[]; materials: Record<number, number>; zenny: number };
   sortMode?:
     | "defense"

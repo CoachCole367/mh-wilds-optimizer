@@ -506,3 +506,15 @@ test("reviewed upgrade imports enforce version and hunter rank", async ({ page }
   await search(page);
   await expect(page.locator("#result-detail")).toContainText("transcended stage 1");
 });
+
+test("verified rarity relaxation applies and undoes explicitly", async ({ page }) => {
+  await ready(page);
+  await page.getByText("Equipment limits and upgrades", { exact: true }).click();
+  await page.locator("#rarity").fill("4");
+  await search(page);
+  await page.getByRole("button", { name: "Test small changes" }).click();
+  await page.getByRole("button", { name: "Apply: Allow rarity 5 armor" }).click();
+  await expect(page.locator("#rarity")).toHaveValue("5");
+  await page.getByRole("button", { name: "Undo diagnostic change" }).click();
+  await expect(page.locator("#rarity")).toHaveValue("4");
+});

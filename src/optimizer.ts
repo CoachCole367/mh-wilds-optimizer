@@ -1,3 +1,4 @@
+import { matchesCurrentCharm } from "./charmIdentity";
 import { compareSlotOpportunity, compareTypedSlots, isResistance, preferenceValue, remainingSlots, slotOpportunity, validTarget } from "./objectives";
 import type {
   ArmorKind,
@@ -1926,7 +1927,7 @@ export function optimizeBuilds(
         weaponSlotCounts[4] + charmData.weaponSlotCounts[4],
       ];
       const replacementBudget = request.maxEquipmentReplacements === undefined ? undefined :
-        request.maxEquipmentReplacements - currentReplacements - Number((charmData.charm.id || null) !== request.currentLoadout?.charmId);
+        request.maxEquipmentReplacements - currentReplacements - Number(request.currentLoadout ? !matchesCurrentCharm(charmData.charm, request.currentLoadout) : !!charmData.charm.id);
       if (replacementBudget !== undefined && replacementBudget < 0) return null;
       let placement: DecorationPlacement[] | null;
       if (totalDeficit === 0 && !preferred.some((n) => n > 0)) {
@@ -2034,7 +2035,7 @@ export function optimizeBuilds(
           }
         }
         const talismanReplacements = request.currentLoadout
-          ? Number((charmData.charm.id || null) !== request.currentLoadout.charmId) : undefined;
+          ? Number(!matchesCurrentCharm(charmData.charm, request.currentLoadout)) : undefined;
         const available = new Map<number, number>();
         for (const id of request.currentLoadout?.decorationIds ?? []) available.set(id, (available.get(id) ?? 0) + 1);
         let newDecorations = 0;

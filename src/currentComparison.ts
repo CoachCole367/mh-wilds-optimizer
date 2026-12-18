@@ -1,3 +1,4 @@
+import { charmIdentity } from "./charmIdentity";
 import type { CurrentEquipment } from "./playerEquipment";
 import type { DisplaySlot } from "./additionalSkills";
 import type { ArmorKind, NormalizedData, SkillPoints } from "./types";
@@ -8,6 +9,7 @@ const kinds: ArmorKind[] = ["head", "chest", "arms", "waist", "legs"];
 export type CurrentComparison = {
   armor: Partial<Record<ArmorKind, number>>;
   charmId: number | null;
+  charmKey: string | null;
   decorationIds: number[];
   skills: SkillPoints;
   inventory?: Record<number, number>;
@@ -41,7 +43,7 @@ export function currentComparison(
     occupied.add(key);
     add(jewel.skills);
   }
-  return { armor: { ...current.armor }, charmId: loadout.talisman?.id ?? null,
+  return { armor: { ...current.armor }, charmId: loadout.talisman?.id ?? null, charmKey: charmIdentity(loadout.talisman),
     decorationIds: loadout.placements.map((p) => p.decorationId), skills,
     inventory: current.decorationCounts };
 }

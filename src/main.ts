@@ -1,3 +1,4 @@
+import { charmIdentity } from "./charmIdentity";
 import { baseArmorId, readUpgradeTable, upgradeVariants, validUpgradeTable, writeUpgradeTable, type UpgradeTable } from "./upgradeTables";
 import { craftingAvailability } from "./craftingInventory";
 import { currentComparison } from "./currentComparison";
@@ -700,7 +701,6 @@ function effectiveData(): NormalizedData {
   const next = { ...data!, armorByKind: { ...data!.armorByKind }, armorById: { ...data!.armorById } };
   for (const kind of KINDS)
     next.armorByKind[kind] = next.armorByKind[kind]
-      .filter((p) => !exclusions.has(p.id))
       .flatMap((p) => {
         const entry = overrides[p.id];
         if (table && (!entry || (entry.state === "Transcended" && integer("hr", 1, 999) < 100))) {
@@ -720,7 +720,7 @@ function effectiveData(): NormalizedData {
             : value("upgrade") === "base" ? { ...p, defenseMax: p.defenseBase, upgradeState: "base" as const } : p;
         next.armorById[p.id] = piece;
         return [piece];
-      });
+      }).filter((p) => !exclusions.has(baseArmorId(p)));
   equipmentCache = { source: data!, table: upgradeTable, key, data: next };
   return next;
 }
@@ -755,7 +755,7 @@ function makeRequest(): OptimizeWorkerRequest {
     charmPool: supported,
     discovery: value("discovery") === "diverse" ? "diverse" : "strict",
     currentArmor: Object.keys(current.armor).length ? { ...current.armor } : undefined,
-    currentLoadout: current.loadout ? { charmId: current.loadout.talisman?.id ?? null, decorationIds: current.loadout.placements.map((p) => p.decorationId) } : undefined,
+    currentLoadout: current.loadout ? { charmId: current.loadout.talisman?.id ?? null, charmKey: charmIdentity(current.loadout.talisman), decorationIds: current.loadout.placements.map((p) => p.decorationId) } : undefined,
     maxEquipmentReplacements: value("max-equipment-replacements") !== "" ? integer("max-equipment-replacements", 0, 30) : undefined,
     ownedArmorIds: current.ownedArmor.length || checked("only-owned-armor") ? [...current.ownedArmor] : undefined,
     onlyOwnedArmor: checked("only-owned-armor"),
@@ -1075,7 +1075,7 @@ async function search(evaluateTalismans = false, fixed?: BuildResult): Promise<v
 }
 
 function renderDiagnostics(request: OptimizeWorkerRequest): void {
-  const { facts, trials } = diagnose(request);
+  const { facts, trials } = diagnose(request, [...exclusions]);
   const root = $("diagnostics");
   root.innerHTML = `<details open><summary>Why no build?</summary>${facts.length
     ? `<ul>${facts.map((fact) => `<li>${esc(fact)}</li>`).join("")}</ul>`
@@ -1125,8 +1125,15 @@ function renderDiagnostics(request: OptimizeWorkerRequest): void {
 }
 let undoDiagnostic: (() => void) | undefined;
 function applyTrial(change: DiagnosticTrial["change"]): void {
-  const previous = { desired: structuredClone(desired), counts: { ...counts }, locks: { ...locks }, missing: value("missing") };
-  if (change.kind === "target") desired = desired.map((d) => d.skillId === change.id ? { ...d, level: change.level } : d);
+  const previous = { desired: structuredClone(desired), counts: { ...counts }, locks: { ...locks }, missing: value("missing"),
+    rarity: value("rarity"), rank: value("armor-rank"), exclusions: new Set(exclusions) };
+  if (change.kind === "target") desired = change.level === 0
+    ? desired.filter((d) => d.skillId !== change.id)
+    : desired.map((d) => d.skillId === change.id ? { ...d, level: change.level } : d);
+  if (change.kind === "armor") locks[change.slot] = change.id;
+  if (change.kind === "include") exclusions.delete(change.id);
+  if (change.kind === "rarity") $<HTMLInputElement>("rarity").value = String(change.value);
+  if (change.kind === "rank") $<HTMLSelectElement>("armor-rank").value = change.value;
   if (change.kind === "quantity") counts[change.id] = change.copies;
   if (change.kind === "unlock") delete locks[change.slot];
   if (change.kind === "missing") $<HTMLInputElement>("missing").value = String(change.points);
@@ -1138,7 +1145,10 @@ function applyTrial(change: DiagnosticTrial["change"]): void {
     desired = previous.desired;
     counts = previous.counts;
     locks = previous.locks;
+    exclusions = previous.exclusions;
     $<HTMLInputElement>("missing").value = previous.missing;
+    $<HTMLInputElement>("rarity").value = previous.rarity;
+    $<HTMLSelectElement>("armor-rank").value = previous.rank;
     renderDesired();
     renderDecos();
     renderEquipment();
@@ -1208,14 +1218,14 @@ function renderCurrentLoadout(): void {
   if (!data) return;
   const loadout = currentLoadout();
   const talismans = currentTalismans();
-  const currentId = loadout.talisman?.id;
-  const match = talismans.some((c) => c.id === currentId && c.name === loadout.talisman?.name);
+  const currentId = charmIdentity(loadout.talisman);
+  const match = talismans.some((c) => charmIdentity(c) === currentId);
   const slots = currentSlots(loadout);
   const unmatched = loadout.placements.filter((p) => !slots.some((slot) => placementAt([p], slot))).length;
   $("current-loadout").innerHTML = `<p>${esc(loadout.weaponType || "No/custom weapon")} · weapon sockets ${loadout.weaponSlots.join("-") || "none"}${unmatched ? ` · ${unmatched} saved jewel entries unavailable in the recorded sockets` : ""}</p>
     <label class="field">Current talisman<select id="current-talisman"><option value="">No talisman</option>
     ${loadout.talisman && !match ? `<option value="snapshot" selected>${esc(loadout.talisman.name)} (saved snapshot)</option>` : ""}
-    ${talismans.map((c, i) => `<option value="${i}" ${c.id === currentId && match ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+    ${talismans.map((c, i) => `<option value="${i}" ${charmIdentity(c) === currentId && match ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
     ${slots.map((slot, index) => {
       const active = placementAt(loadout.placements, slot);
       const eligible = data!.decorations.filter((deco) => deco.kind === slot.kind && deco.slotReq <= slot.size);

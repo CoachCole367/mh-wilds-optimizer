@@ -28,7 +28,7 @@ Scope is the December 17 implementation specification, sections 1–11. This is 
 | FEATURE-02 | Partial | Current equipment, inventory import/export, backups, locks and armor replacement limits work. Replacement ranking and limits cover armor, talismans and additional jewel copies. Live comparison shows item and capped skill changes and recorded jewel shortfalls. Weapon identity and acquisition recommendations remain unverified. |
 | FEATURE-03 | Partial | Editable named presets for 14 classes and three styles exist. Skill IDs and caps are checked. Weapon compatibility and playstyle claims lack authoritative per-class evidence. Treat templates as suggestions. |
 | FEATURE-04 | Partial | Bounded enumeration respects typed slots, stock and existing placements. Apply/undo, prefer and require actions work. Retained outcomes are a subset of searched outcomes. Reoptimization on fixed gear is a separate action. |
-| FEATURE-05 | Partial | Bounded verified trials and undo work for missing levels, target reductions, quantities and unlocks. The first six trials are attempted within five seconds. Rarity and specific replacement trials are missing. |
+| FEATURE-05 | Partial | Bounded verified trials and undo work for missing levels, target reductions, quantities and unlocks. Rarity, rank, specific armor replacement and inclusion trials are available. The first six trials are attempted within five seconds. |
 | BUG-01 | Fully implemented | Saved context is captured and restored; legacy saves without targets are labeled. Browser save/share tests and storage validation tests cover snapshots. |
 | BUG-02 | Fully implemented | Explicit empty weapon rolls survive rerender and reload in browser tests. Set and group contributions now remain independent even when the group map is omitted. |
 | BUG-03 | Partial | Objective-aware filtering and small independent oracle tests exist. Audit found shared set-bonus variants were miscounted. Corrected aggregation by bonus ID and added regression coverage. Broad exhaustive top-K coverage across all bonus and discovery combinations remains missing. |
@@ -139,3 +139,8 @@ The following entries distinguish unavailable evidence from missing application 
 - Added independent exhaustive set/group and typed-jewel enumeration across 20 fixed-seed fixtures, including shared set IDs, independent weapon rolls, stock and partitioned top-K metrics.
 - Slot ranking now compares individually supported remaining targets and compatible in-stock jewel types before the typed histogram. Results display a labeled socket histogram. Opportunity counts do not assert simultaneous feasibility.
 - 53 unit tests and the production build passed.
+
+## Diagnostic and inventory identity checkpoint
+
+- Added reversible rarity, rank, locked-armor replacement and excluded-armor inclusion trials. A browser test verifies a rarity relaxation and undo on both hosting paths.
+- Owned talisman replacement comparisons use recorded attributes, so reordering the library cannot change the current talisman identity. A solver regression checks reordered entries.

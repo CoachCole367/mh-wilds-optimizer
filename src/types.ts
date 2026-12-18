@@ -199,7 +199,7 @@ export type OptimizeWorkerRequest = {
   incumbent?: BuildResult;
   discovery?: "strict" | "diverse" | "talisman";
   currentArmor?: Partial<Record<ArmorKind, number>>;
-  currentLoadout?: { charmId: number | null; decorationIds: number[] };
+  currentLoadout?: { charmId: number | null; charmKey?: string | null; decorationIds: number[] };
   maxEquipmentReplacements?: number;
   ownedArmorIds?: number[];
   maxReplacements?: number;

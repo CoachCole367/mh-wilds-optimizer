@@ -1,3 +1,4 @@
+import { charmIdentity } from "./charmIdentity";
 import { baseArmorId } from "./upgradeTables";
 import { craftingRequirements, type CraftingInventory } from "./craftingInventory";
 import type { CurrentComparison } from "./currentComparison";
@@ -101,7 +102,7 @@ function buildCard(b: BuildResult, index: number): string {
   const currentChanges = current ? `<details><summary>Changes from recorded current equipment</summary>
     <p>Live comparison with your current profile. Weapon changes and acquisition costs are excluded from replacement counts. Jewel copies may be moved between sockets.</p>
     <ul>${KINDS.filter((k) => current.armor[k] !== (b.armorPieces?.[k] ? baseArmorId(b.armorPieces[k]) : b.armor[k])).map((k) => `<li>${k}: ${esc(source.armorById[current.armor[k] ?? 0]?.name ?? "Unspecified")} → ${esc(b.armorPieces?.[k]?.name ?? source.armorById[b.armor[k]]?.name ?? String(b.armor[k]))}</li>`).join("")}
-    ${current.charmId !== (b.charmRankId || null) ? `<li>Talisman → ${esc(b.charmName)}</li>` : ""}
+    ${current.charmKey !== (b.equippedCharm ? charmIdentity(b.equippedCharm) : b.charmRankId ? `database:${b.charmRankId}` : null) ? `<li>Talisman → ${esc(b.charmName)}</li>` : ""}
     ${jewelChanges.map((id) => `<li>${esc(resultJewelName(id))} copies ${signed((neededCounts[id] ?? 0) - (previousCounts[id] ?? 0))}</li>`).join("")}</ul>
     <h4>Skill changes</h4><ul>${skillDelta.map((s) => `<li>${esc(resultSkillName(s.id))} ${s.before} → ${s.after} (${signed(s.delta)})</li>`).join("") || "<li>No skill changes</li>"}</ul>
     <h4>Jewel inventory shortfalls</h4><p>${current.inventory ? shortfalls.map((p) => `${esc(resultJewelName(p.id))} × ${p.n}`).join(" · ") || "None recorded" : "Inventory quantities not recorded"}</p></details>` : "";

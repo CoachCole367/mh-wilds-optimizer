@@ -36,3 +36,5 @@ Remaining data limitations and deferred optimizations are tracked in `IMPLEMENTA
 - Preserve focus, expanded sections and save drafts during result updates.
 - Keep edited jewel identities and undo state consistent. Add required-target actions and strengthen saved snapshot validation.
 - Record remaining gaps in `ACCEPTANCE_AUDIT.md`.
+
+- Add recorded equipment replacement costs, live skill deltas, and database-listed crafting recipes with whole-set material and zenny constraints.

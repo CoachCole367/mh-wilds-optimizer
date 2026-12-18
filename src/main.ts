@@ -1,3 +1,4 @@
+import { craftingAvailability } from "./craftingInventory";
 import { currentComparison } from "./currentComparison";
 import { interfaceMarkup } from "./interfaceMarkup";
 import "./style.css";
@@ -114,6 +115,8 @@ let runState: "idle" | "running" | "complete" | "empty" | "cancelled" | "failed"
 let loadedRolls: { set: string; group: string } | undefined;
 let lastEquipmentDraft: { locks: typeof locks; exclusions: Set<number> } | undefined;
 let current = readCurrent();
+let materialDraft: Record<number, number> | undefined;
+let zennyDraft: string | undefined;
 let presets = readPresets();
 let diagnosticCancel: (() => void) | undefined;
 let pendingGear = new Map<number, "lock" | "exclude">();
@@ -170,6 +173,7 @@ function settings(): Record<string, string> {
     wt: value("weapon-type"),
     mr: value("max-replacements"),
     er: value("max-equipment-replacements"),
+    av: value("armor-availability"),
     oo: checked("only-owned-armor") ? "1" : "0",
     decos: [...selected].join(","),
     dc: JSON.stringify(counts),
@@ -260,6 +264,7 @@ function restoreSettings(): void {
     wt: "weapon-type",
     mr: "max-replacements",
     er: "max-equipment-replacements",
+    av: "armor-availability",
     cm: "mode",
     r: "result-limit",
     t: "workers",
@@ -560,6 +565,8 @@ function renderDecos(): void {
 }
 function renderEquipment(): void {
   if (!data) return;
+  const armor = Object.values(data.armorById);
+  $("availability-help").textContent = `Database recipes available for ${armor.filter((p) => p.crafting).length}/${armor.length} armor pieces. Quest unlocks remain unknown. Material filtering checks the whole set against your recorded inventory.`;
   const searchKey = (name: string) => name.normalize("NFKC").toLocaleLowerCase()
     .replace(/α/g, "alpha").replace(/β/g, "beta").replace(/γ/g, "gamma");
   const matches = (name: string, query: string) => searchKey(name).includes(searchKey(query.trim()));
@@ -683,6 +690,8 @@ function makeRequest(): OptimizeWorkerRequest {
   if (supported && !supported.length && !checked("allow-no-charm"))
     throw new Error("None of the owned talismans can be verified against the loaded data.");
   if (value("max-equipment-replacements") !== "" && (!current.loadout || KINDS.some((kind) => !current.armor[kind]))) throw new Error("Record all five armor pieces and a current loadout before limiting equipment replacements.");
+  if (value("armor-availability") === "craftable" && (current.materials === undefined || current.zenny === undefined))
+    throw new Error("Record crafting materials and zenny before filtering by crafting inventory.");
   const request: OptimizeWorkerRequest = {
     data: next,
     desiredSkills: structuredClone(desired),
@@ -700,6 +709,13 @@ function makeRequest(): OptimizeWorkerRequest {
     maxEquipmentReplacements: value("max-equipment-replacements") !== "" ? integer("max-equipment-replacements", 0, 30) : undefined,
     ownedArmorIds: current.ownedArmor.length || checked("only-owned-armor") ? [...current.ownedArmor] : undefined,
     onlyOwnedArmor: checked("only-owned-armor"),
+    craftingBudget: value("armor-availability") === "craftable" ? {
+      ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)], materials: { ...current.materials }, zenny: current.zenny!,
+    } : undefined,
+    availableArmorIds: value("armor-availability") === "craftable" ? Object.values(next.armorById)
+      .filter((piece) => ["owned", "materials-ready"].includes(craftingAvailability(piece, {
+        ...current, ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)],
+      }))).map((piece) => piece.id) : undefined,
     maxReplacements: value("max-replacements") !== "" ? integer("max-replacements", 0, 5) : undefined,
     includeNearMissResults: integer("missing", 0, 12) > 0,
     maxMissingPoints: integer("missing", 0, 12),
@@ -805,7 +821,7 @@ function renderResults(): void {
   selectedBuildKey = results[index]?.tieKey;
   const content = viewResults({ source, context: resultContext, displayedSave, pendingGear,
     pins, results, stale, active: !!active, beforeAdditional: !!beforeAdditional,
-    visibleResults, runState, current: data && source.version === data.version && current.loadout
+    visibleResults, runState, craftingInventory: { ownedArmor: [...current.ownedArmor, ...Object.values(current.armor)], materials: current.materials, zenny: current.zenny }, current: data && source.version === data.version && current.loadout
       ? currentComparison(current, data, currentSlots(current.loadout)) : undefined }, index);
   updateRegion($("results"), content.list);
   updateRegion($("result-detail"), content.detail, renderedDetailKey === selectedBuildKey);
@@ -1089,6 +1105,7 @@ function updateCurrent(next: CurrentEquipment, withJewelQuantities = false): voi
     status("Could not store current equipment. Your previous profile remains saved.");
     return;
   }
+  if (next.materials !== current.materials || next.zenny !== current.zenny) { materialDraft = undefined; zennyDraft = undefined; }
   current = next;
   if (withJewelQuantities && next.decorationCounts) counts = { ...next.decorationCounts };
   renderDecos();
@@ -1157,6 +1174,37 @@ function renderCurrentLoadout(): void {
         ${eligible.map((deco) => `<option value="${deco.id}" ${deco.id === active?.decorationId ? "selected" : ""}>${esc(deco.name)}</option>`).join("")}</select></label>`;
     }).join("")}`;
 }
+function renderMaterials(): void {
+  if (!data) return;
+  materialDraft ??= { ...current.materials };
+  zennyDraft ??= current.zenny === undefined ? "" : String(current.zenny);
+  if (document.activeElement !== $("current-zenny")) $<HTMLInputElement>("current-zenny").value = zennyDraft;
+  const query = value("material-search").trim().toLocaleLowerCase();
+  const catalog = new Map<number, string>();
+  for (const piece of Object.values(data.armorById))
+    for (const item of piece.crafting?.materials ?? []) catalog.set(item.id, item.name);
+  for (const id of Object.keys(materialDraft).map(Number)) if (!catalog.has(id)) catalog.set(id, `Unknown material #${id}`);
+  const list = [...catalog].filter(([id, name]) => query ? name.toLocaleLowerCase().includes(query) : !!materialDraft![id])
+    .sort((a, b) => a[1].localeCompare(b[1], data!.locale));
+  $("material-options").innerHTML = list.slice(0, 30).map(([id, name]) =>
+    `<label class="field">${esc(name)}<input type="number" min="0" max="9999999" data-material="${id}" value="${materialDraft![id] ?? 0}"/></label>`).join("") +
+    (list.length > 30 ? "<p>Showing 30 matches. Narrow your search.</p>" : "");
+}
+$("material-search").addEventListener("input", renderMaterials);
+$("current-zenny").addEventListener("input", () => { zennyDraft = value("current-zenny"); });
+$("material-options").addEventListener("input", (event) => {
+  const input = event.target as HTMLInputElement;
+  if (!input.dataset.material || !materialDraft) return;
+  const n = Number(input.value);
+  if (Number.isSafeInteger(n) && n >= 0 && n <= 9999999) materialDraft[Number(input.dataset.material)] = n;
+});
+$("record-materials").addEventListener("click", () => {
+  const zenny = zennyDraft?.trim() ? Number(zennyDraft) : undefined;
+  if (zenny !== undefined && (!Number.isSafeInteger(zenny) || zenny < 0)) {
+    status("Enter a nonnegative whole zenny amount."); return;
+  }
+  updateCurrent({ ...current, materials: { ...materialDraft }, zenny });
+});
 function renderCurrent(): void {
   if (!data) return;
   $("current-summary").textContent = `${current.ownedArmor.length} recorded armor pieces · ${current.build?.name ?? "No captured weapon, talisman and jewel layout"}`;
@@ -1169,6 +1217,7 @@ function renderCurrent(): void {
       </select></label>`;
   }).join("");
   renderOwnedArmor();
+  renderMaterials();
   if ($<HTMLDetailsElement>("current-loadout-panel")?.open) renderCurrentLoadout();
 }
 function renderOwnedArmor(): void {
@@ -1427,7 +1476,7 @@ $("reset-settings").addEventListener("click", () => {
   weaponSkills = {};
   loadedRolls = { set: "", group: "" };
   selected = new Set(data?.decorations.map((d) => d.id));
-  for (const [id, next] of Object.entries({ "max-replacements": "", "max-equipment-replacements": "", mode: "off", sort: "defense", discovery: "strict", missing: "0", "armor-rank": "all", rarity: "12", hr: "100", upgrade: "database", "weapon-slots": "", "weapon-type": "", "result-limit": "25", "flex-preset": "auto" }))
+  for (const [id, next] of Object.entries({ "armor-availability": "all", "max-replacements": "", "max-equipment-replacements": "", mode: "off", sort: "defense", discovery: "strict", missing: "0", "armor-rank": "all", rarity: "12", hr: "100", upgrade: "database", "weapon-slots": "", "weapon-type": "", "result-limit": "25", "flex-preset": "auto" }))
     $<HTMLInputElement>(id).value = next;
   for (const id of ["alpha", "gamma", "owned-decos", "allow-no-charm"])
     $<HTMLInputElement>(id).checked = id === "alpha" || id === "gamma";
@@ -1554,6 +1603,7 @@ for (const id of [
   "weapon-type",
   "allow-no-charm",
   "only-owned-armor",
+  "armor-availability",
   "max-replacements",
   "max-equipment-replacements",
   "workers",

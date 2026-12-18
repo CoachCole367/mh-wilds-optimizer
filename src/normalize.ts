@@ -57,6 +57,7 @@ type RawArmor = {
   };
   slots?: number[];
   skills?: RawSkillLevelEntry[];
+  crafting?: { zennyCost?: number; materials?: Array<{ item?: { id?: number; name?: string }; quantity?: number }> } | null;
   armorSet?: {
     id?: number;
     name?: string;
@@ -261,6 +262,14 @@ function toArmor(rawArmor: RawArmor[]): {
     }
 
     const sourceName = `${armor.name} ${armor.armorSet?.name ?? ""}`;
+    const recipe = armor.crafting;
+    const crafting = recipe && Number.isSafeInteger(recipe.zennyCost) && Number(recipe.zennyCost) >= 0 &&
+      Array.isArray(recipe.materials) && recipe.materials.every((m) => !!m && Number.isSafeInteger(m.item?.id) &&
+        Number(m.item?.id) > 0 && typeof m.item?.name === "string" && !!m.item.name.trim() &&
+        Number.isSafeInteger(m.quantity) && Number(m.quantity) > 0)
+      ? { zenny: recipe.zennyCost!, materials: recipe.materials.map((m) => ({
+          id: m.item!.id!, name: m.item!.name!, quantity: m.quantity!,
+        })) } : undefined;
     const normalized: ArmorPiece = {
       id: armor.id,
       name: armor.name,
@@ -268,6 +277,7 @@ function toArmor(rawArmor: RawArmor[]): {
       rarity: armor.rarity ?? 0,
       rank: armor.rank ?? "unknown",
       upgradeState: "database",
+      crafting,
       defenseBase: armor.defense?.base ?? 0,
       defenseMax: armor.defense?.max ?? 0,
       resist: {
@@ -360,6 +370,7 @@ export function normalizeWildsPayload(
 
   return {
     locale: options.locale,
+    craftingSchema: 1,
     version: options.version,
     fetchedAt: options.fetchedAt,
     skills,

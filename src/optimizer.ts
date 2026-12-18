@@ -976,6 +976,7 @@ function filterArmor(
         armorAllowed(p, request.allowAlpha, request.allowGamma) &&
         (!ids || ids.includes(p.id)) &&
         (!owned || owned.has(p.id)) &&
+        (!request.availableArmorIds || request.availableArmorIds.includes(p.id)) &&
         (!request.maxRarity || p.rarity <= request.maxRarity) &&
         (!request.armorRank ||
           request.armorRank === "all" ||
@@ -1014,7 +1015,7 @@ export function prepareSearchData(
   return { ...request.data, armorByKind, armorById };
 }
 function preserveArmorVariants(request: OptimizeWorkerRequest): boolean {
-  return !!request.currentArmor || !!request.ownedArmorIds ||
+  return !!request.currentArmor || !!request.ownedArmorIds || !!request.craftingBudget ||
     request.maxReplacements !== undefined || request.discovery === "diverse";
 }
 
@@ -1654,6 +1655,10 @@ export function optimizeBuilds(
   let currentDefense = 0;
   let currentCapacity = 0;
   let currentReplacements = 0;
+  const budget = request.craftingBudget;
+  const budgetOwned = new Set(budget?.ownedArmor ?? []);
+  const remainingMaterials = { ...(budget?.materials ?? {}) };
+  let remainingZenny = budget?.zenny ?? 0;
   const discovery = request.discovery ?? "strict";
   const branchLimit = discovery === "diverse" ? 4500 : Infinity;
   let branchesInHead = 0;
@@ -2131,6 +2136,15 @@ export function optimizeBuilds(
     for (const piece of filteredByKind[kind]) {
       if (kindIndex === 0) branchesInHead = 0;
       if (kindIndex > 0 && branchesInHead > branchLimit) break;
+      const recipe = budget && !budgetOwned.has(piece.id) ? piece.crafting : undefined;
+      if (budget && !budgetOwned.has(piece.id) && !recipe) continue;
+      if (recipe) {
+        const needed = new Map<number, number>();
+        for (const m of recipe.materials) needed.set(m.id, (needed.get(m.id) ?? 0) + m.quantity);
+        if (remainingZenny < recipe.zenny || [...needed].some(([id, n]) => (remainingMaterials[id] ?? 0) < n)) continue;
+        remainingZenny -= recipe.zenny;
+        for (const [id, n] of needed) remainingMaterials[id] = (remainingMaterials[id] ?? 0) - n;
+      }
       selected[kind] = piece;
       const replacement = request.currentArmor?.[kind] !== undefined && request.currentArmor[kind] !== piece.id ? 1 : 0;
       const capacity = piece.slots.reduce((sum, size) => sum + size, 0);
@@ -2148,6 +2162,10 @@ export function optimizeBuilds(
         currentDecoUpper[i] += projected[i];
       }
       dfs(kindIndex + 1);
+      if (recipe) {
+        remainingZenny += recipe.zenny;
+        for (const m of recipe.materials) remainingMaterials[m.id] = (remainingMaterials[m.id] ?? 0) + m.quantity;
+      }
       if (kindIndex === 0 && branchesInHead > branchLimit)
         stats.truncatedHeads = (stats.truncatedHeads ?? 0) + 1;
       jointCurrent -= jointProjectedArmor.get(piece.id)!;

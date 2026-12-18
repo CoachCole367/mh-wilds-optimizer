@@ -54,3 +54,7 @@ The bundled snapshot and benchmark fixture are derived from MHDB. Redistribution
 See [reports](reports/README.md) for before/after measurements, limitations and browser benchmark commands. Live commands require network access.
 
 Deploy `dist` to static hosting. Cloudflare Pages uses `npm run build` and output directory `dist`. GitHub Pages uses the included Actions workflow and requires Pages source set to GitHub Actions. Relative paths support both hosting layouts. No deployment is performed by local validation.
+
+### Crafting inventory
+
+Open Current equipment and owned armor, then Crafting materials and zenny. Record the materials and currency, and select the crafting availability filter under Equipment limits and upgrades. The search checks the combined recipe costs for the whole armor set. Recipes come from the loaded MHDB snapshot and do not establish quest or event unlocks. Offline snapshots may lack recipes.

@@ -111,3 +111,14 @@ it("rejects inconsistent normalized indexes and missing bonus provenance", async
   missingBonus.armorSetsById[100].bonusId = undefined as never;
   expect(isNormalizedCache(missingBonus)).toBe(false);
 });
+
+it("retains only complete database-listed crafting recipes", async () => {
+  const { normalizeWildsPayload } = await import("../normalize");
+  const { sampleRawPayload } = await import("./fixtures/samplePayload");
+  const raw = structuredClone(sampleRawPayload);
+  raw.armor[0].crafting = { zennyCost: 100, materials: [{ item: { id: 42, name: "Ore" }, quantity: 2 }] };
+  raw.armor[1].crafting = { zennyCost: 100, materials: [{ item: { id: 42, name: "Ore" }, quantity: -1 }] };
+  const data = normalizeWildsPayload(raw, { locale: "en", version: "test", fetchedAt: 1 });
+  expect(data.armorById[raw.armor[0].id].crafting).toEqual({ zenny: 100, materials: [{ id: 42, name: "Ore", quantity: 2 }] });
+  expect(data.armorById[raw.armor[1].id].crafting).toBeUndefined();
+});

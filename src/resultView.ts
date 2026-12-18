@@ -1,3 +1,4 @@
+import { craftingRequirements, type CraftingInventory } from "./craftingInventory";
 import type { CurrentComparison } from "./currentComparison";
 import { pieceSlots, placementAt } from "./additionalSkills";
 import { escapeAttr as attr, escapeText as esc } from "./html";
@@ -10,6 +11,7 @@ const KINDS: ArmorKind[] = ["head", "chest", "arms", "waist", "legs"];
 export type ResultViewState = {
   source: NormalizedData;
   current?: CurrentComparison;
+  craftingInventory?: CraftingInventory;
   context?: BuildContext;
   displayedSave: SavedBuild | null;
   pendingGear: Map<number, "lock" | "exclude">;
@@ -68,6 +70,13 @@ function buildCard(b: BuildResult, index: number): string {
     acc[p.decorationId] = (acc[p.decorationId] ?? 0) + 1;
     return acc;
   }, {})).map(([id, n]) => `${resultJewelName(Number(id))} × ${n}`).join(" · ");
+  const crafting = view.craftingInventory ? craftingRequirements(KINDS.map((k) => b.armorPieces?.[k] ?? source.armorById[b.armor[k]]).filter(Boolean), view.craftingInventory) : undefined;
+  const craftingDetails = crafting ? `<details><summary>Armor crafting requirements</summary>
+    <p>Database-listed recipes for armor outside your ownership list. Quest access is unknown.</p>
+    <p>Zenny ${crafting.zenny}${crafting.zennyShort === undefined ? " · inventory unknown" : ` · short ${crafting.zennyShort}`}</p>
+    <ul>${crafting.materials.map((m) => `<li>${esc(m.name)} × ${m.quantity}${m.short === undefined ? " · inventory unknown" : ` · short ${m.short}`}</li>`).join("") || "<li>No listed materials</li>"}</ul>
+    ${crafting.unknown ? `<p>${crafting.unknown} armor recipe(s) unavailable.</p>` : ""}
+    <p>Source ${KINDS.map((k) => `<a href="https://wilds.mhdb.io/${encodeURIComponent(source.locale)}/armor/${b.armor[k]}" target="_blank" rel="noopener noreferrer">${k}</a>`).join(" · ")} · data ${esc(source.version)}</p></details>` : "";
   const current = view.current;
   const signed = (n: number) => n > 0 ? `+${n}` : String(n);
   const skillDelta = current ? [...new Set([...Object.keys(current.skills), ...Object.keys(b.skillTotals)])]
@@ -110,6 +119,7 @@ function buildCard(b: BuildResult, index: number): string {
       return `<li>${esc(resultSkillName(Number(id)))} ${Math.min(n, cap ?? n)}${cap && n > cap ? ` (+${n - cap} over cap)` : ""}</li>`;
     }).join("")}</ul><p>Base DEF ${b.defenseBase} · fitted DEF ${b.defenseMax}. ${Object.entries(b.resist).map(([element, n]) => `${element} ${n}`).join(" · ")}. Equipment totals exclude food and conditional skill effects.</p></details>
     ${currentChanges}
+    ${craftingDetails}
     <details><summary>Why this build?</summary><p>${esc(b.category ?? "Ranked representative")} · ${missing} missing · ${b.optionalSkillPoints ?? 0} preference points · ${b.wastedRequestedPoints} excess required levels. Objective: ${esc(resultContext?.settings.sort ?? "unknown")}.</p>
     <p>${b.armorReplacements !== undefined ? `${b.armorReplacements} armor replacements. ` : ""}${b.unownedArmor !== undefined ? `${b.unownedArmor} armor pieces outside your ownership list. ` : ""}Acquisition and upgrade conditions require verification in-game.</p></details>
     ${!missing && resultContext && !resultContext.restrictedInventory && (!displayedSave || displayedSave.version === source.version) ? `<details data-flex="${index}"><summary>Find additional skills</summary><div class="flex-body">Open to calculate.</div></details>` : ""}

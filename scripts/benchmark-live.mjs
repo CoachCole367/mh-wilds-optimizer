@@ -29,6 +29,9 @@ try {
     "skills",
     data.skills.length,
   );
+  const armor = Object.values(data.armorById);
+  console.log("Database-listed armor recipes", armor.filter((p) => p.crafting).length, "/", armor.length,
+    "with materials", armor.filter((p) => p.crafting?.materials.length).length);
   for (const desiredSkills of [
     [
       { skillId: 105, level: 3 },

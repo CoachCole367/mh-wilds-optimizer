@@ -51,6 +51,10 @@ const ARMOR_PROJECTION: Projection = {
   "skills.level": true,
   "armorSet.id": true,
   "armorSet.name": true,
+  "crafting.zennyCost": true,
+  "crafting.materials.item.id": true,
+  "crafting.materials.item.name": true,
+  "crafting.materials.quantity": true,
 };
 
 const ARMOR_SETS_PROJECTION: Projection = {
@@ -202,7 +206,10 @@ export function isNormalizedCache(data: unknown): data is NormalizedData {
     if (kinds.some((kind) => !Array.isArray(d.armorByKind[kind]) || !d.armorByKind[kind].length ||
         d.armorByKind[kind].some((piece) => piece.kind !== kind)) || !unique(armor)) return false;
     if (!armor.every((p) => named(p) && Number.isFinite(p.defenseBase) && Number.isFinite(p.defenseMax) &&
-        slots(p.slots) && points(p.skills) && d.armorById[p.id]?.id === p.id &&
+        slots(p.slots) && points(p.skills) && (!p.crafting ||
+          (Number.isSafeInteger(p.crafting.zenny) && p.crafting.zenny >= 0 && Array.isArray(p.crafting.materials) &&
+           p.crafting.materials.every((m) => positiveId(m.id) && typeof m.name === "string" &&
+             Number.isSafeInteger(m.quantity) && m.quantity > 0))) && d.armorById[p.id]?.id === p.id &&
         (p.armorSetId === null || positiveId(p.armorSetId)) &&
         ["fire", "water", "ice", "thunder", "dragon"].every((key) =>
           Number.isFinite(p.resist[key as keyof typeof p.resist])))) return false;
@@ -368,7 +375,7 @@ export async function loadOptimizerData(
     !forceRefresh &&
     cached &&
     remoteVersion &&
-    cached.version === remoteVersion
+    cached.version === remoteVersion && cached.data.craftingSchema === 1
   ) {
     return {
       data: cached.data,

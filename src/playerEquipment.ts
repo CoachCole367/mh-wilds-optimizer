@@ -22,6 +22,8 @@ export type CurrentEquipment = {
   ownedArmor: number[];
   loadout?: CurrentLoadout;
   decorationCounts?: Record<number, number>;
+  materials?: Record<number, number>;
+  zenny?: number;
 };
 
 export type PlayerPreset = { name: string; weapon: string; targets: DesiredSkill[] };
@@ -55,6 +57,10 @@ export function validCurrent(value: unknown): value is CurrentEquipment {
     Array.isArray(item.ownedArmor) && item.ownedArmor.length <= 10_000 &&
     item.ownedArmor.every((id) => Number.isSafeInteger(id) && id > 0) &&
     (item.loadout === undefined || (!!item.loadout && validLoadout(item.loadout))) &&
+    (item.zenny === undefined || (Number.isSafeInteger(item.zenny) && item.zenny >= 0)) &&
+    (item.materials === undefined || (!!item.materials && typeof item.materials === "object" &&
+      !Array.isArray(item.materials) && Object.entries(item.materials).every(([id, n]) =>
+        Number.isSafeInteger(Number(id)) && Number(id) > 0 && Number.isSafeInteger(n) && n >= 0))) &&
     (item.decorationCounts === undefined || (!!item.decorationCounts && typeof item.decorationCounts === "object" &&
       !Array.isArray(item.decorationCounts) && Object.entries(item.decorationCounts).every(([id, copies]) =>
         Number.isSafeInteger(Number(id)) && Number(id) > 0 && Number.isInteger(copies) && copies >= 0 && copies <= 99)));

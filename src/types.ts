@@ -32,6 +32,8 @@ export type ArmorPiece = {
   isGamma: boolean;
   rank?: string;
   upgradeState?: "database" | "base" | "custom";
+  /** Database-listed crafting recipe. Quest unlocks are not implied. */
+  crafting?: { zenny: number; materials: Array<{ id: number; name: string; quantity: number }> };
 };
 
 export type Decoration = {
@@ -78,6 +80,7 @@ export type SkillInfo = {
 
 export type NormalizedData = {
   locale: string;
+  craftingSchema?: 1;
   version: string;
   fetchedAt: number;
   skills: SkillInfo[];
@@ -198,6 +201,8 @@ export type OptimizeWorkerRequest = {
   ownedArmorIds?: number[];
   maxReplacements?: number;
   onlyOwnedArmor?: boolean;
+  availableArmorIds?: number[];
+  craftingBudget?: { ownedArmor: number[]; materials: Record<number, number>; zenny: number };
   sortMode?:
     | "defense"
     | "slots"

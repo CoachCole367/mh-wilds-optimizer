@@ -5,6 +5,7 @@ async function mockData(context: BrowserContext) {
   const payload = structuredClone(sampleRawPayload);
   payload.armor.forEach((piece) => {
     piece.skills = [];
+    piece.crafting = { zennyCost: 100, materials: [{ item: { id: 999, name: "Test Ore" }, quantity: 2 }] };
   });
   payload.charms.forEach((charm) =>
     charm.ranks.forEach((rank) => {
@@ -461,4 +462,24 @@ test("saving drafts survive result updates for the same selected build", async (
   await expect(page.locator("#save-name")).toHaveValue("My draft");
   await expect(page.locator("#save-notes")).toHaveValue("Keep these notes");
   await expect(page.locator("#save-notes")).toBeVisible();
+});
+
+test("recorded crafting inventory constrains the entire armor set", async ({ page }) => {
+  await ready(page);
+  await page.getByText("Current equipment and owned armor", { exact: true }).click();
+  await page.getByText("Crafting materials and zenny", { exact: true }).click();
+  await page.locator("#material-search").fill("Test Ore");
+  await page.locator('[data-material="999"]').fill("10");
+  await page.locator("#current-zenny").fill("500");
+  await page.getByRole("button", { name: "Record material inventory" }).click();
+  await page.getByText("Equipment limits and upgrades", { exact: true }).click();
+  await page.locator("#armor-availability").selectOption("craftable");
+  await search(page);
+  await page.getByText("Armor crafting requirements", { exact: true }).click();
+  await expect(page.locator("#result-detail")).toContainText("Test Ore × 10");
+  await page.reload();
+  await expect(page.locator("#armor-availability")).toHaveValue("craftable");
+  await page.getByText("Current equipment and owned armor", { exact: true }).click();
+  await page.getByText("Crafting materials and zenny", { exact: true }).click();
+  await expect(page.locator("#current-zenny")).toHaveValue("500");
 });

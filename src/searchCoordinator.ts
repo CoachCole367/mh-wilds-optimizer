@@ -22,7 +22,7 @@ function prepared(input: OptimizeWorkerRequest): Pools {
     input.desiredSkills.map((s) => s.skillId).sort((a, b) => a - b),
     input.allowAlpha, input.allowGamma, input.armorConstraints, input.armorRank,
     input.maxRarity, input.armorUpgradeMode, input.discovery, input.currentArmor,
-    input.ownedArmorIds, input.onlyOwnedArmor, input.maxReplacements,
+    input.ownedArmorIds, input.onlyOwnedArmor, input.availableArmorIds, !!input.craftingBudget, input.maxReplacements,
   ]);
   const previous = preparations.get(input.data);
   if (previous?.key === key) return previous.data;
